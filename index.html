@@ -362,7 +362,6 @@ h1, .endtitle { font-family: var(--type); font-weight: 400; }
 .ed-text { overflow: visible; white-space: pre-wrap; line-height: 1.2; font-family: var(--display); }
 .app.editing #menu .ed-text[contenteditable="true"] { cursor: text; user-select: text; -webkit-user-select: text; }
 .app.editing #menu .tm, .app.editing #menu .tm * { pointer-events: auto; }
-#h-presets { display: none; }
 .ed-noframe { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
 .eb-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 .edit-bar button.on { background: var(--bg); color: var(--strong); }
@@ -686,7 +685,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   .rail { display: none !important; }
   .strip { scrollbar-width: none; } .strip::-webkit-scrollbar { display: none; }
   .sw { bottom: 70px; }
-  .view .v-actions { inset-inline-start: -86px; }
+  .view .v-actions { inset-inline-start: auto; inset-inline-end: 0; }
+  #menu .view .v-actions .btn, #genForm button[type="submit"], #dailySec .btn { min-width: 96px; height: 46px; justify-content: center; text-align: center; }
   .nudge { inset-inline-start: 0; width: 56px; }
   .view { height: 100%; margin-inline-start: 86px; padding-inline: 4px; justify-content: flex-start; padding-top: 34px; }
   .v-morse { gap: 8px 8px; }
@@ -719,6 +719,23 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   #menu .daily .dl-text { font-size: 28px; }
   #menu .about { --apad: 30px; --gut: 150px; }
 }
+#h-presets { white-space: nowrap; }
+@media (max-width: 760px) {   /* phone: the corner buttons never sit over the content; they fade away once the page scrolls, and stay off the end screen */
+  .lang-btn, .fs-btn { transition: opacity .25s ease, visibility .25s; }
+  .app.scrolled .lang-btn, .app.scrolled .fs-btn, body:has(#end:not([hidden])) .lang-btn, body:has(#end:not([hidden])) .fs-btn { opacity: 0; visibility: hidden; pointer-events: none; }
+  .strip { scrollbar-width: none; -ms-overflow-style: none; } .strip::-webkit-scrollbar { width: 0; height: 0; display: none; }
+}
+.tr-line { display: block; font-size: .82em; opacity: .8; margin-bottom: .35em; }
+.tr-line:only-child { margin-bottom: 0; }
+.dc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.dc-tr { font: 500 13px/1.3 var(--soft); color: var(--strong); text-align: end; }
+#tableBox .tbl-tools { padding-top: 22px; }
+/* Hebrew only: no language button; the full-screen button takes its place */
+.lang-btn { display: none !important; }
+#fsBtn { top: max(30px, calc(env(safe-area-inset-top, 0px) + 28px)) !important; left: max(64px, env(safe-area-inset-left, 0px)) !important; }
+.fs-btn.fs-on { display: none !important; }
+/* the opening message keeps the reference proportions: the card is as tall as it was with the longer text (64% of the screen), text from the top, logo at the bottom */
+@media (min-width: 761px) { #intro .intro-inner { min-height: 64.2vh; } #intro .story { margin-block: auto; line-height: 2; gap: 1.6em; } #intro #matrix { margin-top: 0; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -798,7 +815,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       <section class="section" id="dailySec" aria-label="שדר היום"><div class="daily" id="daily"></div></section>
 
       <section class="section" aria-labelledby="h-presets">
-        <h2 id="h-presets">שדרים</h2>
+        <h2 id="h-presets">שדרים מהעבר</h2>
         <div class="picker" id="cards"></div>
       </section>
 
@@ -830,10 +847,6 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 
       <details id="tableBox" open>
         <summary>טבלת מורס</summary>
-        <div class="tbl-tools">
-          <button type="button" class="tbl-mode" id="tblMode" aria-pressed="false">הרכבת מילה</button>
-          <span class="tbl-hint" id="tblHint">לחצו על אות כדי לראות אותה</span>
-        </div>
         <div class="tray" id="tray" hidden>
           <div class="tray-box">
             <div class="tray-word" id="trayWord" aria-live="polite"></div>
@@ -851,6 +864,10 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
           <div><h3>LATIN</h3><div class="chips" id="sheetLatin" dir="ltr"></div></div>
           <div><h3>HEBREW</h3><div class="chips" id="sheetHebrew"></div></div>
           <div><h3>ARABIC</h3><div class="chips" id="sheetArabic"></div></div>
+        </div>
+        <div class="tbl-tools">
+          <button type="button" class="tbl-mode" id="tblMode" aria-pressed="false">הרכבת מילה</button>
+          <span class="tbl-hint" id="tblHint">לחצו על אות כדי לראות אותה</span>
         </div>
       </details>
 
@@ -924,7 +941,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       <h1 class="endtitle"><canvas class="matrix em" id="endMatrix" aria-hidden="true"></canvas><span class="sr" id="endEyebrow">סוף השידור</span></h1>
       <h2 class="endhead" id="endHead"></h2>
       <div class="decoded-card">
-        <span class="label" id="endLabel">הטקסט שפוענח</span>
+        <div class="dc-head"><span class="label" id="endLabel">הטקסט שפוענח</span><span class="dc-tr" id="endTr" hidden></span></div>
         <p class="decoded-text" id="endText"></p>
         <p class="lede" id="endLine"></p>
       </div>
@@ -992,8 +1009,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     { text: 'שלום', title: 'תרגול בעברית', year: '—', note: 'ארבע אותיות, כולל ם סופית. בקוד אין הבדל בין מ רגילה לסופית.' },
     { text: 'ירושלים', title: 'תרגול בעברית', year: '—', note: 'שבע אותיות, רצף ארוך יותר לתרגול.' },
     { text: 'COME AT ONCE WE HAVE STRUCK A BERG ITS A CQD OLD MAN', title: 'הודעה מהטיטניק', year: '1912', note: 'הניסוח המצוטט של הודעת המצוקה, אחרי שהספינה פגעה בקרחון.' },
-    { text: 'שלום רב קיבלנו את המברק שלך ואנחנו שמחים לבשר שהכול בסדר אצלנו והדרך עברה בשלום', title: 'מברק בעברית', year: '—', note: 'מברק לדוגמה, כדי לתרגל משפט שלם בעברית.' },
-    { text: 'DEAR FRIEND WE ARRIVED SAFELY THE SEA WAS CALM AND THE FOOD WAS GOOD WRITE SOON', title: 'מברק באנגלית', year: '—', note: 'מברק לדוגמה, כדי לתרגל משפט שלם באנגלית.' },
+    { text: 'שלום רב קיבלנו את המברק שלך ואנחנו שמחים לבשר שהכול בסדר אצלנו והדרך עברה בשלום', title: 'מברק בעברית', year: '—', note: 'מברק לדוגמה.' },
+    { text: 'DEAR FRIEND WE ARRIVED SAFELY THE SEA WAS CALM AND THE FOOD WAS GOOD WRITE SOON', title: 'מברק באנגלית', year: '—', note: 'מברק לדוגמה.' },
     { text: 'ENIGMA', title: 'האות שלא מצפינים לעצמה', year: '—', note: 'באניגמה אף אות לא הוצפנה לעצמה. המפענחים ניצלו את זה כדי לשלול ניחושים.' },
     { text: 'ROZYCKI ZYGALSKI REJEWSKI', title: 'שלושת הפולנים', year: '1932', note: 'מתמטיקאים פולנים שפיצחו לראשונה את האניגמה, שבע שנים לפני המלחמה.' },
     { text: 'BLETCHLEY PARK', title: 'המפענחים של בלצ׳לי', year: '1939', note: 'מרכז הפענוח הבריטי במלחמת העולם השנייה, שם פוענחו הודעות אניגמה.' },
@@ -1013,8 +1030,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     ['Hebrew practice', 'Four letters, including a final mem. In the code there is no difference between a regular and a final mem.'],
     ['Hebrew practice', 'Seven letters, a longer run to practice.'],
     ['A message from the Titanic', 'The quoted wording of the distress message, after the ship hit the iceberg.'],
-    ['A telegram in Hebrew', 'A sample telegram, to practice a full sentence in Hebrew.'],
-    ['A telegram in English', 'A sample telegram, to practice a full sentence in English.'],
+    ['A telegram in Hebrew', 'A sample telegram.'],
+    ['A telegram in English', 'A sample telegram.'],
     ['The letter that never encrypts to itself', 'In Enigma no letter was ever encrypted to itself. Codebreakers used this to rule out guesses.'],
     ['The three Poles', 'Polish mathematicians who were the first to break Enigma, seven years before the war.'],
     ['The Bletchley codebreakers', 'The British codebreaking center in World War II, where Enigma messages were decoded.'],
@@ -1043,6 +1060,13 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   function tTitle(p) { return LANG === 'en' && p.tEn ? p.tEn : p.title; }
   /* Hebrew translations of the telegrams that are not in Hebrew (shown with the note, in the Hebrew interface) */
   var TR_HE = {"WHAT HATH GOD WROUGHT": "מה פעל האל", "CQD": "קריאת מצוקה: כל התחנות, מצוקה", "SOS": "הצילו", "V": "ניצחון (Victory)", "COME AT ONCE WE HAVE STRUCK A BERG ITS A CQD OLD MAN": "בואו מיד, פגענו בקרחון. זו קריאת מצוקה, חבר", "DEAR FRIEND WE ARRIVED SAFELY THE SEA WAS CALM AND THE FOOD WAS GOOD WRITE SOON": "חבר יקר, הגענו בשלום. הים היה שקט והאוכל היה טוב. כתוב בקרוב", "ENIGMA": "אניגמה (חידה)", "ROZYCKI ZYGALSKI REJEWSKI": "רוז׳יצקי, זיגלסקי, רייבסקי", "BLETCHLEY PARK": "בלצ׳לי פארק", "WETTERVORHERSAGE BISKAYA": "תחזית מזג אוויר, ביסקאיה", "KEINE BESONDEREN EREIGNISSE": "אין אירועים מיוחדים", "QFZVK LDPOM TRXAB": "אין תרגום: אלה אותיות מוצפנות", "سلام": "שלום", "مرحبا بالعالم": "שלום עולם", "EUROPE AND AMERICA ARE UNITED BY TELEGRAPHY": "אירופה ואמריקה מאוחדות בטלגרף", "ENGLAND EXPECTS THAT EVERY MAN WILL DO HIS DUTY": "אנגליה מצפה שכל אדם ימלא את חובתו", "WE SHALL ENDEAVOR IN SPITE OF THIS TO KEEP THE UNITED STATES OF AMERICA NEUTRAL": "למרות זאת, נשתדל לשמור על ארצות הברית ניטרלית", "COMING HARD AS WE CAN": "באים במלוא המהירות", "AIR RAID PEARL HARBOR THIS IS NOT DRILL": "התקפה אווירית על פרל הרבור. זה לא תרגיל", "TORA TORA TORA": "נמר, נמר, נמר", "AF IS SHORT OF WATER": "ב־AF חסרים מים", "BLESSENT MON COEUR DUNE LANGUEUR MONOTONE": "פוצעים את ליבי בעייפות מונוטונית", "ENIGMA NEVER ENCRYPTS A LETTER TO ITSELF": "האניגמה אף פעם לא מצפינה אות לעצמה", "THREE POLISH MATHEMATICIANS BROKE ENIGMA FIRST": "שלושה מתמטיקאים פולנים פיצחו את האניגמה ראשונים", "A PATIENT WAITER IS NO LOSER": "מי שמחכה בסבלנות לא מפסיד", "SUCCESS FOUR FLIGHTS THURSDAY MORNING": "הצלחה, ארבע טיסות ביום חמישי בבוקר", "STARS AND STRIPES NAILED TO THE POLE": "דגל ארצות הברית ממוסמר לקוטב", "SOS COME AT ONCE BIG LIST TEN MILES SOUTH OLD KINSALE": "הצילו, בואו מיד. נטייה חזקה. עשרה מייל דרומית לאולד קינסייל"};
+  function trOf(p) { return LANG !== 'en' && p && TR_HE[p.text] || ''; }
+  function putNote(el, p, note) {   // the Hebrew translation as a small line in brackets, then the note (if any)
+    el.textContent = ''; var t = trOf(p);
+    if (t) { var sp = document.createElement('span'); sp.className = 'tr-line'; sp.textContent = '(' + t + ')'; el.appendChild(sp); }
+    if (note) el.appendChild(document.createTextNode(note));
+    el.hidden = !t && !note;
+  }
   function trNote(p, note) { var t = LANG !== 'en' && p && TR_HE[p.text]; return t ? 'תרגום: „' + t + '”. ' + note : note; }
   function tNote(p) { return LANG === 'en' && p.nEn ? p.nEn : p.note; }
   function wordsLabel(text) {
@@ -1156,7 +1180,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
         mask.appendChild(g);
       });
       var meta = document.createElement('p'); meta.className = 'dl-meta';
-      meta.textContent = L('שדר מסתורי: ' + d.countLabel + '. מה כתוב בו? תגלו רק אחרי שתפענחו אותו עד הסוף. שדר חדש מחכה בכל יום.', 'Mystery telegram: ' + d.countLabel + '. What does it say? You will only find out once you decode it to the end. A new telegram arrives every day.');
+      meta.textContent = L('שדר מסתורי: ' + d.countLabel + '. מה כתוב בו? רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.', 'Mystery telegram: ' + d.countLabel + '. What does it say? You will only find out once you decode it to the end. A new telegram arrives every day.');
       box.appendChild(mask); box.appendChild(meta);
     }
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = solved ? L('לפענח שוב', 'Decode again') : L('לפענח', 'Decode');
@@ -1303,7 +1327,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       var msg = document.createElement('div'); msg.className = 'v-msg'; msg.dir = heb ? 'rtl' : 'ltr'; msg.textContent = p.text;
       var tl = p.text.length, size = tl > 60 ? 'xs' : tl > 30 ? 'sm' : '';
       if (size) msg.classList.add(size);
-      var nt = document.createElement('p'); nt.className = 'v-note'; nt.textContent = trNote(p, tNote(p));
+      var nt = document.createElement('p'); nt.className = 'v-note'; putNote(nt, p, tNote(p));
       var stats = document.createElement('div'); stats.className = 'v-stats';
       [wordsLabel(p.text), letters + (letters === 1 ? L(' אות', ' letter') : L(' אותיות', ' letters')), syms + L(' סימנים', ' signs')].forEach(function (t) { var s2 = document.createElement('span'); s2.textContent = t; stats.appendChild(s2); });
       var viz = morseViz(n.items, window.matchMedia('(max-width: 760px)').matches ? (size ? 16 : 22) : (size ? 30 : 40), 'v-morse' + (size ? ' small' : '')); viz.setAttribute('aria-hidden', 'true');
@@ -1755,6 +1779,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       btn.innerHTML = on ? SHRINK : EXPAND;
       var t = on ? L('יציאה ממסך מלא', 'Exit full screen') : L('מסך מלא', 'Full screen');
       btn.setAttribute('aria-label', t); btn.title = t;
+      btn.classList.toggle('fs-on', on || !!(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches));   // in full screen the button steps away (Esc leaves)
     }
     function toast(msg) {
       var d = document.createElement('div'); d.className = 'fs-toast'; d.textContent = msg; document.body.appendChild(d);
@@ -1873,16 +1898,13 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     [
       'קוד מורס נוצר באמצע המאה ה־19 לצורך העברת מסרים באמצעות הטלגרף.',
       'סמואל מורס ואלפרד וייל פיתחו שיטת קידוד שבה כל אות באלפבית הלטיני מיוצגת באמצעות רצף של נקודות וקווים.',
-      'השיטה התבססה על שכיחות האותיות באנגלית: אותיות נפוצות קיבלו רצפים קצרים יותר, כך שהאות <bdi dir="ltr">E</bdi> יוצגה בנקודה אחת והאות <bdi dir="ltr">T</bdi> בקו אחד.',
+      'השיטה התבססה על שכיחות האותיות באנגלית: אותיות נפוצות קיבלו רצפים קצרים יותר (כך שלדוגמה האות&nbsp;<bdi dir="ltr">E</bdi> יוצגה בנקודה אחת והאות&nbsp;<bdi dir="ltr">T</bdi> בקו אחד.)',
       'עיקרון זה מקביל לרעיון שעליו התבסס בהמשך עקרון דחיסת המידע של קלוד שאנון.',
-      'בשנת 1844 נשלח השדר הראשון בקו הטלגרף בין וושינגטון לבולטימור: <bdi dir="ltr">&quot;WHAT HATH GOD WROUGHT&quot;</bdi>.',
       'במהלך המאה ה־20 התרחב השימוש במורס גם לתקשורת רדיו, והוא שימש להעברת מסרים מספינות במצוקה, בצבאות ובמערכות תקשורת מוצפנות, בין היתר בתקופת מלחמת העולם השנייה ובפענוח צפנים הקשורים למכונת האניגמה.'
     ],
     [
-      'הגרסה העברית של קוד מורס נוצרה על ידי זלמן כהן עבור תנועת הצופים היהודיים בווילנה, לצורך איתות במחתרת.',
-      'בדומה להתאמות שנעשו לשפות אחרות, גם הגרסה העברית הותאמה לצלילי האותיות.',
-      'הקידוד במורס אינו תלוי בכיוון הכתיבה של השפה, אלא ברצף האותיות המרכיבות את המסר.',
-      'לכן ניתן להשתמש באותה שיטת קידוד הן בשפות הנכתבות מימין לשמאל והן בשפות הנכתבות משמאל לימין, ללא תלות גם בסימני ניקוד.'
+      'הגרסה העברית של המורס נוצרה על ידי זלמן כהן עבור תנועת הצופים היהודיים בווילנה לצורך איתות במחתרת.',
+      'בדומה להתאמות שנעשו לשפות אחרות, גם הגרסה העברית הותאמה לצלילי אותיות האברגד\'.'
     ]
   ];
   var STORY_EN = [
@@ -2156,7 +2178,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     story.classList.remove('show');
     storyData().forEach(function (para) {
       var p = document.createElement('p');
-      para.forEach(function (t) {
+      para.forEach(function (t, i) {
+        if (i === para.length - 1) t = t.replace(/ ([^ <>]+) ([^ <>]+)$/, '\u00a0$1\u00a0$2');   // the last three words stay together, so no word is left alone on the last line
         var s = document.createElement('span'); s.className = 's'; s.innerHTML = t;
         p.appendChild(s); p.appendChild(document.createTextNode(' '));
       });
@@ -2230,7 +2253,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     ['.spd.normal .ball', 'text', 'רגיל', 'Normal'],
     ['.spd.fast .ball', 'text', 'מהיר', 'Fast'],
     ['#dailySec', 'aria-label', 'שדר היום', 'Telegram of the day'],
-    ['#h-presets', 'text', 'שדרים', 'Telegrams'],
+    ['#h-presets', 'text', 'שדרים מהעבר', 'Telegrams from the past'],
     ['#aboutSum', 'text', 'אודות', 'About'],
     ['#h-custom', 'text', 'שדר חופשי', 'Free telegram'],
     ['#spotSec', 'aria-label', 'אות מתחלפת', 'Letter of the moment'],
@@ -2295,6 +2318,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     document.querySelectorAll('.lang-btn').forEach(function (lb) { lb.textContent = en ? 'עב' : 'EN'; lb.setAttribute('aria-label', en ? 'עברית' : 'English'); });
   }
   function setLang(l) {
+    l = 'he';   // the site is Hebrew only
     LANG = l; try { localStorage.setItem(LKEY, l); } catch (e) {}
     applyLang(); renderDaily(); refreshPicker(); renderRecent();
     runDots($('#menuMatrix'), LOGO, 0);
@@ -2369,7 +2393,23 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       else if (r.height > 0) shoved.forEach(function (q) { if (q.more > 0 && r.top - flowS >= q.top) v = Math.max(v, q.more); });
       p._comp = v; p.style.transform = v ? 'translateY(' + (v / zf(p)) + 'px)' : '';
     });
+    keepGaps();
     if (window.__spotAvoid) window.__spotAvoid();
+  }
+  // the telegram picker, the Morse table and the about box never touch or overlap, at any size: each keeps a gap below the one above it
+  function keepGaps() {
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var pk = document.querySelector('#menu .wrap > section:has(.picker)'), chain = [pk, $('#tableBox'), $('#aboutBox')].filter(Boolean);
+    var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
+    for (var i = 1; i < chain.length; i++) {
+      var up = chain[i - 1].getBoundingClientRect(), el = chain[i], r = el.getBoundingClientRect();
+      if (!up.height || !r.height) continue;
+      var need = up.bottom + gap - r.top;
+      if (need > 0.5) {
+        var cur = el._comp || 0; el._comp = cur + need; el._gap = (el._gap || 0) + need;
+        el.style.transform = 'translateY(' + (el._comp / zf(el)) + 'px)';
+      }
+    }
   }
   /* the rotating-letter card may be placed (by a saved layout) beside the daily telegram, above the free-telegram field;
      if it reaches down into the field it is lifted just clear of it */
@@ -2379,13 +2419,18 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     var zs = zf(sp); sp.style.transform = comp ? 'translateY(' + (comp / zs) + 'px)' : '';
     var card = $('#spot'), dl = $('#daily');   // beside the daily telegram: the same top and the same height, so the two line up exactly
     if (card && dl) {
-      card.style.height = '';
+      card.style.height = ''; card.style.width = ''; card.style.borderRadius = '';
       var dr = dl.getBoundingClientRect(), ar0 = card.getBoundingClientRect();
       if (dr.height > 0 && ar0.height > 0 && Math.abs(ar0.top - dr.top) < 420) {
-        var k = card.offsetHeight ? ar0.height / card.offsetHeight : 1;
+        // beside the daily telegram: the same size and the same shape (corner radius), at the same height, keeping the gap between them
+        var k = card.offsetHeight ? ar0.height / card.offsetHeight : 1, kd = dl.offsetHeight ? dr.height / dl.offsetHeight : 1;
+        var gap = ar0.right <= dr.left ? dr.left - ar0.right : (ar0.left >= dr.right ? ar0.left - dr.right : null);
         card.style.height = (dr.height / k) + 'px';
-        var dy = dr.top - card.getBoundingClientRect().top;
-        sp.style.transform = 'translateY(' + ((comp + dy) / zs) + 'px)';
+        card.style.width = (dr.width / k) + 'px'; card.style.maxWidth = 'none'; card.style.boxSizing = 'border-box';
+        card.style.borderRadius = (parseFloat(getComputedStyle(dl).borderTopLeftRadius) * kd / k) + 'px';
+        var nr = card.getBoundingClientRect(), dy = dr.top - nr.top, dx = 0;
+        if (gap !== null) dx = ar0.right <= dr.left ? (dr.left - gap) - nr.right : (dr.right + gap) - nr.left;
+        sp.style.transform = 'translate(' + (dx / zs) + 'px, ' + ((comp + dy) / zs) + 'px)';
         return;
       }
     }
@@ -2576,13 +2621,23 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 
     var my = G.mystery, rv = $('#reveal');
     rv.hidden = true;
-    $('#endLabel').textContent = my && my.e.enigma ? L('מה שהתקבל במורס (מוצפן)', 'What arrived in Morse (encrypted)') : L('הטקסט שפוענח', 'Decoded text');
+    $('#endLabel').textContent = L('הטקסט שפוענח', 'Decoded text');
     // decoded text, one normal line of text
     var txt = $('#endText');
     txt.setAttribute('dir', G.level.direction);
     txt.innerHTML = '';
     var step = Math.min(130, 2400 / Math.max(1, G.letters.length)), idx = 0;
-    G.letters.forEach(function (l) {
+    var enig = my && my.e && my.e.enigma, seq = G.letters;
+    if (enig) {   // an Enigma day: lay the plain words out, each letter shown where its cipher letter was decoded right
+      var pl = my.plain, k = 0; seq = [];
+      for (var ci = 0; ci < pl.length; ci++) {
+        if (!/[A-Z]/.test(pl[ci])) continue;
+        var src = G.letters[k++] || { ok: false };
+        seq.push({ ok: src.ok, char: pl[ci], got: '', spaceBefore: ci > 0 && pl[ci - 1] === ' ' });
+      }
+      txt.setAttribute('dir', 'ltr');
+    }
+    seq.forEach(function (l) {
       if (l.spaceBefore) txt.appendChild(document.createTextNode(' '));
       var s = document.createElement('span');
       s.className = (perfect ? 'l ' : '') + (l.ok ? '' : 'bad');
@@ -2604,23 +2659,20 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
         $('#revealLabel').textContent = e.enigma ? L('אחרי הפענוח באניגמה', 'After the Enigma decryption') : (tTitle(e) + ' \u00b7 ' + e.year);
         $('#revealText').textContent = e.enigma ? my.plain : my.plain;
         $('#revealText').dir = 'ltr';
-        $('#revealNote').textContent = trNote(e, tNote(e)) + (e.enigma ? ' (' + my.settings + ')' : '');
+        putNote($('#revealNote'), e, tNote(e) + (e.enigma ? ' (' + my.settings + ')' : ''));
         rv.style.setProperty('--i', reduce ? 0 : Math.max(0, Math.round((G.letters.length * step + 350 - 700) / 70)));
         rv.hidden = false;
         markDailySolved();
       } else {
-        $('#endLine').textContent = L('השדר עדיין חתום. פענחו אותו עד הסוף כדי לגלות מה כתוב בו.', 'The telegram is still sealed. Decode it to the end to find out what it says.');
+        var nOk = G.letters.filter(function (l) { return l.ok; }).length;
+        $('#endLine').textContent = L('פענחתם ' + nOk + ' מתוך ' + G.letters.length + ' אותיות. רק כאשר תפענחו אותו במלואו נקבל את השדר.', 'You decoded ' + nOk + ' of ' + G.letters.length + ' letters. Decode it in full to receive the telegram.');
       }
     }
 
-    var pr = G.meta && G.meta.preset;
-    if (!my && pr) {   // a telegram from the past: say which one it was, when, and what it was about
-      $('#revealLabel').textContent = tTitle(pr) + ' \u00b7 ' + pr.year;
-      $('#revealText').textContent = pr.text;
-      $('#revealText').dir = G.level.direction;
-      $('#revealNote').textContent = trNote(pr, tNote(pr));
-      rv.style.setProperty('--i', 0);
-      rv.hidden = false;
+    var pr = G.meta && G.meta.preset, etr = $('#endTr');
+    etr.hidden = true; etr.textContent = '';
+    if (!my && pr && trOf(pr)) {   // a telegram from the past: just its translation, opposite the label, in the same card (no separate box)
+      etr.textContent = L('התרגום: ', 'Translation: ') + trOf(pr); etr.hidden = false;
     }
 
     // score count-up
@@ -2760,6 +2812,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     G.speed = G.tileSize / G.unit; // px per ms; a dot is always a square
     G.win = Math.min(150, Math.max(90, G.unit * 0.8));
     G.winR = G.win * 1.3;
+    if (TOUCH) { G.win = Math.min(210, Math.max(130, G.unit * 1.15)); G.winR = G.win * 1.6; if (G.lag == null) G.lag = 45; }
     G.wordPause = 3000; // silent gap after each word, so the finished word can be read
     var t = hitX(W) / G.speed + 900, u = G.unit, spaceBefore = false, wi = 0;
     G.level.sequence.forEach(function (s) {
@@ -2801,9 +2854,10 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
         if (now > t.t0 + G.win) miss(t, now);
         else if (t.t0 > now + G.win + 400) break;
       } else if (t.state === 'holding' && now > t.t0 + t.d + G.winR) {
-        stopTone(); G.holdTile = null; miss(t, now);
+        stopTone(); G.holdTile = null; if (TOUCH) { t.errEnd = G.winR; hit(t, now, G.winR); } else miss(t, now);
       }
     }
+    if (TOUCH) { G.cue = 0; for (var q = 0; q < G.letters.length; q++) { var lt = G.letters[q], f0 = lt.tiles && lt.tiles[0]; if (!f0 || f0.state !== 'pending') continue; var ahead = f0.t0 - now; if (ahead > 0 && ahead <= 380) G.cue = 1 - ahead / 380; if (ahead > 380) break; } }
     if (!G.doneAt && G.letters.every(function (l) { return l.done; })) G.doneAt = now;
     if (G.doneAt && now > G.doneAt + 900) finish();
   }
@@ -2841,6 +2895,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     l.done = true;
     var dec = $('#decoded'), cell = G.cells[l.idx], g = cell.querySelector('.glyph');
     if (!l.ok && !G.mystery) { l.got = receivedOf(l); g.textContent = ''; fillGlyph(g, l); }
+    if (l.ok && G.mystery) { g.classList.remove('dot'); g.textContent = shownChar(l); }   // a right letter of the daily telegram shows itself
     cell.classList.remove('now');
     cell.classList.add('done', l.ok ? 'ok' : 'bad');
     markNow();
@@ -2871,6 +2926,12 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     return '?';   // a wrong letter is always shown as a question mark, never as some other letter (that only confused players)
   }
   // A failed letter shows what was written (red) over what should have been written (brass), in typewriter type.
+  // the daily telegram: a letter decoded right is shown at once (for an Enigma day, the plain letter at the same place)
+  function shownChar(l) {
+    var my = G && G.mystery;
+    if (my && my.e && my.e.enigma) { var p = (my.plain || '').replace(/[^A-Z]/g, ''); return p.charAt(l.idx) || l.char; }
+    return l.char;
+  }
   function fillGlyph(el, l) {
     if (l.ok) { el.textContent = l.char; return; }
     var f = document.createElement('span'); f.className = 'fix';
@@ -2902,11 +2963,15 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   }
 
   /* ---------- input ---------- */
+  /* MOBILE TEST: touch helpers (wider windows, learned touch lag, whole-screen tapping, forgiving dashes, a cue before each letter) */
+  var TOUCH = window.matchMedia && matchMedia('(pointer: coarse), (max-width: 760px)').matches;
+  function touchNow(ts) { var n = clockAt(ts); return TOUCH ? n - (G.lag || 0) : n; }
+  function learnLag(err) { if (!TOUCH) return; G.lag = Math.max(0, Math.min(160, (G.lag || 0) + err * 0.25)); }
   function press(ts) {
     if (!G || G.state !== 'play' || G.paused || G.down) return;
     G.down = true;
     ensureAudio();
-    var now = clockAt(ts), best = null, bd = 1e12;
+    var now = touchNow(ts), best = null, bd = 1e12;
     for (var i = 0; i < G.tiles.length; i++) {
       var t = G.tiles[i];
       if (t.state !== 'pending') continue;
@@ -2914,7 +2979,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       if (d < bd) { bd = d; best = t; } else if (t.t0 > now) break;
     }
     if (best && bd <= G.win) {
-      var err = now - best.t0;
+      var err = now - best.t0; learnLag(err);
       if (best.type === 'tap') { hit(best, now, err); beepShort(); }
       else {
         best.state = 'holding'; best.errStart = err; G.holdTile = best; startTone();
@@ -2933,8 +2998,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     stopTone();
     var t = G.holdTile; G.holdTile = null;
     if (G.state === 'play' && t && t.state === 'holding') {
-      var now = clockAt(ts), err = now - (t.t0 + t.d);
-      if (Math.abs(err) <= G.winR) { t.errEnd = err; hit(t, now, err); }
+      var now = touchNow(ts), err = now - (t.t0 + t.d);
+      if (Math.abs(err) <= G.winR || (TOUCH && err < 0 && err >= -t.d * 0.5)) { t.errEnd = err; hit(t, now, err); }   // touch: a dash let go a bit early still counts, as long as it was clearly held
       else miss(t, now);
     }
   }
@@ -2952,6 +3017,18 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     release(e.timeStamp);
   }
   cv.addEventListener('pointerup', pointerEnd);
+  if (TOUCH) {   // touch: anywhere on the game screen works as the key, except the buttons
+    var playEl = $('#play');
+    playEl.addEventListener('pointerdown', function (e) {
+      if (e.target === cv || (e.target.closest && e.target.closest('button, a, input, .overlay, .overlay-card, [role="button"]'))) return;
+      if (!G || G.state !== 'play' || activePointer !== null) return;
+      e.preventDefault(); activePointer = e.pointerId;
+      try { playEl.setPointerCapture(e.pointerId); } catch (x) {}
+      press(e.timeStamp);
+    });
+    playEl.addEventListener('pointerup', pointerEnd);
+    playEl.addEventListener('pointercancel', pointerEnd);
+  }
   cv.addEventListener('pointercancel', pointerEnd);
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   ['selectstart', 'contextmenu'].forEach(function (ev) { document.addEventListener(ev, function (e) { var t = e.target; if (t && t.closest && t.closest('#play, .lt-ov') && !(t.closest('input, textarea'))) e.preventDefault(); }); });
@@ -3085,6 +3162,10 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 
     // hit line + key lamp
     ctx.save();
+    if (TOUCH && G.cue > 0 && !G.down) {   // a letter is about to reach the line: the line swells for a moment
+      ctx.save(); ctx.strokeStyle = rgba(C.hit, 0.22 * G.cue); ctx.lineWidth = 10 + 26 * G.cue;
+      ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, H); ctx.stroke(); ctx.restore();
+    }
     if (LITE) {   // a soft wide stroke stands in for the glow
       ctx.strokeStyle = rgba(C.hit, G.down ? 0.28 : 0.14); ctx.lineWidth = G.down ? 14 : 8;
       ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, H); ctx.stroke();
@@ -3130,6 +3211,12 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   $('#menuBtn').addEventListener('click', function () { G = null; show('menu'); });
   $('#againBtn').addEventListener('click', function () { openLevel(G.items, G.meta); });
   $('#clearRecent').addEventListener('click', clearRecent);
+  (function () {   // phone: mark the app as scrolled while any screen is scrolled down, so the corner buttons step aside
+    var app = document.querySelector('.app');
+    function upd(e) { var t = e && e.target && e.target.nodeType === 1 ? e.target : document.scrollingElement; if (!t || (t.closest && t.closest('.strip'))) return; var y = Math.max(t.scrollTop || 0, document.body.scrollTop || 0, (document.scrollingElement || {}).scrollTop || 0, ($('#menu') || {}).scrollTop || 0); app.classList.toggle('scrolled', y > 24); }
+    document.addEventListener('scroll', upd, true);
+  })();
+
   // the language button scrolls away upward together with the menu content
   function langAway() {}
   var rzT = 0;
@@ -3285,11 +3372,24 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       (raw.__boxes || []).forEach(function (b) { if (typeof b.x === 'number' && W) b.x = Math.round(W - b.x - (b.w || 0)); if (b.rot) b.rot = -b.rot; });
       return raw;
     }
-    var BAKED = {"he":{"div0>header0>h10":{"x":317,"y":26},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-58,"y":-27,"he":"","s":100},"#cards":{"x":-12,"y":-9,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":86,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-741,"y":-9,"s":114},"#h-presets":{"x":-70,"y":50,"w":15},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-18,"y":-28},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק אחרי שתפענחו אותו עד הסוף בשלמות נקבל את התרגום. שדר חדש מחכה בכל יום.","s":110,"x":-24,"y":-107,"w":61},"div0>section1>div0>div1>span6>i1":{},"div0>section1>div0>div1>span2>i5":{},"div0>section1>div0>div1>span2>i1":{},"div0>section1>div0>div1":{"x":-189,"y":157,"s":115,"w":50},"div0>section1>div0>div1>span4>i3":{"x":-457,"y":44,"del":true},"div0>section1>div0>div1>span6>i7":{},"div0>section1>div0>div1>span6>i8":{"x":-542,"y":82,"del":true},"div0>section1>div0>h20":{"x":-19,"y":20,"s":127,"he":"שדר היום"},"div0>section1>div0>div1>span6":{},"div0>section1>div0>div1>span3>i0":{"x":0,"y":9,"del":true},"div0>section1>div0>div1>span4>i0":{},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-34,"y":142,"s":79,"w":41},"div0>section1>div0>div1>span4>i5":{},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-394,"y":120,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":114,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":86,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-388,"y":-5,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":91,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-446,"s":116,"w":89},"#h-custom":{"del":true},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#infoDot":{"x":0,"y":0},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-520,"y":-852,"s":114,"w":50},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"__boxes":[]}};
+    var BAKED = {"he":{"div0>header0>h10":{"x":317,"y":26},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-58,"y":-27,"he":"","s":100},"#cards":{"x":-12,"y":-9,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":86,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-741,"y":-9,"s":114},"#h-presets":{"x":-70,"y":50,"w":15},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-19,"y":-11},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.","s":103,"x":-19,"y":-25,"w":74},"div0>section1>div0>div1>span6>i1":{},"div0>section1>div0>div1>span2>i5":{},"div0>section1>div0>div1>span2>i1":{},"div0>section1>div0>div1":{"x":-189,"y":157,"s":124,"w":50},"div0>section1>div0>div1>span4>i3":{"x":-457,"y":44,"del":true},"div0>section1>div0>div1>span6>i7":{},"div0>section1>div0>div1>span6>i8":{"x":-542,"y":82,"del":true},"div0>section1>div0>h20":{"x":-19,"y":20,"s":127,"he":"שדר היום"},"div0>section1>div0>div1>span6":{},"div0>section1>div0>div1>span3>i0":{"x":0,"y":9,"del":true},"div0>section1>div0>div1>span4>i0":{"del":true},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-31,"y":129,"s":87,"w":41},"div0>section1>div0>div1>span4>i5":{},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-394,"y":120,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":114,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":86,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-388,"y":-5,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":91,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-477,"s":116,"w":89},"#h-custom":{"del":true},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#infoDot":{"x":0,"y":0},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-511,"y":-887,"s":98,"w":39},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"div0>section1>div0>div1>span0>i0":{"x":-4,"y":-4,"del":true},"div0>section1>div0>div1>span4>i2":{"x":0,"y":0,"del":true},"div0>section1>div0>div1>span4>i1":{"del":true},"div0>section1>div0>div1>span3>i1":{"del":true},"__boxes":[]}};
+    var BAKED_ID = (function (t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return 'b' + h; })(JSON.stringify(BAKED));
     function readSet(l) {
       var raw = null;
       try { raw = JSON.parse(localStorage.getItem(skFor(l)) || 'null'); } catch (e) {}
-      if (!raw && BAKED && BAKED[l] && !(window.matchMedia && matchMedia('(max-width: 760px)').matches)) raw = JSON.parse(JSON.stringify(BAKED[l]));
+      // a layout saved in this browser belongs to the file it was made with: when a newer file brings a new built-in layout, the old saved one is dropped
+      try { if (raw && localStorage.getItem(skFor(l) + ':stamp') !== BAKED_ID) { raw = null; localStorage.removeItem(skFor(l)); } } catch (e) {}
+      if (!raw && BAKED && BAKED[l]) {
+        raw = JSON.parse(JSON.stringify(BAKED[l]));
+        if (window.matchMedia && matchMedia('(max-width: 760px)').matches) {   // phone: the desktop positions and sizes don't fit, but every deletion and text change still applies
+          Object.keys(raw).forEach(function (k) {
+            var v = raw[k]; if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+            var keep = {}; ['del', 'he', 'nof'].forEach(function (f) { if (f in v) keep[f] = v[f]; });
+            raw[k] = keep;
+          });
+          raw.__boxes = [];
+        }
+      }
       if (!raw && l === 'en') {
         if (sets.he) { raw = JSON.parse(JSON.stringify(sets.he.e)); raw.__boxes = JSON.parse(JSON.stringify(sets.he.b)); }
         else { try { raw = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {} }
@@ -3316,7 +3416,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     function save(kind) { mark(true); pushHist(kind); }
     function commit() {
       sets[setLang0] = { e: edits, b: boxes };
-      Object.keys(sets).forEach(function (l) { var o = JSON.parse(JSON.stringify(sets[l].e)); o.__boxes = sets[l].b; try { localStorage.setItem(skFor(l), JSON.stringify(o)); } catch (e) {} });
+      Object.keys(sets).forEach(function (l) { var o = JSON.parse(JSON.stringify(sets[l].e)); o.__boxes = sets[l].b; try { localStorage.setItem(skFor(l), JSON.stringify(o)); localStorage.setItem(skFor(l) + ':stamp', BAKED_ID); } catch (e) {} });
       mark(false);
     }
     var scope = 'one';          // 'one': edits to the telegram view belong to the telegram on show; 'all': shared by every telegram
