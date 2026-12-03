@@ -260,8 +260,9 @@ body:has(#play:not([hidden])) #infoDot { display: none !important; }
 .intro-ov { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; background: rgba(94, 63, 46, .42);
   padding-block: max(56px, calc(env(safe-area-inset-top, 0px) + 40px)) max(20px, calc(env(safe-area-inset-bottom, 0px) + 12px));
   padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
-  animation: ovIn .7s ease-out; }
-.intro-ov.out { animation: ovOut .62s ease-in forwards; pointer-events: none; }
+  animation: ovIn .8s ease-out; }
+.intro-ov.out { animation: ovShadeOut .8s ease-in forwards; pointer-events: none; }
+@keyframes ovShadeOut { to { background-color: rgba(94, 63, 46, 0); } }
 .intro-inner { outline: none; margin: auto; width: 100%; max-width: 1020px; display: flex; flex-direction: column; gap: 22px; padding: clamp(34px, 6.5vw, 54px) clamp(20px, 4.5vw, 36px) clamp(20px, 4.5vw, 36px); background: rgb(234, 234, 148); border: 1px solid var(--rule); border-radius: 22px; box-shadow: 0 24px 70px rgba(60, 40, 28, .35); }
 .info-dot { position: fixed; z-index: 40; top: max(6px, calc(env(safe-area-inset-top, 0px) + 4px)); right: max(8px, env(safe-area-inset-right, 0px)); width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: opacity .2s, transform .15s; }
 .info-dot.in-logo { transition: opacity .4s ease, transform .6s cubic-bezier(.2, 1.4, .3, 1); }
@@ -287,7 +288,7 @@ body:has(#play:not([hidden])) #infoDot { display: none !important; }
 .matrix { display: block; width: 100%; height: clamp(104px, 27vw, 150px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .story bdi { white-space: nowrap; }
-.story { opacity: 0; transform: translateY(14px); transition: opacity 1s ease .55s, transform 1.1s cubic-bezier(.2,.8,.2,1) .55s; will-change: opacity, transform; }
+.story { opacity: 0; transform: translateY(8px); transition: opacity .9s ease .35s, transform 1s cubic-bezier(.22,.9,.3,1) .35s; will-change: opacity, transform; }
 .story.show { opacity: 1; transform: none; }
 .intro-inner { will-change: transform, opacity; }
 #play.enter .panel { animation: enterUp .6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -442,9 +443,10 @@ h1, .endtitle { font-family: var(--type); font-weight: 400; }
 .tm .dash { width: 10px; height: 5px; }
 .tm .more { font: 700 12px/1 var(--mono); }
 .view { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center; padding: 4px 2px 2px; }
-.view { transition: opacity .09s ease, transform .09s ease; }
-.view.leaving { opacity: 0; transform: translateY(8px); }
-.view.swap > * { animation: pvIn .5s calc(var(--k, 0) * 35ms) cubic-bezier(.2, .8, .2, 1) both; }
+/* switching telegrams: only the telegram itself fades and slides in; the Practice button stays still, like the titles */
+.view > :not(.v-actions) { transition: opacity .09s ease, transform .09s ease; }
+.view.leaving > :not(.v-actions) { opacity: 0; transform: translateY(8px); }
+.view.swap > :not(.v-actions) { animation: pvIn .5s calc(var(--k, 0) * 35ms) cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes pvIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .v-top { display: flex; justify-content: space-between; gap: 8px; font: 500 12px/1.2 var(--mono); letter-spacing: .08em; color: var(--mute); }
 .view h3 { margin: 0; font: 700 clamp(22px, 5.5vw, 30px)/1.15 var(--display); color: var(--strong); }
@@ -599,7 +601,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 #spotSec .spot { width: min(100%, 360px); }
 #spotSec .spot-main { min-height: 250px; }
 .spot-main { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; border: 1px solid rgba(94, 63, 46, .16); border-radius: 22px; background: rgba(94, 63, 46, .055); color: var(--strong); cursor: pointer; font: inherit; text-align: center; }
-.spot-main:hover { background: #F1EDC4; }
+@media (hover: hover) and (pointer: fine) { .spot-main:hover { background: #F1EDC4; } }   /* only with a real mouse: on a phone the hover look used to stay stuck after a tap */
+.spot-main { -webkit-tap-highlight-color: transparent; }
 .spot-kind { font: 500 12px/1 var(--mono); letter-spacing: .1em; opacity: .8; }
 .spot-big { font: 700 84px/1.05 var(--display); min-height: 88px; transition: opacity .3s ease, transform .3s ease; }
 .spot-big.ar { font-size: 60px; line-height: 88px; }
@@ -654,7 +657,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 .lt-note-dot:focus { outline: none; }
 .lt-bubble { position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -4px); width: min(280px, 78vw); padding: 11px 14px; border-radius: 14px; background: var(--bg); color: var(--strong); font: 400 12.5px/1.55 var(--mono); text-align: start; unicode-bidi: plaintext; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, transform .25s ease, visibility .25s; z-index: 6; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
 .lt-bubble::before { content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; background: var(--bg); transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
-.lt-note-dot:hover ~ .lt-bubble, .lt-note-dot:focus-visible ~ .lt-bubble, .lt-namerow.open .lt-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.lt-noteholder.open .lt-bubble, .lt-bigwrap.open .lt-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (hover: hover) and (pointer: fine) { .lt-note-dot:hover ~ .lt-bubble, .lt-note-dot:focus-visible ~ .lt-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0); } }
 
 /* ear practice: the axis of dots and dashes you have to get through; each one you tap correctly fills in beige */
 .lt-ov.echo .lt-typed { display: none; }
@@ -736,6 +740,191 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 .fs-btn.fs-on { display: none !important; }
 /* the opening message keeps the reference proportions: the card is as tall as it was with the longer text (64% of the screen), text from the top, logo at the bottom */
 @media (min-width: 761px) { #intro .intro-inner { min-height: 64.2vh; } #intro .story { margin-block: auto; line-height: 2; gap: 1.6em; } #intro #matrix { margin-top: 0; } }
+/* the ו of the menu logo plays with its letters: מורס → מירס (the line shrinks to a short י) → מ.רס (the י is gone and the dot simply drops to the line) → back to מורס */
+.vav-bar { position: absolute; z-index: 4; pointer-events: none; }
+.vav-bar i { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: var(--strong); transform-origin: 50% 0;
+  animation: vavPlay 7s cubic-bezier(.45, 0, .3, 1) 2.2s infinite; }
+@keyframes vavPlay {
+  0%, 12%  { height: 100%; }
+  20%      { height: 36%; animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); }   /* מירס */
+  23%, 33% { height: 34%; }
+  37%      { height: 0; }                                                              /* gone: מ.רס */
+  58%      { height: 0; animation-timing-function: cubic-bezier(.2, .9, .3, 1.1); }
+  68%, 100% { height: 100%; }                                                          /* מורס */
+}
+.info-dot.in-logo .pulse { transform-origin: 50% 100%; animation: vavDot 7s linear 2.2s infinite; }
+.info-dot.in-logo:hover .pulse { animation-play-state: running; transform: none; opacity: 1; }
+@keyframes vavDot {
+  0%, 35%  { transform: none; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }   /* it just drops */
+  41%      { transform: translateY(738%) scale(1.25, .75); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  44%      { transform: translateY(640%) scale(.95, 1.05); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  47%      { transform: translateY(738%) scale(1.1, .9); }
+  49%, 56% { transform: translateY(738%); animation-timing-function: cubic-bezier(.25, .8, .3, 1); }
+  64%      { transform: translateY(-25%) scale(.92, 1.08); animation-timing-function: ease-in-out; }
+  69%, 100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vav-bar i, .info-dot.in-logo .pulse { animation: none; } }
+/* the dot greets the message when it lands in it */
+.info-dot.in-logo.pop .pulse { animation: dotPop .55s ease-out; }
+/* the ו itself opens the explanation too */
+.vav-bar { pointer-events: auto; cursor: pointer; }
+.vav-bar::before { content: ""; position: absolute; inset: -6px -10px; }
+/* moved sections are see-through to clicks outside their cards, so the logo's dot and ו stay clickable under them */
+#dailySec, #spotSec { pointer-events: none; } #dailySec > *, #spotSec > * { pointer-events: auto; }
+/* the three section titles: one size, one right edge */
+#menu #h-presets, #menu #h-custom, #menu .daily h2 { display: block !important; font: 700 26px/1.2 var(--display); text-align: right; margin: 0 0 6px; padding-inline: 0 !important; }
+#menu #h-custom { color: var(--strong); }
+@media (min-width: 761px) { #menu #h-presets { padding-inline: 0 31px !important; } }
+@media (max-width: 760px) { #menu #h-presets, #menu #h-custom, #menu .daily h2 { font-size: 24px; } #menu .section:has(.picker) > #h-presets, #menu .section > #h-custom { padding-inline-end: 4px !important; } }
+/* Morse and Latin text sit on the right, as a block */
+.view .v-morse, .daily .mask { justify-content: flex-end; }
+.view .v-msg[dir="ltr"], .daily .dl-text[dir="ltr"] { text-align: right; }
+@media (max-width: 760px) { .view .v-stats { display: none; } }
+/* end screen on a phone: the decoded text and its translation always fit, never scroll sideways */
+@media (max-width: 760px) { .decoded-card .dc-head { flex-wrap: wrap; } .decoded-card .dc-tr { white-space: normal; } #end .decoded-card { overflow: hidden; } }
+/* back to the top: a small arrow at the bottom right, once the page has been scrolled down */
+.to-top { position: fixed; z-index: 40; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; border-radius: 50%;
+  border: 1.5px solid var(--strong); background: var(--bg); color: var(--strong); display: grid; place-items: center; cursor: pointer; padding: 0;
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+.to-top svg { width: 18px; height: 18px; }
+.app.in-menu.scrolled-far .to-top { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 760px) { .to-top { right: auto; left: 50%; margin-left: -23px; } }   /* phone: centred at the bottom; computer: bottom right */
+.app.intro-open .to-top { opacity: 0 !important; pointer-events: none !important; }
+/* rotating-letter window: name above the letter, the hopping dot at the letter's top right, the hint right above the code, the counter at the bottom */
+.lt-bigwrap { position: relative; width: fit-content; margin-inline: auto; }
+.lt-bigwrap .lt-big { position: relative; }
+.lt-bigwrap .lt-note-dot { position: absolute; top: 6%; right: -30px; left: auto; width: 26px; height: 26px; }
+.lt-bigwrap .lt-note-dot span { animation: noteHop 3.6s cubic-bezier(.3, 0, .4, 1) 1s infinite; transform-origin: 50% 100%; }
+.lt-bigwrap .lt-note-dot span::after { display: none; }
+.lt-bigwrap .lt-note-dot:hover span { animation-play-state: running; }
+@keyframes noteHop {
+  0%, 50%, 100% { transform: translateY(0) scale(1, 1); }
+  5%  { transform: translateY(0) scale(1.25, .75); }
+  15% { transform: translateY(-140%) scale(.88, 1.14); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  25% { transform: translateY(0) scale(1.28, .72); }
+  30% { transform: translateY(0) scale(.94, 1.06); }
+  37% { transform: translateY(-60%) scale(.95, 1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  43% { transform: translateY(0) scale(1.12, .86); }
+  47% { transform: translateY(0) scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .lt-bigwrap .lt-note-dot span { animation: none; } }
+.lt-bigwrap .lt-bubble { top: calc(6% + 36px); left: 50%; right: auto; width: min(280px, 72vw); transform: translate(-50%, -4px); z-index: 6; }
+.lt-bigwrap.open .lt-bubble { transform: translate(-50%, 0); }
+@media (hover: hover) and (pointer: fine) { .lt-bigwrap .lt-note-dot:hover ~ .lt-bubble { transform: translate(-50%, 0); } }
+.lt-bigwrap .lt-bubble::before { left: auto; right: calc(50% - 30px); transform: rotate(45deg); }
+.lt-ov.echo .lt-namerow { margin-bottom: -4px; }
+.lt-ov.echo .lt-info { margin-bottom: -6px; }
+.lt-kind-bottom { margin-top: 6px; opacity: .7; }
+.lt-langs { display: flex; justify-content: center; gap: 6px; margin-bottom: 2px; direction: rtl; }
+.lt-lang { font: 500 12px/1 var(--mono); letter-spacing: .04em; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(234, 234, 148, .45); background: transparent; color: var(--bg); cursor: pointer; opacity: .75; }
+.lt-lang.on { background: var(--bg); color: var(--strong); opacity: 1; border-color: var(--bg); }
+.lt-lang:focus-visible { outline: 2px solid var(--bg); outline-offset: 2px; }
+.rot-hint { position: absolute; z-index: 30; left: 50%; top: 20%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 18px 12px; border-radius: 18px;
+  background: var(--strong); color: var(--bg); font: 500 13px/1.3 var(--mono); text-align: center; pointer-events: none; box-shadow: 0 10px 30px rgba(60, 40, 30, .25); animation: rotIn .45s ease-out; white-space: nowrap; }
+.rot-hint svg { width: 54px; height: 54px; }
+.rot-hint .rot-phone { transform-origin: 32px 28px; animation: rotTurn 1.6s cubic-bezier(.5, 0, .3, 1) .3s infinite; }
+.rot-hint .rot-arrow { animation: rotArrow 1.6s ease-in-out .3s infinite; }
+.rot-hint.out { opacity: 0; transition: opacity .5s ease; }
+@keyframes rotIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes rotTurn { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@keyframes rotArrow { 0%, 15% { opacity: .9; } 55%, 85% { opacity: .2; } 100% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .rot-hint .rot-phone, .rot-hint .rot-arrow { animation: none; } }
+/* the tap button: alone in the middle, soft and inviting rather than loud */
+.lt-ov.echo .lt-padrow { display: flex; justify-content: center; }
+.lt-ov.echo .lt-pad { width: 96px; height: 96px; border: 1.5px solid rgba(234, 234, 148, .55); background: rgba(234, 234, 148, .1); color: var(--bg); font: 500 15px/1.2 var(--display);
+  box-shadow: 0 0 0 7px rgba(234, 234, 148, .06); transition: background .15s, transform .12s, box-shadow .2s; }
+.lt-ov.echo .lt-pad:hover { background: rgba(234, 234, 148, .16); }
+.lt-ov.echo .lt-pad.on { background: var(--bg); color: var(--strong); box-shadow: 0 0 0 9px rgba(234, 234, 148, .14); }
+.lt-ov.echo .lt-replay { width: auto; height: auto; border: 0; border-radius: 999px; padding: 6px 10px; gap: 6px; font: 500 12px/1 var(--mono); opacity: .7; margin: -4px auto 0; }
+.lt-ov.echo .lt-replay:hover { opacity: 1; }
+.lt-ov.echo .lt-replay svg { width: 14px; height: 14px; }
+.lt-ov.echo .lt-info { margin: 4px 0 -2px; }
+/* phone: every gap between the menu's blocks is the same */
+@media (max-width: 760px) { #spotSec { padding-bottom: 0 !important; padding-top: 0 !important; margin-bottom: 0 !important; } }
+/* during a game nothing on the page can be selected or long-pressed (the phone ignores those touches) */
+.app.in-play, .app.in-play *, body:has(.app.in-play) { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+/* a short line under the section titles, like the one in the daily telegram */
+#menu .sec-lede { margin: 0 0 12px; font: 400 15px/1.6 var(--soft); color: var(--strong); opacity: .85; text-align: right; }
+@media (min-width: 761px) { #menu #presetsLede { padding-inline: 0 31px; } }
+@media (max-width: 760px) { #menu .sec-lede { font-size: 14px; padding-inline-end: 4px; } }
+/* phone: a small ✕ in the corner of the opening message */
+.intro-x { display: none; }
+@media (max-width: 760px) {
+  .intro-inner { position: relative; }
+  .intro-x { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--strong); font: 400 17px/1 var(--soft); opacity: .55; cursor: pointer; padding: 0; z-index: 2; }
+  .intro-x:active { opacity: 1; }
+}
+/* phone: the telegram sits in the middle of the card's height, level with the chosen thumb; the line under the title hugs it */
+@media (max-width: 760px) {
+  #cards .view:not(.mcard) { justify-content: center; padding-top: 0; }
+  #menu #presetsLede, #menu #customLede { margin-top: -12px; }
+}
+.daily .mask { flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.daily .mask .w { flex: none; }
+.daily .mask .more { flex: none; align-self: center; font: 700 14px/1 var(--mono); color: var(--bg); opacity: .85; }
+/* phone on its side: the "ready" card is laid out in two lines so everything, Start included, fits without scrolling */
+@media (max-height: 460px) and (orientation: landscape) {
+  #ready .overlay-card { max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; padding: 8px 16px; }
+  #ready .overlay-card h2 { flex: 1 1 100%; font-size: 18px; margin: 0; text-align: center; }
+  #ready .overlay-card p { flex: 1 1 100%; text-align: center; font-size: 13px; }
+  #ready .overlay-card p.ov-small { display: none; }
+  #ready .ov-tempo { margin: 2px 0 0; }
+  #ready .ov-tempo .seg { gap: 8px; }
+  #ready .ov-tempo .ball { width: 46px; height: 46px; font-size: 12px; }
+  #ready .row { margin: 2px 0 0; }
+  #ready .overlay { overflow: hidden; }
+}
+/* the turn-your-phone hint: big, at the side of the screen, no brown box; everything behind it is dimmed until it ends */
+.rot-hint { position: fixed; inset: 0; left: 0; top: 0; transform: none; z-index: 70; border-radius: 0; box-shadow: none; padding: 0 max(28px, env(safe-area-inset-right, 0px)) 0 28px;
+  background: rgba(35, 24, 18, .7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: var(--bg); flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; font: 500 19px/1.35 var(--mono); white-space: normal; text-align: right; animation: rotDim .45s ease-out; }
+.rot-hint svg { width: 132px; height: 132px; margin-inline-start: -14px; }
+.rot-hint span { max-width: 15ch; }
+@keyframes rotDim { from { opacity: 0; } to { opacity: 1; } }
+/* letter window: slightly smaller dots and dashes, no soft halo around the tap button, and air between "tap to the rhythm" and the button */
+.lt-ov.echo .lt-viz { --u: 22px; gap: 9px; }
+.lt-ov.echo .lt-pad, .lt-ov.echo .lt-pad.on { box-shadow: none; }
+.lt-ov.echo .lt-info { margin: 6px 0 12px; }
+.lt-langs.lt-langs-bottom { margin: 10px 0 0; }
+/* "build a word": an outline-only button, bigger, standing apart from the letters */
+#tableBox .tbl-mode { background: transparent; color: var(--bg); border: 2px solid var(--bg); font: 500 16px/1 var(--display); padding: 14px 30px; margin-top: 14px; }
+#tableBox .tbl-mode:hover { background: rgba(234, 234, 148, .12); }
+#tableBox .tbl-mode[aria-pressed="true"] { background: var(--bg); color: var(--strong); border-color: var(--bg); }
+@media (max-width: 760px) {
+  #tableBox .tbl-tools { display: flex; justify-content: center; }
+  #tableBox .tbl-mode { min-width: 200px; margin-top: 18px; }
+}
+/* "play again" in the letter window: a plain link, never a filled background (on a phone the hover look used to stay stuck after a tap) */
+.lt-ov.echo .lt-replay, .lt-ov.echo .lt-replay:hover, .lt-ov.echo .lt-replay:active, .lt-ov.echo .lt-replay:focus { background: transparent; box-shadow: none; outline: none; -webkit-tap-highlight-color: transparent; }
+/* the name's explanation in the letter window: a plain explanation box, not a speech bubble (no little tail) */
+.lt-ov .lt-bubble::before { display: none; }
+.lt-ov .lt-bubble { border-radius: 12px; box-shadow: 0 8px 24px rgba(30, 20, 14, .28); transition: opacity .25s ease, visibility .25s, transform .25s ease; }
+/* letter window: the sign that is sounding just fills in solid, with no see-through ring around it */
+.lt-ov.echo .lt-viz i.on { background: #F1EDC4; box-shadow: none; transform: none; }
+/* back to top: just the arrow, no circle */
+.to-top { border: 0 !important; background: transparent !important; color: var(--strong); -webkit-tap-highlight-color: transparent; transition: opacity .3s ease, transform .3s ease, color .2s ease; }
+.to-top svg { width: 28px; height: 28px; stroke-width: 2.2; }
+.to-top.on-dark { color: var(--bg); }
+/* decoded daily card: the telegram, its translation and the story read as one tight block, each a step smaller */
+#daily.solved .dl-text { margin: 0; }
+#daily.solved .dl-tr { margin: -11px 0 0; font: 400 14px/1.55 var(--soft); color: var(--bg); text-align: right; }
+#daily.solved .dl-note { margin: -11px 0 4px; font: 400 14px/1.55 var(--soft); opacity: .78; text-align: right; }
+#daily.solved h2 { margin-bottom: -4px; }
+#daily.solved .dl-text { line-height: 1.2; }
+/* stop the phone from blowing up the text size on its own (it did that to the about box) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* letter window: "play again" sits small beside the tap button; the button stays centred */
+.lt-ov.echo .lt-padrow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; width: 100%; }
+.lt-ov.echo .lt-padrow .lt-pad { grid-column: 2; grid-row: 1; }
+.lt-ov.echo .lt-padrow .lt-replay { grid-column: 1; grid-row: 1; justify-self: end; margin: 0; flex-direction: column; gap: 4px; padding: 6px; text-align: center; }
+.lt-ov.echo .lt-padrow .lt-replay span { display: none; }   /* only the ↻ icon */
+.lt-ov.echo .lt-padrow .lt-replay svg { width: 20px; height: 20px; }
+.lt-ov.echo .lt-padrow .lt-replay { padding: 10px; opacity: .75; }
+/* the logo's dot and ו are now moved together by script (vavLoop), so the dot never lands on the line: it pushes the line down into the baseline, and the line grows back under it */
+.vav-bar i { animation: none !important; }
+.info-dot.in-logo .pulse { animation: none !important; }
+/* decoded: title (biggest) > the telegram itself > translation = story (small, same size) */
+#menu #daily.solved .dl-text { font-size: 20px; line-height: 1.25; }
+@media (min-width: 761px) { #menu #daily.solved .dl-text { font-size: 22px; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -789,6 +978,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   </div>
   <section id="intro" class="intro-ov" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro-inner" tabindex="-1">
+      <button type="button" class="intro-x" id="introX" aria-label="סגור">✕</button>
       <h1 id="introTitle" class="sr">מורס</h1>
       <div class="story" id="story"></div>
       <canvas class="matrix" id="matrix" aria-hidden="true"></canvas>
@@ -816,11 +1006,13 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
 
       <section class="section" aria-labelledby="h-presets">
         <h2 id="h-presets">שדרים מהעבר</h2>
+        <p class="sec-lede" id="presetsLede">תרגלו שדרים ששינו היסטוריה</p>
         <div class="picker" id="cards"></div>
       </section>
 
       <section class="section" aria-labelledby="h-custom">
         <h2 id="h-custom">שדר חופשי</h2>
+        <p class="sec-lede" id="customLede">מה תרצה לשדר? כתבו מילה ותרגלו</p>
         <form class="gen" id="genForm" autocomplete="off">
           <div class="field">
             <label for="custom" class="sr">טקסט בעברית, בערבית, באנגלית או ספרות</label>
@@ -1059,7 +1251,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   })();
   function tTitle(p) { return LANG === 'en' && p.tEn ? p.tEn : p.title; }
   /* Hebrew translations of the telegrams that are not in Hebrew (shown with the note, in the Hebrew interface) */
-  var TR_HE = {"WHAT HATH GOD WROUGHT": "מה פעל האל", "CQD": "קריאת מצוקה: כל התחנות, מצוקה", "SOS": "הצילו", "V": "ניצחון (Victory)", "COME AT ONCE WE HAVE STRUCK A BERG ITS A CQD OLD MAN": "בואו מיד, פגענו בקרחון. זו קריאת מצוקה, חבר", "DEAR FRIEND WE ARRIVED SAFELY THE SEA WAS CALM AND THE FOOD WAS GOOD WRITE SOON": "חבר יקר, הגענו בשלום. הים היה שקט והאוכל היה טוב. כתוב בקרוב", "ENIGMA": "אניגמה (חידה)", "ROZYCKI ZYGALSKI REJEWSKI": "רוז׳יצקי, זיגלסקי, רייבסקי", "BLETCHLEY PARK": "בלצ׳לי פארק", "WETTERVORHERSAGE BISKAYA": "תחזית מזג אוויר, ביסקאיה", "KEINE BESONDEREN EREIGNISSE": "אין אירועים מיוחדים", "QFZVK LDPOM TRXAB": "אין תרגום: אלה אותיות מוצפנות", "سلام": "שלום", "مرحبا بالعالم": "שלום עולם", "EUROPE AND AMERICA ARE UNITED BY TELEGRAPHY": "אירופה ואמריקה מאוחדות בטלגרף", "ENGLAND EXPECTS THAT EVERY MAN WILL DO HIS DUTY": "אנגליה מצפה שכל אדם ימלא את חובתו", "WE SHALL ENDEAVOR IN SPITE OF THIS TO KEEP THE UNITED STATES OF AMERICA NEUTRAL": "למרות זאת, נשתדל לשמור על ארצות הברית ניטרלית", "COMING HARD AS WE CAN": "באים במלוא המהירות", "AIR RAID PEARL HARBOR THIS IS NOT DRILL": "התקפה אווירית על פרל הרבור. זה לא תרגיל", "TORA TORA TORA": "נמר, נמר, נמר", "AF IS SHORT OF WATER": "ב־AF חסרים מים", "BLESSENT MON COEUR DUNE LANGUEUR MONOTONE": "פוצעים את ליבי בעייפות מונוטונית", "ENIGMA NEVER ENCRYPTS A LETTER TO ITSELF": "האניגמה אף פעם לא מצפינה אות לעצמה", "THREE POLISH MATHEMATICIANS BROKE ENIGMA FIRST": "שלושה מתמטיקאים פולנים פיצחו את האניגמה ראשונים", "A PATIENT WAITER IS NO LOSER": "מי שמחכה בסבלנות לא מפסיד", "SUCCESS FOUR FLIGHTS THURSDAY MORNING": "הצלחה, ארבע טיסות ביום חמישי בבוקר", "STARS AND STRIPES NAILED TO THE POLE": "דגל ארצות הברית ממוסמר לקוטב", "SOS COME AT ONCE BIG LIST TEN MILES SOUTH OLD KINSALE": "הצילו, בואו מיד. נטייה חזקה. עשרה מייל דרומית לאולד קינסייל"};
+  var TR_HE = {"WHAT HATH GOD WROUGHT": "מה אלוקים עשה", "CQD": "קריאת מצוקה: כל התחנות, מצוקה", "SOS": "הצילו", "V": "ניצחון (Victory)", "COME AT ONCE WE HAVE STRUCK A BERG ITS A CQD OLD MAN": "בואו מיד, פגענו בקרחון. זה מצב חירום, ידידי", "DEAR FRIEND WE ARRIVED SAFELY THE SEA WAS CALM AND THE FOOD WAS GOOD WRITE SOON": "חבר יקר, הגענו בשלום. הים היה רגוע והאוכל טוב. כתוב בקרוב", "ENIGMA": "אניגמה (חידה)", "ROZYCKI ZYGALSKI REJEWSKI": "רוז׳יצקי, זיגלסקי, רייבסקי", "BLETCHLEY PARK": "בלצ׳לי פארק", "WETTERVORHERSAGE BISKAYA": "תחזית מזג האוויר למפרץ ביסקאיה", "KEINE BESONDEREN EREIGNISSE": "אין אירועים חריגים", "QFZVK LDPOM TRXAB": "אין תרגום: אלה אותיות מוצפנות", "سلام": "שלום", "مرحبا بالعالم": "שלום עולם", "EUROPE AND AMERICA ARE UNITED BY TELEGRAPHY": "אירופה ואמריקה מחוברות עכשיו בטלגרף", "ENGLAND EXPECTS THAT EVERY MAN WILL DO HIS DUTY": "אנגליה מצפה שכל אדם ימלא את חובתו", "WE SHALL ENDEAVOR IN SPITE OF THIS TO KEEP THE UNITED STATES OF AMERICA NEUTRAL": "למרות זאת, ננסה לשמור על ארצות הברית ניטרלית", "COMING HARD AS WE CAN": "באים במלוא המהירות", "AIR RAID PEARL HARBOR THIS IS NOT DRILL": "תקיפה אווירית על פרל הארבור. זה לא תרגיל", "TORA TORA TORA": "נמר, נמר, נמר", "AF IS SHORT OF WATER": "ב־AF נגמרים המים", "BLESSENT MON COEUR DUNE LANGUEUR MONOTONE": "פוצעים את ליבי בלאות חדגונית", "ENIGMA NEVER ENCRYPTS A LETTER TO ITSELF": "האניגמה לעולם לא מצפינה אות לעצמה", "THREE POLISH MATHEMATICIANS BROKE ENIGMA FIRST": "שלושה מתמטיקאים פולנים פיצחו את האניגמה ראשונים", "A PATIENT WAITER IS NO LOSER": "מי שמחכה בסבלנות לא מפסיד", "SUCCESS FOUR FLIGHTS THURSDAY MORNING": "הצלחה: ארבע טיסות ביום חמישי בבוקר", "STARS AND STRIPES NAILED TO THE POLE": "דגל ארצות הברית נעוץ בקוטב", "SOS COME AT ONCE BIG LIST TEN MILES SOUTH OLD KINSALE": "הצילו, בואו מיד. האונייה נוטה בחדות. עשרה מייל דרומית לאולד קינסייל"};
   function trOf(p) { return LANG !== 'en' && p && TR_HE[p.text] || ''; }
   function putNote(el, p, note) {   // the Hebrew translation as a small line in brackets, then the note (if any)
     el.textContent = ''; var t = trOf(p);
@@ -1134,7 +1326,8 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     ['The weakness of Enigma', 'A sample sentence. By the machine\u2019s design no letter was ever encrypted to itself, and the codebreakers used this to rule out guesses.'],
     ['The Poles who broke it first', 'A sample sentence. Marian Rejewski, Jerzy R\u00f3\u017cycki and Henryk Zygalski broke Enigma in the 1930s and shared it with the British in 1939.']
   ];
-  DAILY.forEach(function (e, i) { e.tEn = DAILY_EN[i][0]; e.nEn = DAILY_EN[i][1]; });
+  var DAILY_HE = ['אירופה ואמריקה מאוחדות בטלגרף', 'אנגליה מצפה שכל אדם ימלא את חובתו', 'ננסה למרות זאת לשמור על ארצות הברית ניטרלית', 'באים מהר ככל שנוכל', 'תקיפה אווירית על פרל הרבור. זה לא תרגיל', 'נמר נמר נמר', 'ב־AF חסרים מים', 'פוצעות את לבי בעצב מונוטוני', 'אין אירועים מיוחדים', 'תחזית מזג האוויר לביסקאיה', 'אניגמה אף פעם לא מצפינה אות לעצמה', 'שלושה מתמטיקאים פולנים פיצחו את האניגמה ראשונים'];
+  DAILY.forEach(function (e, i) { e.tEn = DAILY_EN[i][0]; e.nEn = DAILY_EN[i][1]; e.he = DAILY_HE[i]; });
   function dayNumber() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
   function dailyToday() {
     var n = dayNumber(), e = DAILY[n % DAILY.length], out = { n: n, e: e, plain: e.text, play: e.text };
@@ -1158,20 +1351,22 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   function markDailySolved() { try { localStorage.setItem(DKEY, JSON.stringify({ n: dayNumber(), solved: true })); } catch (e) {} }
   function renderDaily() {
     var d = dailyToday(), box = $('#daily'), solved = dailySolved();
-    box.innerHTML = '';
+    box.innerHTML = ''; box.classList.toggle('solved', !!solved);
     var top = document.createElement('div'); top.className = 'dl-top';
     var l1 = document.createElement('span');
     var dateText = '';
     try { dateText = new Date().toLocaleDateString(LANG === 'en' ? 'en-US' : 'he-IL', { day: 'numeric', month: 'long' }); } catch (e) {}
-    l1.textContent = solved ? L('שדר היום · ', 'Telegram of the day \u00b7 ') + dateText : dateText;
+    l1.textContent = dateText;   // the title already says "שדר היום"
     var l2 = document.createElement('span'); l2.textContent = d.e.enigma ? L('הצפנת אניגמה', 'Enigma encryption') : L('שדר היסטורי', 'Historical telegram');
     top.appendChild(l1); top.appendChild(l2);
-    var h = document.createElement('h2'); h.textContent = solved ? tTitle(d.e) : L('שדר היום', 'Telegram of the day');
+    var h = document.createElement('h2'); h.textContent = L('שדר היום', 'Telegram of the day');   // the title stays, decoded or not
     box.appendChild(top); box.appendChild(h);
     if (solved) {
       var t = document.createElement('div'); t.className = 'dl-text'; t.dir = 'ltr'; t.textContent = d.plain;
-      var nt = document.createElement('p'); nt.className = 'dl-note'; nt.textContent = (d.e.year ? d.e.year + '. ' : '') + tNote(d.e);
-      box.appendChild(t); box.appendChild(nt);
+      var nt = document.createElement('p'); nt.className = 'dl-note'; nt.textContent = (d.e.year ? d.e.year + ' · ' : '') + tTitle(d.e) + '. ' + tNote(d.e);   // its name moves into the small story line
+      box.appendChild(t);
+      if (LANG !== 'en' && d.e.he) { var tr = document.createElement('p'); tr.className = 'dl-tr'; tr.textContent = 'התרגום: ' + d.e.he; box.appendChild(tr); }   // decoded: what it says in Hebrew, then the story, instead of the instructions
+      box.appendChild(nt);
     } else {
       var mask = document.createElement('div'); mask.className = 'mask'; mask.setAttribute('aria-hidden', 'true');
       d.play.split(' ').forEach(function (w) {
@@ -1182,6 +1377,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       var meta = document.createElement('p'); meta.className = 'dl-meta';
       meta.textContent = L('שדר מסתורי: ' + d.countLabel + '. מה כתוב בו? רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.', 'Mystery telegram: ' + d.countLabel + '. What does it say? You will only find out once you decode it to the end. A new telegram arrives every day.');
       box.appendChild(mask); box.appendChild(meta);
+      requestAnimationFrame(fitMask); setTimeout(fitMask, 600); setTimeout(fitMask, 1600);   // again once the layout and zoom have settled
     }
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = solved ? L('לפענח שוב', 'Decode again') : L('לפענח', 'Decode');
     btn.addEventListener('click', function () {
@@ -1189,6 +1385,33 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     });
     box.appendChild(btn);
   }
+
+  // the hidden telegram's dots stay on one line: if they do not fit the card, the row stops after a whole letter and ends with "…"
+  window.fitMask = fitMask;
+  function fitMask() {
+    var mk = document.querySelector('#daily .mask'); if (!mk || !mk.isConnected) return;
+    if (!mk._all) mk._all = Array.prototype.map.call(mk.querySelectorAll('.w'), function (w) { return w.children.length; });
+    mk.innerHTML = '';
+    mk._all.forEach(function (n) { var g = document.createElement('span'); g.className = 'w'; for (var i = 0; i < n; i++) g.appendChild(document.createElement('i')); mk.appendChild(g); });
+    if (!mk.clientWidth) return;
+    // fits = every dot is inside the row's own box and inside the card (less its padding); the row may be moved by the layout, so measure on screen
+    var card = $('#daily');
+    function fits() {
+      var mr = mk.getBoundingClientRect(), cr = card.getBoundingClientRect(), cs = getComputedStyle(card), k = card.offsetWidth ? cr.width / card.offsetWidth : 1;
+      var lo = Math.max(mr.left, cr.left + (parseFloat(cs.paddingLeft) || 0) * k) - 1, hi = Math.min(mr.right, cr.right - (parseFloat(cs.paddingRight) || 0) * k) + 1;
+      var kids = mk.children;
+      for (var i = 0; i < kids.length; i++) { var r = kids[i].getBoundingClientRect(); if (r.left < lo || r.right > hi) return false; }
+      return true;
+    }
+    if (fits()) return;
+    var more = document.createElement('span'); more.className = 'more'; more.textContent = '…'; mk.appendChild(more);
+    while (!fits()) {
+      var gs = mk.querySelectorAll('.w'), last = gs[gs.length - 1]; if (!last) break;
+      if (last.lastElementChild) last.removeChild(last.lastElementChild);
+      if (!last.children.length) mk.removeChild(last);
+    }
+  }
+  window.addEventListener('resize', function () { setTimeout(fitMask, 120); });
 
   /* ---------- text -> items ---------- */
   function normalize(raw) {
@@ -1229,10 +1452,15 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   }
 
   /* ---------- screens ---------- */
+  var menuScroll = null;   // where the menu was scrolled when a practice began: coming back lands there again
+  function menuY() { var m = $('#menu'); return Math.max(m.scrollTop || 0, (document.scrollingElement || document.documentElement).scrollTop || 0); }
   function show(id) {
+    if (id !== 'menu' && !$('#menu').hidden) menuScroll = menuY();
     ['menu', 'play', 'end'].forEach(function (s) { $('#' + s).hidden = s !== id; });
     if (id === 'menu') {
+      var back = menuScroll; menuScroll = null;
       $('#menu').scrollTop = 0; langAway(); renderDaily();
+      if (back) [0, 60, 350].forEach(function (t) { setTimeout(function () { var m = $('#menu'); m.scrollTop = back; (document.scrollingElement || document.documentElement).scrollTop = back; }, t); });
       $('#infoDot').classList.add('lg-wait');
       runDots($('#menuMatrix'), LOGO, 0);
       var m = $('#menu'), cards = [].slice.call(m.querySelectorAll('.cards > *'));
@@ -1372,6 +1600,35 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       show(cur + (i > cur ? 1 : -1), true);
       if (i !== cur) { clearTimeout(stepT); stepT = setTimeout(function () { stepTo(i); }, 45); }
     }
+    // the strip's end padding always matches its real height, so the first and the last telegram can both reach the middle (on a phone the strip is shorter than on a computer)
+    function fitPad() {
+      var h = strip.clientHeight, th = strip.querySelector('.thumb'); if (!h || !th) return;
+      var ts = strip.querySelectorAll('.thumb'); if (ts.length > 1) { var st = (ts[ts.length - 1].offsetTop - ts[0].offsetTop) / (ts.length - 1); if (st > 0) STEP = st; }   // the real distance between two telegrams (smaller on a phone)
+      var p = Math.max(0, Math.round(h / 2 - th.offsetHeight / 2)) + 'px';
+      if (strip.style.paddingTop !== p) { strip.style.paddingTop = strip.style.paddingBottom = p; strip.scrollTop = cur * STEP; }
+    }
+    // phone only: the card is as tall as the longest telegram needs, no more
+    function fitPickH() {
+      var pk = view.closest('.picker'); if (!pk) return;
+      if (!(window.matchMedia && matchMedia('(max-width: 760px)').matches)) { pk.style.removeProperty('--ph'); return; }
+      var w = view.clientWidth; if (!w) return;
+      var m = document.createElement('article'); m.className = 'view';
+      m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:auto;margin:0;padding-top:0;padding-bottom:0;left:-9999px;top:0;width:' + w + 'px';
+      pk.appendChild(m);
+      var mx = 0;
+      for (var i = 0; i < LIST.length; i++) {
+        render(i, m);
+        var act = m.querySelector('.v-actions'); if (act) act.style.display = 'none';
+        mx = Math.max(mx, m.scrollHeight);
+      }
+      pk.removeChild(m);
+      var h = Math.ceil(mx + 74 + 2 * 24);   // the text with a little air above and below, then room for the Practice button
+      var v = Math.max(420, h) + 'px';
+      if (pk.style.getPropertyValue('--ph') !== v) { pk.style.setProperty('--ph', v); setTimeout(fitPad, 30); }
+    }
+    fitPickH(); setTimeout(fitPickH, 400); window.addEventListener('resize', function () { setTimeout(fitPickH, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPickH);
+    fitPad(); setTimeout(fitPad, 300); window.addEventListener('resize', function () { setTimeout(fitPad, 80); }); setInterval(fitPad, 1500);
     var tick = 0;
     strip.addEventListener('scroll', function () {
       moveKnob();
@@ -1466,6 +1723,16 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     if (lang === 'arabic') return AR_SOUND[k] ? '(בעברית: ' + AR_SOUND[k] + ')' : '';
     return '';
   }
+  // the explanation bubble opens with the name said in Hebrew and what it means, e.g. "אקו (הד) – …"
+  var NATO_SAY = { A:'אלפא',B:'בראבו',C:'צ׳רלי',D:'דלתא',E:'אקו',F:'פוקסטרוט',G:'גולף',H:'הוטל',I:'אינדיה',J:'ג׳ולייט',K:'קילו',L:'לימה',M:'מייק',N:'נובמבר',O:'אוסקר',P:'פאפא',Q:'קוויבק',R:'רומיאו',S:'סיירה',T:'טנגו',U:'יוניפורם',V:'ויקטור',W:'ויסקי',X:'אקס־ריי',Y:'יאנקי',Z:'זולו' };
+  var NATO_MEAN = { A:'האות הראשונה ביוונית',B:'כל הכבוד',C:'שם פרטי',D:'שפך נהר',E:'הד',F:'ריקוד',G:'המשחק',H:'מלון',I:'הודו',J:'שם פרטי',K:'קילוגרם',L:'בירת פרו',M:'שם פרטי',N:'החודש',O:'שם פרטי',P:'אבא',Q:'מחוז בקנדה',R:'שם פרטי',S:'רכס הרים',T:'ריקוד',U:'מדים',V:'מנצח',W:'משקה חריף',X:'צילום רנטגן',Y:'אמריקאי',Z:'עם באפריקה' };
+  var AR_SAY = { 'ا':'אליף','ب':'בא','ت':'תא','ث':'ת׳א','ج':'ג׳ים','ح':'חא','خ':'ח׳א','د':'דאל','ذ':'ד׳אל','ر':'רא','ز':'זאי','س':'סין','ش':'שין','ص':'צאד','ض':'צ׳אד','ط':'טא','ظ':'ט׳א','ع':'עין','غ':'ע׳ין','ف':'פא','ق':'קאף','ك':'כאף','ل':'לאם','م':'מים','ن':'נון','ه':'הא','و':'ואו','ي':'יא' };
+  function nameHead(k, lang) {
+    if (LANG === 'en') return '';
+    if (lang === 'latin') return NATO_SAY[k] ? NATO_SAY[k] + ' (' + NATO_MEAN[k] + ') – ' : '';
+    if (lang === 'arabic') return AR_SAY[k] ? AR_SAY[k] + ' – ' : '';
+    return HE_NAMES[k] ? HE_NAMES[k] + ' – ' : '';
+  }
   function nameNote(lang) {
     if (lang === 'latin') return L('השם לקוח מאלפבית הקשר הבינלאומי (NATO/ICAO). בו לכל אות יש מילה ברורה, כדי שלא יתבלבלו בקו רועש. הוא עוגן זיכרון ולא חלק ממורס.', 'The name comes from the international radiotelephony spelling alphabet (NATO/ICAO), which gives each letter a clear word so nothing is confused on a noisy line. It is a memory anchor, not part of Morse.');
     if (lang === 'hebrew') return L('זה השם של האות בעברית, כעוגן זיכרון. אין לעברית אלפבית קשר רשמי כמו ללטינית.', 'This is the name of the letter in Hebrew, as a memory anchor. Hebrew has no official spelling alphabet like the Latin one.');
@@ -1478,38 +1745,61 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     var units = dots + dashes * 3 + (code.length - 1);
     var sl = $('#ltSlide'); sl.innerHTML = '';
     function add(cls, txt) { var e = document.createElement('div'); e.className = cls; if (txt != null) e.textContent = txt; sl.appendChild(e); return e; }
-    add('lt-kind', kindLabel(k, lang) + ' · ' + (LT.i + 1) + '/' + LT.list.length);
-    var big = add('lt-big', k); big.id = 'ltBig'; big.dir = rtl ? 'rtl' : 'ltr'; if (isArabic(k)) big.classList.add('ar');
-    var nm = letterName(k, lang);
-    if (nm && LT.mode === 'echo') {   // the name and its notes belong to the rotating-letter card; a letter opened from the table shows just the letter and its code
-      var nr = add('lt-namerow'); var nt = document.createElement('span'); nt.className = 'lt-name'; nt.textContent = nm; nr.appendChild(nt);
+    var echoMode = LT.mode === 'echo', kindTxt = kindLabel(k, lang) + ' · ' + (LT.i + 1) + '/' + LT.list.length;
+    add('lt-kind', kindTxt);   // "Arabic letter · 4/28" always sits at the top
+    if (echoMode) {   // switch the alphabet in one tap: Hebrew / Latin / Arabic
+      var sw = add('lt-langs');
+      [['hebrew', 'עברית'], ['latin', 'לטינית'], ['arabic', 'ערבית']].forEach(function (o) {
+        if (!SIGNS[o[0]]) return;
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.className = 'lt-lang' + (o[0] === lang ? ' on' : '');
+        b.setAttribute('aria-pressed', o[0] === lang ? 'true' : 'false');
+        ['pointerdown', 'pointerup', 'pointermove'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+        b.addEventListener('click', function (e) {
+          e.stopPropagation(); if (o[0] === LT.lang) return;
+          LT.playing++; LT.lang = o[0]; LT.list = Object.keys(SIGNS[o[0]]);
+          var first = LT.list.indexOf(o[0] === 'latin' ? 'A' : LT.list[0]); LT.i = Math.max(0, first);
+          renderLetter(0, true); tickSound(LT.i);
+          setTimeout(function () { if (!$('#ltOv').hidden) echoPlay(); }, 450);
+        });
+        sw.appendChild(b);
+      });
+    }
+    var nm = letterName(k, lang), nr = null;
+    if (nm && echoMode) {   // the name and its hint sit above the letter
+      nr = add('lt-namerow'); var nt = document.createElement('span'); nt.className = 'lt-name'; nt.textContent = nm; nr.appendChild(nt);
       var hint = nameHint(k, lang); if (hint) { var hs = document.createElement('span'); hs.className = 'lt-name-he'; hs.dir = 'rtl'; hs.textContent = hint; nr.appendChild(hs); }
+    }
+    var bigHost = echoMode ? add('lt-bigwrap lt-noteholder') : sl;
+    var big = document.createElement('div'); big.className = 'lt-big'; big.textContent = k; bigHost.appendChild(big);
+    big.id = 'ltBig'; big.dir = rtl ? 'rtl' : 'ltr'; if (isArabic(k)) big.classList.add('ar');
+    if (nm && echoMode) {   // the hopping dot sits above the letter, on its right; tap it for a note about the name
+      nr = bigHost;
       var dot = document.createElement('button'); dot.type = 'button'; dot.className = 'lt-note-dot'; dot.setAttribute('aria-label', L('על השם', 'About the name')); dot.innerHTML = '<span></span>'; nr.appendChild(dot);
-      var bub = document.createElement('div'); bub.className = 'lt-bubble'; bub.setAttribute('role', 'note'); bub.textContent = nameNote(lang); bub.dir = LANG === 'en' ? 'ltr' : 'rtl'; nr.appendChild(bub);
+      var bub = document.createElement('div'); bub.className = 'lt-bubble'; bub.setAttribute('role', 'note'); bub.textContent = nameHead(k, lang) + nameNote(lang); bub.dir = LANG === 'en' ? 'ltr' : 'rtl'; nr.appendChild(bub);
       ['pointerdown', 'pointerup', 'pointermove'].forEach(function (ev) { dot.addEventListener(ev, function (e) { e.stopPropagation(); }); });
       dot.addEventListener('click', function (e) { e.stopPropagation(); nr.classList.toggle('open'); });
       if (!window.__noteOutside) {   // a tap anywhere outside the explanation closes it
         window.__noteOutside = true;
         document.addEventListener('pointerdown', function (e) {
-          var o = document.querySelector('.lt-namerow.open'); if (!o) return;
+          var o = document.querySelector('.lt-noteholder.open, .lt-bigwrap.open'); if (!o) return;
           if (e.target.closest && (e.target.closest('.lt-bubble') || e.target.closest('.lt-note-dot'))) return;
           o.classList.remove('open');
         }, true);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.lt-namerow.open'); if (o) o.classList.remove('open'); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.lt-noteholder.open, .lt-bigwrap.open'); if (o) o.classList.remove('open'); } });
       }
     }
     var viz = add('lt-viz'); code.forEach(function (x) { var i = document.createElement('i'); i.className = x; viz.appendChild(i); });
     if (LT.mode === 'echo') {   // ear practice: no picture of the code until you have tried; tap it back with the space bar
       echoReset();
-      add('lt-info', L('האזינו ושדרו', 'Listen, then transmit'));
+      add('lt-info', L('הקישו לפי הקצב', 'Tap to the rhythm'));   // under the dots and dashes, right above the button
       var row = document.createElement('div'); row.className = 'lt-padrow'; sl.appendChild(row);
-      row.appendChild(document.createElement('span'));
       var pad = document.createElement('button'); pad.type = 'button'; pad.className = 'lt-pad'; pad.id = 'ltPad'; pad.textContent = L('לחץ', 'Tap'); row.appendChild(pad);
-      var rp = document.createElement('button'); rp.type = 'button'; rp.className = 'lt-replay'; rp.id = 'ltReplay'; rp.innerHTML = REPLAY_SVG;   // same level as the tap button
-      rp.setAttribute('aria-label', L('השמע שוב', 'Play again')); rp.title = L('השמע שוב', 'Play again'); row.appendChild(rp);
+      var rp = document.createElement('button'); rp.type = 'button'; rp.className = 'lt-replay'; rp.id = 'ltReplay'; rp.innerHTML = REPLAY_SVG + '<span>השמע שוב</span>';   // a quiet link under the button, so the button stands alone
+      rp.setAttribute('aria-label', L('השמע שוב', 'Play again')); rp.title = L('השמע שוב', 'Play again'); row.appendChild(rp);   // small, beside the button
       rp.addEventListener('click', function () { echoReset(); echoPaint(); var t = $('#ltTyped'); if (t) t.innerHTML = ''; var r1 = $('#ltResult'); if (r1) { r1.textContent = ''; r1.className = 'lt-result'; } echoPlay(); });
       ['pointerdown', 'pointerup', 'pointermove'].forEach(function (ev) { rp.addEventListener(ev, function (e) { e.stopPropagation(); }); });
       add('lt-typed').id = 'ltTyped'; add('lt-result').id = 'ltResult';
+      sl.appendChild(sw); sw.classList.add('lt-langs-bottom');   // the alphabet tabs sit at the bottom of the window
       ['pointerdown', 'pointerup', 'pointermove', 'pointercancel'].forEach(function (ev) { pad.addEventListener(ev, function (e) { e.stopPropagation(); }); });
       pad.addEventListener('pointerdown', function (e) { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) {} echoDown(); });
       pad.addEventListener('pointerup', function () { echoUp(); }); pad.addEventListener('pointercancel', function () { echoUp(); });
@@ -1564,7 +1854,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     var v = document.querySelector('#ltSlide .lt-viz'); if (!v) return;
     var n = v.children.length, dashes = [].filter.call(v.children, function (c) { return c.classList.contains('dash'); }).length;
     var avail = Math.max(120, (v.parentNode.clientWidth || 280) - 8), units = (n - dashes) + dashes * 2.86;
-    v.style.setProperty('--u', Math.max(14, Math.min(28, (avail - (n - 1) * 10) / units)) + 'px');
+    v.style.setProperty('--u', Math.max(12, Math.min(22, (avail - (n - 1) * 9) / units)) + 'px');   // a little smaller than before
   }
   function echoSlots() { return [].slice.call(document.querySelectorAll('#ltSlide .lt-viz i')); }
   function echoPaint() {   // the axis of dots and dashes: each one you get right fills in beige
@@ -1831,6 +2121,39 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       if (AC.state === 'suspended') AC.resume();
     } catch (e) { AC = null; }
   }
+  // the free-telegram box: a soft key click when it is tapped and with every letter typed
+  var lastKey = 0;
+  // the same soft "tok" as scrolling the past telegrams: typing walks up its little scale letter by letter, deleting walks back
+  function keyClick(kind) {
+    try {
+      ensureAudio(); if (!AC) return;
+      var go = function () {
+        if (AC.state !== 'running') return;
+        var now = performance.now(); if (now - lastKey < 30) return; lastKey = now;
+        var box = document.getElementById('custom'), n = kind === 'focus' ? 0 : (box ? box.value.length : 0);
+        var t = AC.currentTime, f = 520 * Math.pow(2, TICK_STEPS[n % TICK_STEPS.length] / 24);
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f * 1.12, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.025);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);   // softer than the scroll: quieter, a gentler attack and a smaller pitch drop
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.07);
+      };
+      if (AC.state === 'suspended' && AC.resume) AC.resume().then(go, function () {}); else go();
+    } catch (e) {}
+  }
+  (function () {
+    var box = document.getElementById('custom'); if (!box) return;
+    // iPhone only lets sound start from a finished tap (touchend / click), not from pointerdown: start it there, and wake the sound on any first tap on the page
+    box.addEventListener('click', function () { keyClick('focus'); });
+    var woke = false;
+    function wake() {
+      if (woke) return; ensureAudio(); if (!AC) return;
+      try { var b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch (e) {}
+      if (AC.state === 'running') woke = true;
+    }
+    ['touchend', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, true); });
+    // no sound while typing: phones already click on every key
+  })();
   // one soft, short "tok" per step (no tail, no echo); the pitch changes slightly from position to position
   var TICK_STEPS = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2];
   var lastTick = 0;
@@ -1931,13 +2254,16 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   var LOGO_POS = null, LOGO_POS2 = null;
   // the Hebrew logo is the supplied artwork (thin geometric lettering) as a vector path; its dot is drawn separately so the menu can put the blinking dot on it
   var LOGO_M = { w: 521, h: 201, dx: 319.3, dy: 14.1, d: 23.0 };
-  var LOGO_PATH = null, LOGO_D = '';
+  var LOGO_PATH = null, LOGO_D = '', LOGO_NOVAV = null, LOGO_VAV = null;
   function drawLogoHe(c, W, H, color, withDot) {
     var m = LOGO_M, sc = Math.min(W * 0.94 / m.w, H * 0.94 / m.h, 0.66);
     var w = m.w * sc, h = m.h * sc, x = (W - w) / 2, y = (H - h) / 2;
     LOGO_POS = LOGO_POS2 = { x: x + m.dx * sc, y: y + m.dy * sc, d: m.d * sc };
     if (!LOGO_PATH) LOGO_PATH = new Path2D(LOGO_D = 'M280.5 195.25L280 195.42L267.75 195.42L267 195.07L266.22 194.25L266.27 110.75L265.8 101.25L264.78 95L264.09 92.75L263.79 91L261.75 84.97L259.75 80.65L257.78 77L255.75 73.97L253.58 71.25L250.75 68.1L248.5 66.07L244.75 63.13L239.75 60.15L234.92 58L233.76 57.75L231.75 56.93L230.25 56.68L227.75 55.91L222.75 55.14L219.5 54.88L210.75 54.95L203.25 55.99L200.75 56.81L199 56.96L190 60.03L188.91 60.75L187.75 61.04L186.84 61.75L185.75 62.04L185 62.66L183.75 63.09L183 63.71L182 64.1L179 65.98L174.25 69.65L173.08 68.75L170.61 65L166.68 59.75L166.56 59.25L167.32 58.25L173 54.1L178 51.1L179 50.72L179.92 50L180.87 49.75L181.75 49.16L186.5 47.1L187.75 46.8L188.75 46.24L190.75 45.72L192 45.13L199.25 43.2L205.25 42.12L215 41.38L216.5 41.87L217.75 41.39L226.75 42.07L232.75 43.11L240 45.15L241 45.69L245 47.13L245.9 47.75L247 48.06L247.92 48.75L249 49.11L249.86 49.75L250.75 50.12L254 52.18L257.82 55L261.43 58.25L265.75 62.91L268.68 66.75L271.68 71.5L273.64 75.25L275.64 79.75L277.58 85.25L278.69 89.25L279.71 94L280.63 100.25L281.08 111.25L281.13 194L280.92 194.75L280.5 195.25ZM445.5 197.5L438.25 197.5L430.5 196.73L425 195.71L422.75 194.97L421 194.67L414.75 192.58L413.78 192L412.5 191.65L410.25 190.64L404.5 187.6L403.7 186.75L403.56 186.25L408.13 177.25L408.78 176.25L409.5 175.88L410.75 175.98L411.8 176.75L415 178.15L415.88 178.75L419.75 180.11L421 180.75L428.43 182.75L434.25 183.62L437.25 183.87L446.5 183.79L453.75 182.8L458 181.8L466.75 178.72L467.75 178.07L468.86 177.75L469.75 177.1L470.75 176.8L471.75 176.05L472.75 175.67L475.82 173.75L478 172.01L478.75 171.66L483.5 167.64L485.72 165.5L490.75 159.76L492.69 157L494.75 153.85L497.61 148.5L499.7 143.75L501.73 137.5L502.8 133L503.64 127.5L503.87 124.75L503.86 114.75L502.79 107L501.75 102.73L501 100.92L500.65 99.25L500.03 98L499.75 96.82L498.72 94.25L496.71 90L493.75 84.94L488.75 78.15L484.88 74L480.75 70.13L480 69.72L476.78 67L474.71 65.75L473.82 65L468.75 62.09L461.75 59L455 56.96L449.75 55.92L441.75 55.27L440.25 55.61L439 55.27L430.75 55.93L425.26 57L418.72 59L413.77 61L409.81 63L409 63.6L407.95 64L407.25 64.62L404.89 66L402.75 67.73L402 68.06L397.25 72.14L394.25 75.12L390.25 79.79L388 82.93L385.02 87.75L382 93.75L379.96 99L378 106.01L376.94 112L376.41 121.25L376.45 194.25L375.75 195.06L375 195.42L362.5 195.38L362 194.91L361.84 194L361.83 45.75L361.89 45.25L362.25 44.77L375.25 44.7L376.04 45L376.45 45.5L376.5 84.22L377.75 82.98L379.11 79.75L382.14 74.5L386.04 69L388.25 66.38L392.25 62.2L395.75 59.02L400.75 55.14L401.75 54.64L403.75 53.18L404.75 52.76L405.5 52.11L409.25 50.1L413.5 48.12L414.75 47.79L415.75 47.2L417.5 46.71L418.75 46.11L420.5 45.72L422 45.12L424 44.76L426 44.1L431.5 43.1L441.75 42.43L452.75 43.08L458.5 44.08L461 44.84L462.75 45.14L464 45.66L466 46.13L467 46.64L469 47.2L470 47.78L471.25 48.1L475.75 50.13L481.05 53L481.95 53.75L484.25 55.07L485 55.75L485.75 56.02L488.5 58.14L492.25 61.23L496.5 65.29L499.75 68.83L503.65 73.75L505.71 76.75L507.57 79.75L508 80.77L508.59 81.5L510.66 85.5L511.69 87.75L512 88.88L512.65 90L514.18 94.25L513.9 95.5L514.77 96.25L515.69 99L515.98 100.75L516.67 103L517.71 109L518.37 119.75L517.6 131.5L516.66 136.75L516 138.85L515.68 140.75L514.56 144.5L512.54 150L512 150.87L510.66 154.25L508.72 158L505.72 163L503.66 166L500.54 170L497.5 173.46L494.5 176.51L490.93 179.75L486 183.6L483 185.62L478 188.59L476.88 189L476 189.64L474.86 190L474 190.59L467.5 193.18L466.25 192.91L465.5 193.82L463.5 194.54L459.5 195.6L457 195.96L454.5 196.59L445.5 197.5ZM84 197.51L77.25 197.52L68.25 196.65L63 195.64L60.75 194.92L59 194.61L53 192.62L51.9 192L50.75 191.72L46 189.55L40.5 186.56L34.75 182.72L28.42 177.5L23.25 172.33L18.07 166L14.09 160L10.16 152.5L7.17 145L5.11 137.75L4.1 132.5L3.25 124.5L3.15 117L4.01 108L5.15 102L7.18 95L10.19 87.5L10.72 86.75L11.15 85.5L11.69 84.75L12.18 83.5L12.77 82.75L13.16 81.75L17.13 75.5L21.2 70.25L26.03 65L32.75 59.06L36.75 56.12L43.25 52.12L49.5 49.06L57.25 46.14L65 44.14L72.84 43L81.75 42.75L89.5 43.1L96.5 44.21L104 46.13L105 46.78L106.75 47.07L108 47.73L109.25 48.05L112 49.18L112.86 49.75L114 50.08L115 50.78L116 51.08L117 51.8L118 52.14L122 54.68L123 55.12L125 56.71L125.76 57L130.82 61L136.5 66.36L141.6 72.25L142.58 73.5L143 74.62L143.75 75.2L145.59 77.75L149.54 84.5L152.6 91.25L154.66 97L156.68 105L157.74 112.5L157.94 120.5L157.64 128.5L156.65 135L156.02 137.25L155.65 139.5L155.08 141L154.64 143L151.57 151.25L148.63 157.25L145.64 162.25L143.59 165.25L139.5 170.46L134.75 175.5L128.9 180.75L127.5 181.78L126.13 182L125.19 183.5L122 185.69L115 189.62L114 189.93L113 190.57L110.5 191.64L104.98 193.75L98.5 195.55L92.75 196.67L84 197.51ZM325.5 195.26L325 195.42L313.75 195.42L312.25 194.68L311.96 194L311.96 45.75L312.25 45.07L313.5 44.7L325.25 44.7L326.5 45.05L326.8 45.75L326.8 194L326.5 194.7L325.5 195.26ZM84.04 184.25L89.75 183.83L95.5 182.7L101.93 180.75L103 180.18L104.75 179.64L105.75 179.04L106.83 178.75L107.75 178.1L108.75 177.8L109.75 177.09L110.75 176.75L111.5 176.13L114 174.74L119.75 170.61L123.97 166.75L127.75 162.8L131.7 157.75L132.04 157L133.75 154.69L137.75 147.06L139.75 142.01L141.75 135.26L142.8 129.75L143.42 121.25L143.35 117.25L142.82 110.25L141.83 105L139.75 97.93L138.13 94.25L137.77 93L137.25 92.25L135.75 88.94L132.75 83.96L130.63 81L127.57 77.25L123.56 73L117.75 68.06L117 67.73L114.83 66L111.75 64.07L110.75 63.7L109.75 62.95L108.75 62.63L107.75 61.94L106.75 61.66L105.75 61L104.73 60.75L103.5 60.1L97.5 58.04L92.75 56.9L85.5 55.91L76 55.89L68 56.96L63.75 57.99L61.95 58.75L60.6 59L58.96 59.75L57.81 60L51.25 63.04L46 66.2L42.75 68.72L42 69.1L36.35 74.25L32 79L29.05 83L26 87.89L23 93.86L21 99.16L18.97 106.75L18 113.25L17.91 125.5L18.9 132.75L20 137.57L22.01 143.75L22.58 144.75L24.06 148.5L27.03 154L30.15 158.75L34 163.56L38.04 167.75L44 172.67L44.75 173L47 174.76L52 177.6L59 180.69L66 182.82L71 183.78L78.75 184.35L84.04 184.25Z');
-    c.save(); c.translate(x, y); c.scale(sc, sc); c.fillStyle = color; c.fill(LOGO_PATH, 'evenodd'); c.restore();
+    LOGO_VAV = { x: x + 311.96 * sc, y: y + 44.7 * sc, w: 14.84 * sc, h: 150.72 * sc };   // the stem of the ו, in canvas pixels
+    var noVav = c.canvas && c.canvas.id === 'menuMatrix';   // the menu logo leaves its ו out: an animated bar is laid exactly over its place
+    if (noVav && !LOGO_NOVAV) LOGO_NOVAV = new Path2D(LOGO_D.split(/(?=M)/).filter(function (p, i) { return p.trim() && i !== 3; }).join(''));
+    c.save(); c.translate(x, y); c.scale(sc, sc); c.fillStyle = color; c.fill(noVav ? LOGO_NOVAV : LOGO_PATH, 'evenodd'); c.restore();
     if (withDot) { c.fillStyle = color; c.beginPath(); c.arc(LOGO_POS.x, LOGO_POS.y, LOGO_POS.d / 2, 0, 6.283); c.fill(); }
     return H * 0.5;
   }
@@ -2048,7 +2374,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       var off = document.createElement('canvas'); off.width = W; off.height = H;
       var ox = off.getContext('2d'), fs = Math.min(H * 0.8, 130), isLogo = txt === LOGO;
       var above = isLogo && cv.id === 'matrix' && LANG !== 'en', dotless = isLogo && !(cv.id === 'matrix' && LANG === 'en');     // only the menu logo carries the (separate, clickable) dot; the other logos are drawn without one
-      if (isLogo) { fs = drawLogo(ox, W, H, '#000', dotless, above); if (cv.id === 'menuMatrix') { cv._dot = LOGO_POS; cv._dot2 = LOGO_POS2; placeLogoDot(cv); } }
+      if (isLogo) { fs = drawLogo(ox, W, H, '#000', dotless, above); if (cv.id === 'menuMatrix') { cv._dot = LOGO_POS; cv._dot2 = LOGO_POS2; cv._vav = LOGO_VAV; placeLogoDot(cv); placeVav(cv); } }
       else {
         if (canThin(txt)) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); drawThin(cx, W, H, txt, ink); return; }
         ox.textAlign = 'center'; ox.textBaseline = 'middle'; ox.direction = 'rtl';
@@ -2122,21 +2448,90 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     if (dot.parentNode !== host) host.appendChild(dot);
     dot.classList.add('in-logo', 'lg-wait');
     var pl = dot.querySelector('.pulse'), mob = window.matchMedia('(max-width: 760px)').matches, sp = dotSpot(cv, d), hs = mob ? 44 : d.d * sp.k;
-    dot.style.width = dot.style.height = Math.round(hs) + 'px';
-    dot.style.left = Math.round(sp.L - hs / 2) + 'px';
-    dot.style.top = Math.round(sp.T - hs / 2) + 'px';
-    if (pl) { if (mob) { pl.style.width = pl.style.height = Math.round(d.d) + 'px'; } else { pl.style.width = pl.style.height = ''; } }
+    dot.style.width = dot.style.height = hs.toFixed(2) + 'px';
+    dot.style.left = (sp.L - hs / 2).toFixed(2) + 'px';
+    dot.style.top = (sp.T - hs / 2).toFixed(2) + 'px';
+    if (pl) { if (mob) { var ps = d.d * sp.k; pl.style.width = pl.style.height = ps.toFixed(2) + 'px'; pl.style.position = 'absolute'; pl.style.margin = '0'; pl.style.inset = 'auto'; pl.style.left = pl.style.top = ((hs - ps) / 2).toFixed(2) + 'px'; } else { pl.style.cssText = ''; } }
     dot.style.right = 'auto';
     clearTimeout(dot._lt);
     dot._lt = setTimeout(function () { dot.classList.remove('lg-wait'); }, reducedMotion() ? 0 : 1350);
   }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#vavBar')) { e.preventDefault(); $('#infoDot').click(); } });
+  function placeVav(cv) {   // the animated ו sits exactly where the logo's own ו would be drawn
+    var v = cv && cv._vav; if (!v) return;
+    var host = cv.parentNode, bar = document.getElementById('vavBar');
+    if (!bar) { bar = document.createElement('span'); bar.id = 'vavBar'; bar.className = 'vav-bar'; bar.setAttribute('aria-hidden', 'true'); bar.appendChild(document.createElement('i')); }
+    if (bar.parentNode !== host) host.appendChild(bar);
+    var sp = dotSpot(cv, { x: v.x, y: v.y });
+    var w = v.w * sp.k, h = v.h * sp.k;
+    var L = sp.L.toFixed(2) + 'px', T = sp.T.toFixed(2) + 'px', Wd = w.toFixed(2) + 'px', Hd = h.toFixed(2) + 'px';
+    if (bar.style.left !== L) bar.style.left = L; if (bar.style.top !== T) bar.style.top = T;
+    if (bar.style.width !== Wd) bar.style.width = Wd; if (bar.style.height !== Hd) bar.style.height = Hd;
+    bar.style.setProperty('--vd', (w * 1.15).toFixed(2) + 'px');
+  }
+  ['resize', 'orientationchange'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(function () { window.__posLogoDot && window.__posLogoDot(); }, 120); }); });
+  // מורס → the dot falls and the line shrinks downwards under it at the same speed → מ.רס → the dot climbs back and the line grows under it → מורס.
+  // Like Morse itself: a dot and a dash never sit on top of each other.
+  (function vavLoop() {
+    var CYC = 7000, DELAY = 2200, t0 = performance.now(), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ease = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, inQ = function (x) { return x * x * x; }, outQ = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var seg = function (t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); };
+    var geo = null, geoAt = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var bar = document.getElementById('vavBar'), dot = document.getElementById('infoDot'), pu = dot && dot.querySelector('.pulse'), li = bar && bar.firstChild;
+      if (!bar || !pu || !li || !dot.classList.contains('in-logo') || $('#menu').hidden || document.hidden) return;
+      if (reduce) { li.style.top = '0px'; li.style.height = '100%'; pu.style.transform = ''; return; }
+      var t = now - t0 - DELAY; if (t < 0) t = 0; t = t % CYC;
+      if (!geo || now - geoAt > 1000 && t < 600) {   // measure the rest positions now and then, while everything is at rest
+        li.style.top = '0px'; li.style.height = '100%'; pu.style.transform = '';
+        var br = bar.getBoundingClientRect(), pr = pu.getBoundingClientRect();
+        if (!br.height || !bar.offsetHeight || !pu.offsetHeight) return;
+        geo = { kb: br.height / bar.offsetHeight, kd: pr.height / pu.offsetHeight, H: br.height, g: br.top - pr.bottom };   // screen px
+        geoAt = now;
+      }
+      var H = geo.H, g = Math.max(2, geo.g), lineTop = 0, lineH = H, dy = 0, sq = 0, fall = H + geo.g, shortH = H * 0.34;
+      var back = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };   // a springy overshoot
+      var under = function () { return Math.min(H, Math.max(0, dy - geo.g + g)); };   // where the line may start, just under the dot
+      if (t < 840) { lineH = H; }                                                                  // מורס
+      else if (t < 1450) { lineH = H - (H - shortH) * back(seg(t, 840, 1450)); }                   // the line springs down to a short י: מירס
+      else if (t < 2000) { lineH = shortH; }
+      else if (t < 2850) {                                                                         // the dot falls; when it reaches the י it carries it down and squeezes it into the baseline
+        dy = fall * inQ(seg(t, 2000, 2850));
+        lineTop = under(); lineH = Math.max(0, Math.min(shortH, H - lineTop));
+      }
+      else if (t < 3400) {                                                                         // מ.רס: it lands, squashes, and gives a little hop
+        lineTop = H; lineH = 0;
+        var a = seg(t, 2850, 3050), hp = seg(t, 3050, 3400);
+        sq = a < 1 ? Math.sin(a * Math.PI) : 0;
+        dy = fall - (hp > 0 && hp < 1 ? H * 0.16 * Math.sin(hp * Math.PI) : 0);
+      }
+      else if (t < 3900) { dy = fall; lineTop = H; lineH = 0; }
+      else if (t < 4900) {                                                                         // it shoots back up past its place, the line growing up under it
+        var r = seg(t, 3900, 4900);
+        dy = fall * (1 - back(r));
+        lineTop = under(); lineH = H - lineTop;
+      }
+      else { lineH = H; }                                                                          // מורס again
+      li.style.top = (lineTop / geo.kb).toFixed(2) + 'px'; li.style.height = (lineH / geo.kb).toFixed(2) + 'px';
+      pu.style.transformOrigin = '50% 100%';
+      pu.style.transform = dy || sq ? 'translateY(' + (dy / geo.kd).toFixed(2) + 'px)' + (sq ? ' scale(' + (1 + .22 * sq).toFixed(3) + ',' + (1 - .22 * sq).toFixed(3) + ')' : '') : '';
+    }
+    requestAnimationFrame(frame);
+  })();
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { window.__posLogoDot && window.__posLogoDot(); });
+  setInterval(function () { if (!document.hidden && window.__posLogoDot) window.__posLogoDot(); }, 800);
   window.__posLogoDot = function () {   // after the layout edits are applied, keep the blinking dot on the logo (writes only on change)
     var cv = document.getElementById('menuMatrix'), dot = document.getElementById('infoDot'), d = cv && cv._dot;
     if (!d || !dot.classList.contains('in-logo') || $('#menu').hidden) return;
     var mob = window.matchMedia('(max-width: 760px)').matches, sp = dotSpot(cv, d), hs = mob ? 44 : d.d * sp.k;
-    var L0 = Math.round(sp.L - hs / 2) + 'px', T0 = Math.round(sp.T - hs / 2) + 'px';
+    var L0 = (sp.L - hs / 2).toFixed(2) + 'px', T0 = (sp.T - hs / 2).toFixed(2) + 'px';
     if (dot.style.left !== L0) dot.style.left = L0;
     if (dot.style.top !== T0) dot.style.top = T0;
+    var S0 = hs.toFixed(2) + 'px'; if (dot.style.width !== S0) dot.style.width = dot.style.height = S0;
+    var pl = dot.querySelector('.pulse');
+    if (pl && mob) { var ps = d.d * sp.k, P0 = ps.toFixed(2) + 'px', O0 = ((hs - ps) / 2).toFixed(2) + 'px'; if (pl.style.width !== P0) pl.style.width = pl.style.height = P0; if (pl.style.left !== O0) { pl.style.position = 'absolute'; pl.style.margin = '0'; pl.style.inset = 'auto'; pl.style.left = pl.style.top = O0; } }
+    placeVav(cv);
   };
 
   function unplaceLogoDot() {
@@ -2204,13 +2599,13 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     card.getAnimations && card.getAnimations().forEach(function (a) { a.cancel(); });
     el.classList.remove('out'); el.scrollTop = 0; el.hidden = false;
     buildIntro();
-    var grow = fromDot === true && card.animate && !reducedMotion();
-    if (grow) {
-      card.animate([{ transform: toDot(card), opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.22,.8,.22,1)' });
+    if (card.animate && !reducedMotion()) {   // the message fades in softly: no jump, just a slow dissolve into focus
+      card.animate([{ opacity: 0, transform: 'translateY(22px) scale(.985)' }, { opacity: 1, offset: .16 }, { opacity: 1, transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.22,.9,.3,1)' });   // a soft arrival: it glides up into place
     }
     dot.classList.remove('pop');
     if (asPreview) { preview = true; el.classList.add('peeking'); return; }
     preview = false; el.classList.remove('peeking');
+    if (fromDot) keyClick('focus');   // opened by a tap on the logo dot: the same soft click as the text box
     document.querySelector('.app').classList.add('intro-open');
     dot.classList.add('wait');
     setTimeout(function () { if (!el.hidden) card.focus({ preventScroll: true }); }, 600);
@@ -2219,20 +2614,30 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     var el = $('#intro'), card = el.querySelector('.intro-inner'), dot = $('#infoDot');
     if (el.hidden || el.classList.contains('out')) return;
     if (!quiet) { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} }
+    if (!quiet && !preview) keyClick('focus');   // closing it clicks too
     preview = false;
     var fly = card.animate && !reducedMotion();
     el.classList.add('out');
     stopDots($('#matrix'));
     if (fly) {
-      card.animate([{ transform: 'none', opacity: 1 }, { transform: toDot(card), opacity: 0.15 }], { duration: 620, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' });
+      var ink = getComputedStyle(document.documentElement).getPropertyValue('--strong').trim() || '#5E3F2E';
+      card.querySelectorAll(':scope > *').forEach(function (k) { k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }); });
+      // the message shrinks, rounds off and darkens into the dot of the logo: you can see where it went
+      card.animate([
+        { transform: 'none', borderRadius: getComputedStyle(card).borderTopLeftRadius, backgroundColor: getComputedStyle(card).backgroundColor },
+        { offset: .55, backgroundColor: ink },
+        { transform: toDot(card), borderRadius: '50%', backgroundColor: ink }
+      ], { duration: 820, easing: 'cubic-bezier(.6,0,.35,1)', fill: 'forwards' });
     }
     introTimer = setTimeout(function () {
       el.hidden = true; el.classList.remove('out'); document.querySelector('.app').classList.remove('intro-open');
       card.getAnimations && card.getAnimations().forEach(function (a) { a.cancel(); });
+      card.querySelectorAll(':scope > *').forEach(function (k) { k.getAnimations().forEach(function (a) { a.cancel(); }); });
       dot.classList.remove('wait');
       if (!quiet) { dot.classList.add('pop'); setTimeout(function () { dot.classList.remove('pop'); }, 1200); }
-    }, fly ? 620 : 0);
+    }, fly ? 820 : 0);
   }
+  $('#introX').addEventListener('click', function (e) { e.stopPropagation(); closeIntro(); });
   // clicking the translucent area outside the card closes it
   $('#intro').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeIntro(); });
   document.addEventListener('keydown', function (e) {
@@ -2399,18 +2804,21 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   // the telegram picker, the Morse table and the about box never touch or overlap, at any size: each keeps a gap below the one above it
   function keepGaps() {
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
-    var pk = document.querySelector('#menu .wrap > section:has(.picker)'), chain = [pk, $('#tableBox'), $('#aboutBox')].filter(Boolean);
+    var gf = $('#genForm'), free = gf && gf.closest('section');
+    var pk = document.querySelector('#menu .wrap > section:has(.picker)');
+    var chain = [free, pk, $('#tableBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
+    chain.sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; });   // in the order they appear on screen
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
     for (var i = 1; i < chain.length; i++) {
       var up = chain[i - 1].getBoundingClientRect(), el = chain[i], r = el.getBoundingClientRect();
-      if (!up.height || !r.height) continue;
       var need = up.bottom + gap - r.top;
       if (need > 0.5) {
-        var cur = el._comp || 0; el._comp = cur + need; el._gap = (el._gap || 0) + need;
-        el.style.transform = 'translateY(' + (el._comp / zf(el)) + 'px)';
+        var base = (el._rs || 0) + (el._comp || 0);   // what the recents logic already moved it by, in screen pixels
+        el.style.transform = 'translateY(' + ((base + need) / zf(el)) + 'px)';
       }
     }
   }
+
   /* the rotating-letter card may be placed (by a saved layout) beside the daily telegram, above the free-telegram field;
      if it reaches down into the field it is lifted just clear of it */
   function spotAvoid() {
@@ -2608,7 +3016,16 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     });
   }
 
+  function fitEndText() {   // phone: the decoded line shrinks until every word fits the card, so it never needs sideways scrolling
+    var t = $('#endText'); if (!t || $('#end').hidden) return;
+    t.style.fontSize = '';
+    if (!(window.matchMedia && matchMedia('(max-width: 760px)').matches)) return;
+    var fs = parseFloat(getComputedStyle(t).fontSize) || 44, n = 0;
+    while (t.scrollWidth > t.clientWidth + 1 && fs > 14 && n++ < 40) { fs -= 2; t.style.fontSize = fs + 'px'; }
+  }
+  window.addEventListener('resize', function () { setTimeout(fitEndText, 100); });
   function renderEnd(acc) {
+    setTimeout(fitEndText, 0); setTimeout(fitEndText, 500);
     var perfect = acc === 100, end = $('#end');
     var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     end.classList.toggle('perfect', perfect);
@@ -2775,6 +3192,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     $('#pauseBtn').disabled = true;
     updateStats();
     show('play');
+    rotateHint();
     enterPlay();
     sizeCanvas();
     requestAnimationFrame(function () { sizeCanvas(); drawIdle(); });
@@ -2802,6 +3220,20 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   }
   function drawIdle() { if (G && G.state === 'ready') { G.tileSize = Math.round(56 * playK()); draw(0); } }
 
+  /* phone held upright: a small phone icon turns sideways for a moment, suggesting landscape (wider track = more time to see what comes). Stops once they have turned it. */
+  var ROT_KEY = 'telegraph-decoder-rotated-3';   // renamed once so the new, bigger hint shows one more time
+  function rotateHint() {
+    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (!coarse || innerWidth >= innerHeight) return;
+    try { if (localStorage.getItem(ROT_KEY)) return; } catch (e) {}
+    var old = document.getElementById('rotHint'); if (old) old.remove();
+    var h = document.createElement('div'); h.id = 'rotHint'; h.className = 'rot-hint'; h.setAttribute('role', 'status');
+    h.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="rot-phone"><rect x="22" y="10" width="20" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="40" r="1.8" fill="currentColor"/></g><path class="rot-arrow" d="M48 22a18 18 0 0 1 2 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="rot-arrow" d="M46.5 37.5l3.6 3.4 2.6-4.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>סובבו לרוחב לשליטה נוחה יותר</span>';
+    $('#play').appendChild(h);
+    setTimeout(function () { h.classList.add('out'); setTimeout(function () { h.remove(); }, 600); }, 3200);
+  }
+  function rotatedOnce() { if (innerWidth > innerHeight && !$('#play').hidden) { try { localStorage.setItem(ROT_KEY, '1'); } catch (e) {} var h = document.getElementById('rotHint'); if (h) h.remove(); } }
+  window.addEventListener('resize', rotatedOnce); window.addEventListener('orientationchange', function () { setTimeout(rotatedOnce, 200); });
   function beginPlay() {
     if (!G || G.state !== 'ready') return;
     ensureAudio();
@@ -3211,6 +3643,38 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
   $('#menuBtn').addEventListener('click', function () { G = null; show('menu'); });
   $('#againBtn').addEventListener('click', function () { openLevel(G.items, G.meta); });
   $('#clearRecent').addEventListener('click', clearRecent);
+  (function () {   // phone, in a game: a long touch never starts a text selection, a magnifier or the copy menu
+    function inGame() { return document.querySelector('.app').classList.contains('in-play') || !$('#ltOv').hidden; }
+    document.addEventListener('touchstart', function (e) {
+      if (!inGame()) return;
+      var t = e.target; if (t.closest && t.closest('button, a, input, textarea, select, label, .overlay-card')) return;
+      if (!$('#ltOv').hidden && !(t.closest && t.closest('.lt-card'))) return;   // a tap on the dark area around the letter window must still reach it, so it closes
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('selectionchange', function () { if (inGame()) { var s = window.getSelection && window.getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); } });
+  })();
+  (function () {   // the back-to-top arrow
+    var app = document.querySelector('.app'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'to-top'; b.setAttribute('aria-label', 'חזרה למעלה'); b.title = 'חזרה למעלה';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    app.appendChild(b);
+    b.addEventListener('click', function () { var sm = reducedMotion() ? 'auto' : 'smooth'; $('#menu').scrollTo({ top: 0, behavior: sm }); window.scrollTo({ top: 0, behavior: sm }); });
+    function upd() {   // the arrow appears only near the end of the page, around the Morse table and the about box
+      var a = document.getElementById('tableBox') || document.getElementById('aboutBox'), r = a && a.getBoundingClientRect();
+      app.classList.toggle('scrolled-far', !!(r && r.height && r.top < innerHeight * 0.5));
+      // a bare arrow: brown on the light page, light where it sits over a dark (brown) box such as the Morse table
+      var br = b.getBoundingClientRect(), x = br.left + br.width / 2, y = br.top + br.height / 2, dark = false;
+      var els = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
+      for (var i = 0; i < els.length; i++) {   // the first solid background under the arrow decides
+        var el = els[i]; if (el === b || b.contains(el)) continue;
+        var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g); if (!m) continue;
+        var al = m.length > 3 ? +m[3] : 1; if (al < 0.5) continue;
+        dark = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140; break;
+      }
+      b.classList.toggle('on-dark', dark);
+    }
+    document.addEventListener('scroll', upd, true); window.addEventListener('resize', upd);
+  })();
   (function () {   // phone: mark the app as scrolled while any screen is scrolled down, so the corner buttons step aside
     var app = document.querySelector('.app');
     function upd(e) { var t = e && e.target && e.target.nodeType === 1 ? e.target : document.scrollingElement; if (!t || (t.closest && t.closest('.strip'))) return; var y = Math.max(t.scrollTop || 0, document.body.scrollTop || 0, (document.scrollingElement || {}).scrollTop || 0, ($('#menu') || {}).scrollTop || 0); app.classList.toggle('scrolled', y > 24); }
@@ -3372,7 +3836,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       (raw.__boxes || []).forEach(function (b) { if (typeof b.x === 'number' && W) b.x = Math.round(W - b.x - (b.w || 0)); if (b.rot) b.rot = -b.rot; });
       return raw;
     }
-    var BAKED = {"he":{"div0>header0>h10":{"x":317,"y":26},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-58,"y":-27,"he":"","s":100},"#cards":{"x":-12,"y":-9,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":86,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-741,"y":-9,"s":114},"#h-presets":{"x":-70,"y":50,"w":15},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-19,"y":-11},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.","s":103,"x":-19,"y":-25,"w":74},"div0>section1>div0>div1>span6>i1":{},"div0>section1>div0>div1>span2>i5":{},"div0>section1>div0>div1>span2>i1":{},"div0>section1>div0>div1":{"x":-189,"y":157,"s":124,"w":50},"div0>section1>div0>div1>span4>i3":{"x":-457,"y":44,"del":true},"div0>section1>div0>div1>span6>i7":{},"div0>section1>div0>div1>span6>i8":{"x":-542,"y":82,"del":true},"div0>section1>div0>h20":{"x":-19,"y":20,"s":127,"he":"שדר היום"},"div0>section1>div0>div1>span6":{},"div0>section1>div0>div1>span3>i0":{"x":0,"y":9,"del":true},"div0>section1>div0>div1>span4>i0":{"del":true},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-31,"y":129,"s":87,"w":41},"div0>section1>div0>div1>span4>i5":{},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-394,"y":120,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":114,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":86,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-388,"y":-5,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":91,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-477,"s":116,"w":89},"#h-custom":{"del":true},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#infoDot":{"x":0,"y":0},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-511,"y":-887,"s":98,"w":39},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"div0>section1>div0>div1>span0>i0":{"x":-4,"y":-4,"del":true},"div0>section1>div0>div1>span4>i2":{"x":0,"y":0,"del":true},"div0>section1>div0>div1>span4>i1":{"del":true},"div0>section1>div0>div1>span3>i1":{"del":true},"__boxes":[]}};
+    var BAKED = {"he":{"div0>header0>h10":{"x":317,"y":26},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-58,"y":-27,"he":"","s":100},"#cards":{"x":-12,"y":-9,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":86,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-741,"y":-9,"s":114},"#h-presets":{"x":-70,"y":50,"w":15},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-19,"y":-11},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.","s":103,"x":-19,"y":-25,"w":74},"div0>section1>div0>div1":{"x":-189,"y":157,"s":124,"w":50},"div0>section1>div0>h20":{"x":-19,"y":20,"s":127,"he":"שדר היום"},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-31,"y":129,"s":87,"w":41},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-394,"y":120,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":114,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":86,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-388,"y":-5,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":91,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-477,"s":116,"w":89},"#h-custom":{"del":true},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#infoDot":{"x":0,"y":0},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-511,"y":-887,"s":98,"w":39},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"__boxes":[]}};
     var BAKED_ID = (function (t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return 'b' + h; })(JSON.stringify(BAKED));
     function readSet(l) {
       var raw = null;
@@ -3390,6 +3854,9 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
           raw.__boxes = [];
         }
       }
+      if (raw) ['#h-presets', '#h-custom', 'div0>section1>div0>h20'].forEach(function (k) {   // the three section titles share one size and one right edge: no per-title moves
+        var v = raw[k]; if (!v) return; var keep = {}; if ('he' in v) keep.he = v.he; raw[k] = keep;
+      });
       if (!raw && l === 'en') {
         if (sets.he) { raw = JSON.parse(JSON.stringify(sets.he.e)); raw.__boxes = JSON.parse(JSON.stringify(sets.he.b)); }
         else { try { raw = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {} }
@@ -3490,8 +3957,11 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
     }
     function paint(el) {
       if (isBox(el)) return paintBox(el);
-      var d = edits[keyOf(el)] || {}, sc = (d.s || 100) / 100;
-      if (MOB()) { el.style.rotate = ''; el.style.zIndex = ''; el.style.zoom = ''; el.style.translate = ''; el.style.scale = ''; el.style.width = ''; el.style.maxWidth = ''; el.style.display = d.del ? 'none' : ''; var tm = d[LANG]; if (typeof tm === 'string' && !el.children.length && !el.closest('.picker') && el.textContent !== tm) el.textContent = tm; return; }
+      var d = edits[keyOf(el)] || {};
+      // a decoded daily card has different parts from the hidden one the layout was made for: inside it keep only the deletions
+      if (!el.classList.contains('daily') && el.closest && el.closest('.daily.solved')) d = d.del ? { del: true } : {};
+      var sc = (d.s || 100) / 100;
+      if (MOB()) { el.style.rotate = ''; el.style.zIndex = ''; el.style.zoom = ''; el.style.translate = ''; el.style.scale = ''; el.style.width = ''; el.style.maxWidth = ''; el.style.display = d.del ? 'none' : ''; var tm = el.closest('.daily.solved') ? null : d[LANG]; if (typeof tm === 'string' && !el.children.length && !el.closest('.picker') && el.textContent !== tm) el.textContent = tm; return; }
       el.style.rotate = d.rot ? d.rot + 'deg' : '';
       if (d.zi != null) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.style.zIndex = d.zi; } else { el.style.zIndex = ''; }
       if (el.id === 'infoDot') { el.style.scale = d.s && d.s !== 100 ? sc : ''; el.style.translate = (d.x || d.y) ? (d.x || 0) + 'px ' + (d.y || 0) + 'px' : ''; return; }
@@ -3500,7 +3970,7 @@ body:has(#tray:not([hidden])) #editBtn { display: none; }
       if (d.w) { el.style.width = d.w + '%'; el.style.maxWidth = 'none'; } else { el.style.width = ''; el.style.maxWidth = ''; }
       el.classList.toggle('ed-noframe', !!d.nof);
       el.style.display = d.del ? 'none' : '';
-      var tx = d[LANG]; if (typeof tx === 'string' && !el.children.length && !el.closest('.picker') && el.textContent !== tx) el.textContent = tx;
+      var tx = el.closest('.daily.solved') ? null : d[LANG]; if (typeof tx === 'string' && !el.children.length && !el.closest('.picker') && el.textContent !== tx) el.textContent = tx;
     }
     function applyEdits() {
       var seen = [];
