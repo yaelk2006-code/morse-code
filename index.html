@@ -1122,6 +1122,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     height: 44px !important; min-height: 0 !important; min-width: 96px !important; width: auto !important;
     padding: 0 20px !important; font-size: 16px !important; line-height: 1 !important; box-sizing: border-box !important; }
 }
+
+/* Morse table: the title centred, sitting close above "הרכבת מילים" */
+#tableBox > summary { justify-content: center !important; text-align: center !important; translate: none !important; margin-inline: auto !important; width: 100%; }
+#tableBox .tbl-tools { padding-top: 6px !important; }
+#tableBox #tblMode { margin-top: 0 !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3082,13 +3087,41 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode'].forEach(function (sel) {
       [].forEach.call(document.querySelectorAll(sel), function (b) {
         if (!b.offsetHeight) return;
-        b.style.setProperty('zoom', '1', 'important');
+        // remember the layout's own zoom and shift (from the editor), unless they are already ours
+        var curZ = b.style.getPropertyValue('zoom');
+        if (b.dataset.evenZ !== curZ) { b.dataset.z0 = parseFloat(curZ) || 1; b.dataset.t0 = b.style.getPropertyValue('translate') || ''; }
+        var z0 = parseFloat(b.dataset.z0) || 1, t0 = b.dataset.t0;
+        b.style.setProperty('zoom', '1', 'important'); b.style.setProperty('translate', 'none', 'important');
         var h = b.getBoundingClientRect().height;   // 44px as drawn inside its own box
-        if (h) b.style.setProperty('zoom', (48 * mz / h).toFixed(3), 'important');
+        if (!h) return;
+        var z = 48 * mz / h;
+        b.style.setProperty('zoom', z.toFixed(3), 'important'); b.dataset.evenZ = z.toFixed(3);
+        // the shift is drawn at the button's own zoom: scale it so the button stays exactly where the layout put it
+        if (b.id === 'tblMode') b.style.setProperty('translate', 'none', 'important');   // this one is centred by its row
+        else if (t0 && t0 !== 'none') b.style.setProperty('translate', t0.split(/\s+/).map(function (v) { return (parseFloat(v) * z0 / z).toFixed(2) + 'px'; }).join(' '), 'important');
+        else b.style.removeProperty('translate');
       });
     });
   }
   window.__buttonsEven = buttonsEven;
+  // about: the two credit lines sit in the middle between the rule above them and the bottom of the box
+  function creditsMid() {
+    var box = document.querySelector('#aboutBox'), cr = document.querySelector('#menu .about-credits'), ab = document.querySelector('#menu .about');
+    if (!box || !box.open || !cr || !ab || (window.matchMedia && matchMedia('(max-width: 760px)').matches)) return;   // computer only; the phone layout is already set
+    cr.style.setProperty('padding-top', '0px', 'important'); ab.style.removeProperty('padding-bottom');
+    var k = cr.offsetWidth ? cr.getBoundingClientRect().width / cr.offsetWidth : 1;
+    var it = [].map.call(cr.querySelectorAll('.about-credit'), function (x) { return x.getBoundingClientRect(); });
+    if (!it.length) return;
+    var top = Math.min.apply(null, it.map(function (r) { return r.top; })), bot = Math.max.apply(null, it.map(function (r) { return r.bottom; }));
+    var above = top - cr.getBoundingClientRect().top, below = box.getBoundingClientRect().bottom - bot;
+    var d = (below - above) / 2; if (d <= 0) return;
+    var pb = parseFloat(getComputedStyle(ab).paddingBottom) || 0, move = Math.min(d / k, pb);
+    cr.style.setProperty('padding-top', (above / k + move).toFixed(1) + 'px', 'important');
+    ab.style.setProperty('padding-bottom', (pb - move).toFixed(1) + 'px', 'important');
+  }
+  window.__creditsMid = creditsMid;
+  ['toggle'].forEach(function (ev) { var bx = document.querySelector('#aboutBox'); if (bx) bx.addEventListener(ev, function () { [60, 400, 900].forEach(function (t) { setTimeout(creditsMid, t); }); }); });
+  window.addEventListener('resize', function () { setTimeout(creditsMid, 200); });
   function titlesEven() {
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
     buttonsEven();
