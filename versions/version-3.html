@@ -1548,6 +1548,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 #menu #physBox { row-gap: 0 !important; gap: 0 !important; }
+
+/* the invitation sits at the top of the letter card: the line, then the short rule; the card's own content below */
+#spotMain .spot-foot { top: 14px !important; bottom: auto !important; flex-direction: column-reverse !important; gap: 8px !important; }
+#spotMain .spot-kind { translate: 0 30px !important; }
+#spotMain #spotBig { translate: 0 14px !important; }
+#spotMain .spot-viz { translate: 0 0 !important; transform: none !important; }
+@media (max-width: 760px) { #spotMain .spot-foot { top: 16px !important; } #spotMain .spot-kind { translate: 0 22px !important; } #spotMain #spotBig { translate: 0 4px !important; } #spotMain .spot-viz { translate: 0 8px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
