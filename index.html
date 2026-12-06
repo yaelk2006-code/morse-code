@@ -1359,6 +1359,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 760px) { #menu .rev-out { font-size: 20px; } }
 
 .rev-del { width: 28px !important; height: 28px !important; border: 1.5px solid var(--strong) !important; border-radius: 50% !important; font-size: 12px !important; line-height: 1 !important; display: grid !important; place-items: center; padding: 0 !important; right: 12px !important; opacity: .75; }
+
+.rev-field #revInput { padding-right: 18px !important; }
+.rev-k.rev-delk { font-size: 18px; font-weight: 700; }
+
+@media (max-width: 760px) { .rev-pad { gap: 9px !important; } .rev-k { width: 48px !important; height: 48px !important; flex: 0 0 48px; } }
+.rev-k { flex: 0 0 auto; aspect-ratio: 1; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1546,7 +1552,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
-          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">✕</button></div>
+          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
           <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
         </div>
@@ -1554,6 +1560,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
           <button type="button" class="rev-k" id="revDash" aria-label="קו"><i class="dash"></i></button>
           <button type="button" class="rev-k rev-t" id="revGap" aria-label="רווח (פעמיים: רווח בין מילים)">רווח</button>
+          <button type="button" class="rev-k rev-t rev-delk" id="revDel" aria-label="מחיקת אות">✕</button>
           <button type="button" class="rev-k rev-plus" id="revCam" aria-label="העלאת תמונה או מסמך">+</button>
         </div>
                 
