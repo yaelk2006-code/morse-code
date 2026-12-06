@@ -3208,12 +3208,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var m = $('#menu'), wrap = document.querySelector('#menu .wrap'), h1 = document.querySelector('#menu .mtitle'), dot = $('#infoDot'), dl = $('#daily'), gf = $('#genForm');
     if (!wrap || !h1 || !dot || !dl || !gf || m.hidden || document.querySelector('.app.editing')) return;
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
+    var Y = (m.scrollTop || 0) - m.getBoundingClientRect().top;   // page positions: the same whether the menu is scrolled or not
     var lift = parseFloat(wrap.dataset.lift || '0'), ly = parseFloat(h1.dataset.ly || '0');
-    var fb = gf.getBoundingClientRect().bottom + window.scrollY + lift * mz;   // where the field would end with no lift
-    var S = Math.max(0, Math.min(140 * mz, fb + 16 * mz - window.innerHeight)) / mz;
+    var fb = gf.getBoundingClientRect().bottom + Y + lift * mz;   // where the field would end with no lift
+    var S = Math.max(0, Math.min(140 * mz, fb + 16 * mz - m.clientHeight)) / mz;
     if (Math.abs(S - lift) > .5) { wrap.style.marginTop = (-S).toFixed(1) + 'px'; wrap.dataset.lift = S.toFixed(1); }
     var hr = h1.getBoundingClientRect(), dr = dot.getBoundingClientRect(), cTop = dl.getBoundingClientRect().top;
-    var top0 = dr.top - ly * mz + window.scrollY, bot0 = hr.top - ly * mz + 202 * mz + window.scrollY, cards = cTop + window.scrollY;
+    var top0 = dr.top - ly * mz + Y, bot0 = hr.top - ly * mz + 202 * mz + Y, cards = cTop + Y;
     var dy = ((cards - bot0) - top0) / 2 / mz;
     if (Math.abs(dy - ly) > .5) { h1.style.transform = 'translateX(-249.5px) translateY(' + dy.toFixed(1) + 'px)'; h1.dataset.ly = dy.toFixed(1); }
   }
