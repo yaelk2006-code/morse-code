@@ -1391,7 +1391,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         
         <p class="rev-note" id="revNote"></p>
-        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button></div>
+        <div class="rev-acts" id="revActs" hidden></div>
         <canvas id="revShot" hidden></canvas>
       </section>
 
@@ -4871,7 +4871,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revLangs button'); if (!b) return; forced = b.dataset.l; show(); });
   function show() {
     var code = norm(inp.value), out = $('#revOut'), note = $('#revNote');
-    out.innerHTML = ''; $('#revActs').hidden = !code;
+    out.innerHTML = ''; $('#revActs').hidden = true;
     if (!code) { note.textContent = ''; [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === (forced || 'hebrew')); }); return; }
     var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
     [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === r.l); });
@@ -4896,7 +4896,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
   $('#revDel').addEventListener('click', function () { set(inp.value.replace(/\s*\/\s*$|\s+$|.$/, '')); });
-  $('#revClear').addEventListener('click', function () { set(''); });
+  
   if ($('#revPlay')) $('#revPlay').addEventListener('click', function () {
     var t = $('#revOut').textContent.replace(/\?/g, '').trim(); if (!t) return;
     var c = $('#custom'), f = $('#genForm'); if (!c || !f) return;
