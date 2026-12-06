@@ -1578,6 +1578,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #menu #physBox #h-phys, #menu #physBox #physLede { text-align: center !important; }
 #menu #physBox .phys-row { justify-content: center !important; }
 #menu #physLede { margin-bottom: 8px !important; }
+
+/* letter card on phones: no floating — its brown frame fades to white and back, all the time */
+@keyframes spotFrame { 0%, 100% { border-color: #5e3f2e; } 50% { border-color: #fff; } }
+@media (hover: none), (max-width:760px){ #menu #spotMain { animation: spotFrame 2.4s ease-in-out infinite !important; transform: none !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
