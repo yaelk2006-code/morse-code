@@ -1367,6 +1367,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-k { flex: 0 0 auto; aspect-ratio: 1; }
 
 @media (max-width: 760px) { #menu #customLede, #menu #presetsLede, #menu #revLede, #menu #tableBox > summary, #menu #tableBox > summary * { font-size: 15px !important; } }
+
+.hint-tip { position: fixed; z-index: 100000; pointer-events: none; background: rgba(40,27,19,.82); color: #F1EDC4; font: 400 12px/1.2 "KB Sharp", system-ui, sans-serif; padding: 6px 9px; border-radius: 7px; white-space: nowrap; direction: rtl; opacity: 0; transform: translateY(-2px); transition: opacity .15s, transform .15s; }
+.hint-tip.on { opacity: 1; transform: none; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5494,6 +5497,32 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var pick = a2.score + hebLike(a2) * .5 >= a1.score + hebLike(a1) * .5 ? rtl : ltr;
     return pick;
   }
+})();
+</script>
+
+<script>
+/* small hover hints: what an icon button does, in a quiet dark pill under it (computers only) */
+(function () {
+  if (!(window.matchMedia && matchMedia('(hover: hover)').matches)) return;
+  var TIPS = { revDot: 'נקודה', revDash: 'קו', revGap: 'רווח · פעמיים: מילה חדשה', revDel: 'מחיקת סימן', revCam: 'מצלמה, קובץ או זיהוי פיזי',
+    fsBtn: 'מסך מלא', editBtn: 'מצב עריכה', trayX: 'יציאה מהרכבת מילה', trayDel: 'מחיקת אות', ltNext: 'האות הבאה', ltPrev: 'האות הקודמת',
+    revHandUndo: 'מחיקת סימן', revLiveX: 'סגירת המצלמה', revOutX: 'ניקוי הכול', revStoryX: 'סגירה', introX: 'סגירה', infoDot: 'הסבר על קוד מורס',
+    quitBtn: 'חזרה לתפריט', menuBtn: 'לתפריט', ltX: 'סגירה' };
+  Object.keys(TIPS).forEach(function (id) { var b = document.getElementById(id); if (b) { b.setAttribute('data-tip', TIPS[id]); b.removeAttribute('title'); } });
+  var tip = document.createElement('div'); tip.className = 'hint-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  var cur = null, t = 0;
+  function hide() { clearTimeout(t); cur = null; tip.classList.remove('on'); }
+  document.addEventListener('pointerover', function (e) {
+    var b = e.target.closest && e.target.closest('[data-tip]'); if (b === cur) return; hide(); if (!b) return;
+    cur = b; t = setTimeout(function () {
+      if (cur !== b || !b.isConnected || !b.offsetWidth) return;
+      tip.textContent = b.getAttribute('data-tip'); tip.classList.add('on');
+      var r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, top = r.bottom + 8;
+      if (top + h > innerHeight - 6) top = r.top - h - 8;
+      tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = top + 'px';
+    }, 450);
+  });
+  ['pointerdown', 'wheel', 'keydown', 'touchmove'].forEach(function (ev) { document.addEventListener(ev, hide, true); });
 })();
 </script>
 
