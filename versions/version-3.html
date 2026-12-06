@@ -3388,7 +3388,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   var css = getComputedStyle(document.documentElement);
   var C = {};
   ['--strong', '--accent', '--hit', '--miss', '--rule', '--mute'].forEach(function (k) { C[k.slice(2)] = css.getPropertyValue(k).trim(); });
-  var cv = $('#track'), ctx = cv.getContext('2d', { alpha: true, desynchronized: true }) || cv.getContext('2d'), DPR = 1, CW = 0, CH = 0;
+  var cv = $('#track'), ctx = cv.getContext('2d')   /* plain context: the 'desynchronized' option turned the track black on some computers */, DPR = 1, CW = 0, CH = 0;
 
   // the track's size is measured only when it changes (not on every frame: a layout read mid-game made phones stutter)
   function sizeCanvas() {
