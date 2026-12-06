@@ -1274,7 +1274,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt">כוונו את המצלמה אל נקודות וקווים</div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button>
-    <div class="rev-hand-key" id="revHandKey" hidden><span>✊ נקודה</span><span>☝️ קו</span><span>✋ רווח · החזיקו: מילה חדשה</span></div>
+    <div class="rev-hand-key" id="revHandKey" hidden><span>✊ אגרוף: נקודה</span><span>🫱 יד שטוחה לצד: קו</span><span>✋ יד פתוחה למעלה: רווח (החזיקו: מילה חדשה)</span></div>
     <div class="rev-hand-now" id="revHandNow" hidden></div>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
@@ -4971,6 +4971,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     handCode += t; beep(t === '.' ? 70 : t === '-' ? 210 : 30);
     $('#revLiveCode').textContent = pretty(handCode); var tx = handText(); handMsg(tx || ' ');
   }
+  // read the hand's shape from its 21 points: a fist (dot), a flat hand held sideways (dash), an open hand standing up (space)
+  function classify(lm, W, H) {
+    if (!lm || lm.length < 21) return 'None';
+    var P = function (i) { return { x: lm[i].x * W, y: lm[i].y * H }; }, d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+    var w = P(0), ext = 0, curl = 0;
+    [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(function (f) { var t = d(P(f[0]), w), pp = d(P(f[1]), w); if (t > pp * 1.12) ext++; else if (t < pp * 1.0) curl++; });
+    if (curl >= 3) return 'Closed_Fist';
+    if (ext >= 3) {
+      var m = P(9), t = P(12), vx = (t.x - w.x) * .4 + (m.x - w.x) * .6, vy = (t.y - w.y) * .4 + (m.y - w.y) * .6;
+      if (Math.abs(vx) > Math.abs(vy) * 1.3) return 'Flat_Side';   // fingers point to the side: a dash
+      if (-vy > Math.abs(vx) * 1.3) return 'Open_Palm';            // fingers point up: a space
+    }
+    return 'None';
+  }
   var lastTs = -1;
   function handLoop() {
     if (!handMode) return;
@@ -4978,15 +4992,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var v = $('#revVideo'); if (!recog || v.readyState < 2) return;
     var ts = performance.now(); if (ts - lastTs < 60) return; lastTs = ts;
     var res; try { res = recog.recognizeForVideo(v, ts); } catch (e) { return; }
-    var g = res && res.gestures && res.gestures[0] && res.gestures[0][0], name = g && g.score > .55 ? g.categoryName : 'None';
-    if (name !== 'Closed_Fist' && name !== 'Pointing_Up' && name !== 'Open_Palm') name = 'None';
-    var icon = { Closed_Fist: '✊ נקודה', Pointing_Up: '☝️ קו', Open_Palm: '✋ רווח', None: '' }[name];
+    var name = classify(res && res.landmarks && res.landmarks[0], v.videoWidth, v.videoHeight);
+    if (name === 'None') { var g = res && res.gestures && res.gestures[0] && res.gestures[0][0]; if (g && g.score > .6 && g.categoryName === 'Closed_Fist') name = 'Closed_Fist'; }
+    var icon = { Closed_Fist: '✊ נקודה', Flat_Side: '🫱 קו', Open_Palm: '✋ רווח', None: '' }[name];
     if ($('#revHandNow').textContent !== icon) $('#revHandNow').textContent = icon;
     if (name !== gNow) { gNow = name; gSince = ts; gDone = false; openLong = false; return; }
     var held = ts - gSince;
     if (!gDone && held > 280) {   // a sign counts once it is held steady for a moment; to repeat it, drop the hand or change sign
       gDone = true;
-      if (name === 'Closed_Fist') emit('.'); else if (name === 'Pointing_Up') emit('-'); else if (name === 'Open_Palm') emit(' ');
+      if (name === 'Closed_Fist') emit('.'); else if (name === 'Flat_Side') emit('-'); else if (name === 'Open_Palm') emit(' ');
     }
     if (name === 'Open_Palm' && !openLong && held > 1500) { openLong = true; emit(' / '); }
   }
