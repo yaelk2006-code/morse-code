@@ -1458,6 +1458,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #menu #tableBox > .tbl-phys { display: block; width: fit-content !important; margin: 18px auto 4px; translate: none !important; }
 
 @media (max-width: 760px) { #menu #tableBox > #physBtn.tbl-phys { width: auto !important; min-width: 0 !important; height: 46px !important; padding: 0 22px !important; display: table !important; } }
+
+.rev-hand-help { transform-origin: top right; }
+.rev-hand-help.folded { display: none !important; }
+.rev-help-x { position: absolute; top: 8px; left: 8px; width: 26px; height: 26px; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; color: var(--bg); font: 600 11px/1 system-ui, sans-serif; display: grid; place-items: center; padding: 0; cursor: pointer; opacity: .8; z-index: 2; }
+.rev-help-x:hover { opacity: 1; }
+.rev-hand-help { padding-top: 14px; }
+.rev-help-dot { position: absolute; z-index: 3; top: 104px; right: 16px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(94,63,46,.9); color: var(--bg); font: 500 14px/1 NarkissRuti, "KB Sharp", serif; cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.rev-help-dot[hidden] { display: none; }
+@media (max-width: 760px) { .rev-help-dot { top: 76px; right: 10px; width: 54px; height: 54px; font-size: 13px; } .rev-help-x { width: 22px; height: 22px; top: 6px; left: 6px; font-size: 10px; } }
+
+/* physical practice: a section of its own, open on the page like the reverse telegram */
+#menu #physBox { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 30px 32px 10px 28px !important; }
+#h-phys { font: 700 28px/1.2 "KB Sharp", Georgia, serif; color: var(--strong); margin: 0; text-align: right; }
+#menu #physLede { margin-bottom: 14px !important; }
+#menu .phys-row { display: flex; justify-content: flex-start; }
+@media (max-width: 760px) { #menu #physBox { padding: 22px 19px 6px !important; } #menu #h-phys { font-size: 24px; margin-bottom: 2px; } #menu #physLede { font-size: 15px !important; } #menu .phys-row { justify-content: center; } }
+
+@media (max-width: 760px) { #menu #physBtn { min-width: 96px !important; height: 46px !important; padding: 0 22px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1539,6 +1557,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="hh" id="lgGap"><b>🌑</b><span><em>חושך</em>רווח בין אותיות. עוד כמה שניות: מילה חדשה</span></div>
       <p class="hh-tip">כוונו את המצלמה אל הפנס, בחדר לא מואר מדי.</p>
     </div>
+    <button type="button" class="rev-help-dot" id="revHelpDot" hidden>הסבר</button>
     <div class="rev-live-out"><button type="button" class="rev-out-x" id="revOutX" aria-label="נקה את מה שנכתב">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
@@ -1637,9 +1656,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div><h3 dir="ltr">Latin</h3><div class="chips" id="sheetLatin" dir="ltr"></div></div>
           <div><h3 lang="ar">العربية</h3><div class="chips" id="sheetArabic"></div></div>
         </div>
-        <button type="button" class="tbl-mode tbl-phys" id="physBtn">תרגול פיזי</button>
       </details>
 
+        <section class="section phys" id="physBox" aria-labelledby="h-phys">
+          <h2 id="h-phys">תרגול פיזי</h2>
+          <p class="sec-lede" id="physLede">שדרו מורס בלי מקלדת: במצמוצים, בתנועות ידיים או בהבהובי פנס</p>
+          <div class="phys-row"><button type="button" class="btn" id="physBtn">התחילו</button></div>
+        </section>
         <section class="section rev" id="revBox" aria-labelledby="h-rev">
         <h2 id="h-rev">שדר הפוך</h2>
         <p class="sec-lede" id="revLede">יש לכם דבר מה הכתוב במורס? תרגמו אותו כעת!</p>
@@ -3538,11 +3561,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     buttonsEven();
     var k = function (e) { return e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1; };
     var size = function (sel, px) { var e = document.querySelector(sel); if (!e || !e.offsetWidth) return null; e.style.fontSize = (px * mz / k(e)).toFixed(2) + 'px'; return e; };
-    ['#h-custom', '#h-presets', '#daily > h2', '#h-rev'].forEach(function (s) { size(s, 28); });
+    ['#h-custom', '#h-presets', '#daily > h2', '#h-rev', '#h-phys'].forEach(function (s) { size(s, 28); });
     // every explaining subtitle reads at the size of the daily telegram's explanation
     var dm = document.querySelector('#daily .dl-meta'), ezz = function (e) { var z = 1; for (; e && e.nodeType === 1; e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom) || 1; return z; };
     var subPx = dm && dm.offsetHeight ? parseFloat(getComputedStyle(dm).fontSize) * ezz(dm) / mz : 16;
-    [['#h-custom', '#customLede'], ['#h-presets', '#presetsLede'], ['#h-rev', '#revLede']].forEach(function (pr) {
+    [['#h-custom', '#customLede'], ['#h-presets', '#presetsLede'], ['#h-rev', '#revLede'], ['#h-phys', '#physLede']].forEach(function (pr) {
       var t = document.querySelector(pr[0]), l = size(pr[1], subPx); if (!t || !l) return;
       l.style.marginTop = '0px';
       var gap = l.getBoundingClientRect().top - t.getBoundingClientRect().bottom;   // screen px
@@ -3568,7 +3591,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var gf = $('#genForm'), free = gf && gf.closest('section');
     var pk = document.querySelector('#menu .wrap > section:has(.picker)');
     var dl = $('#daily'), sp = $('#spot');
-    var chain = [free, pk, $('#tableBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
+    var chain = [free, pk, $('#tableBox'), $('#physBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
     var MN = document.getElementById('menu'), SC = function () { return MN ? MN.scrollTop : 0; };   // page positions: a scroll that settles mid-way cannot fool the sums
     var rowB = 0;
@@ -3612,9 +3635,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var dy = ((cards - bot0) - top0) / 2 / mz;
     if (Math.abs(dy - ly) > .5) { h1.style.transform = 'translateX(-249.5px) translateY(' + dy.toFixed(1) + 'px)'; h1.dataset.ly = dy.toFixed(1); }
   }
-  function revFit() {
+  function revFit() { revFit1($('#revBox')); revFit1($('#physBox')); }
+  function revFit1(rv) {
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
-    var rv = $('#revBox'), pk = document.querySelector('#menu .wrap > section:has(.picker)'); if (!rv || !pk || !pk.offsetWidth) return;
+    var pk = document.querySelector('#menu .wrap > section:has(.picker)'); if (!rv || !pk || !pk.offsetWidth) return;
     var k = rv.offsetWidth ? rv.getBoundingClientRect().width / rv.offsetWidth : 1, pr = pk.getBoundingClientRect();
     var w = (pr.width / k).toFixed(1) + 'px'; if (rv.style.width !== w) { rv.style.width = w; rv.style.boxSizing = 'border-box'; rv.style.maxWidth = 'none'; }
     if (rv.style.marginLeft !== 'auto') { rv.style.marginLeft = 'auto'; rv.style.marginRight = 'auto'; }   // centred like the boxes around it: no measuring, so no jumping
@@ -5681,6 +5705,36 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   });
   var t = { customX: 'מחיקת כל מה שהוקלד', revX: 'מחיקת כל מה שהוקלד' };
   Object.keys(t).forEach(function (id) { var b = document.getElementById(id); if (b) b.setAttribute('data-tip', t[id]); });
+})();
+</script>
+
+<script>
+/* the guide to the signs folds away into a small circle, and opens again from it (like "about") */
+(function () {
+  var ov = document.getElementById('revLiveOv'), dot = document.getElementById('revHelpDot'); if (!ov || !dot) return;
+  var panels = ['revHandHelp', 'revHandHelp2', 'revLightHelp'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var folded = false;
+  panels.forEach(function (p) {
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'rev-help-x'; x.setAttribute('aria-label', 'סגירת ההסבר'); x.setAttribute('data-tip', 'סגירת ההסבר'); x.textContent = '✕';
+    p.insertBefore(x, p.firstChild);
+    x.addEventListener('click', function (e) { e.stopPropagation(); fold(true); });
+  });
+  function shown() { return panels.filter(function (p) { return !p.hidden || p.dataset.fold === '1'; })[0]; }
+  function fold(f) {
+    folded = f;
+    panels.forEach(function (p) {
+      if (f && !p.hidden) { p.dataset.fold = '1'; p.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 220, easing: 'ease-in' }).onfinish = function () { if (folded) p.classList.add('folded'); }; }
+      if (!f) { p.classList.remove('folded'); if (p.dataset.fold === '1') { p.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' }); } }
+    });
+    sync();
+  }
+  function sync() {
+    var anyGuide = panels.some(function (p) { return !p.hidden; });
+    var want = !(folded && anyGuide); if (dot.hidden !== want) dot.hidden = want;   // only real changes: the watcher below would otherwise wake itself
+    panels.forEach(function (p) { var f = folded && !p.hidden; if (p.classList.contains('folded') !== f) p.classList.toggle('folded', f); });
+  }
+  dot.addEventListener('click', function (e) { e.stopPropagation(); fold(false); });
+  new MutationObserver(sync).observe(ov, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
 })();
 </script>
 
