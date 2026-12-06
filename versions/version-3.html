@@ -1103,6 +1103,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* about credits: one under the other on every screen */
 #menu .about-credits { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; }
+
+/* the word-builder tray steps away while the Morse table is out of sight, and comes back with it */
+#tray.away { opacity: 0 !important; pointer-events: none !important; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s !important; }
+#tray:not(.away) { transition: opacity .25s ease !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -4567,4 +4571,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   (function () { function go() { if (window.__keepGaps) window.__keepGaps(); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(); setTimeout(go, 300); });
     window.addEventListener('load', function () { setTimeout(go, 100); setTimeout(go, 1500); }); })();
+</script>
+
+<script>
+  // the word-builder tray only shows while the Morse table is on screen
+  (function () {
+    var tb = document.getElementById('tableBox'), tray = document.getElementById('tray');
+    if (!tb || !tray || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { tray.classList.toggle('away', !(e.isIntersecting && e.intersectionRatio > 0.04)); });
+    }, { threshold: [0, 0.04, 0.1] }).observe(tb);
+  })();
 </script>
