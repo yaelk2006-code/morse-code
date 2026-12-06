@@ -1562,6 +1562,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 #spotMain .spot-foot { top: 16px !important; }
 @media (max-width: 760px) { #spotMain .spot-foot { top: 17px !important; } }
+
+/* the letter card is clean again (no line, no rule); on a phone, with no hover, it rises a little now and then, as the hover does on a computer, so it is clearly something to press */
+#spotMain .spot-kind { translate: none !important; }
+#spotMain #spotBig { translate: none !important; }
+#spotMain .spot-viz { translate: none !important; transform: none !important; }
+@keyframes spotBreathe { 0%, 62%, 100% { transform: none; box-shadow: none; } 74%, 86% { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(94,63,46,.16); filter: brightness(1.05); } }
+@media (hover: none), (max-width: 760px) {
+  #spotMain { animation: spotBreathe 4.2s ease-in-out 1.5s infinite; }
+  #spotMain:active { animation: none; transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) { #spotMain { animation: none !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1713,7 +1724,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
             <span class="spot-kind" id="spotKind"></span>
             <span class="spot-big" id="spotBig"></span>
             <span class="spot-viz" id="spotViz" aria-hidden="true"></span>
-            <span class="spot-foot" aria-hidden="true"><i class="spot-rule"></i><span class="spot-foot-t">לחצו עליי!</span></span>
           </button>
         </div>
       </section>
@@ -3659,7 +3669,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       l.style.marginTop = ((0 * mz - gap) / k(l)).toFixed(2) + 'px';   // the past-telegrams subtitle hugs its title
     });
     // the rotating letters' title and line inside their card: the same sizes as every other title and line, the line hugging the title
-    size('#spotMain .spot-foot-t', subPx);
     // the past-telegrams title: room from the card's top and right edges
     var hp = document.querySelector('#h-presets'), sec = hp && hp.closest('section');
     if (hp && sec) {
