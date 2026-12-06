@@ -3535,6 +3535,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var W = (cr.width / k).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
     if (f.style.width !== W) { f.style.flex = '0 0 auto'; f.style.width = W; }
     if (ri.style.height !== H) ri.style.height = H;
+    var pad = document.querySelector('.rev-pad');   // the keys centred under the field
+    if (pad) {
+      var cur = parseFloat(pad.dataset.dx || '0'), ks = pad.querySelectorAll('.rev-k'); if (!ks.length) return;
+      var l = Infinity, r = -Infinity; [].forEach.call(ks, function (b) { var q = b.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); });
+      var fr = ri.getBoundingClientRect(), dx = cur + ((fr.left + fr.right) / 2 - (l + r) / 2) / k;
+      if (Math.abs(dx - cur) > .5) { pad.style.position = 'relative'; pad.style.left = dx.toFixed(1) + 'px'; pad.dataset.dx = dx.toFixed(1); }
+    }
   }
   function tblSubFit() {   // the Morse-table line reads at the same size as the other explaining subtitles
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
