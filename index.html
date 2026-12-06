@@ -1324,6 +1324,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the result box: compact and centred */
 .rev-live-out { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); box-sizing: border-box; padding: 14px 48px !important; }
+
+.rev-live.light video { transform: none !important; }
+.rev-live.light .rev-hand-cv { display: block !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1371,7 +1374,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <video id="revVideo" playsinline muted autoplay></video>
     <canvas id="revHandCv" class="rev-hand-cv"></canvas>
     <div class="rev-aim"></div>
-    <div class="rev-modes" id="revModes"><button type="button" data-m="eyes" class="on">מצמוצים</button><button type="button" data-m="hands">תנועות ידיים</button></div>
+    <div class="rev-modes" id="revModes"><button type="button" data-m="eyes" class="on">מצמוצים</button><button type="button" data-m="hands">תנועות ידיים</button><button type="button" data-m="light">פנס</button></div>
     <div class="rev-story" id="revStory" hidden>
       <p class="rs-code" dir="ltr">– ––– ·–· – ··– ·–· ·</p>
       <p class="rs-k">1966 · וייטנאם</p>
@@ -1398,6 +1401,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="rev-hand-now" id="revHandNow2"></div>
     </div>
     <div class="rev-sign-now" id="revSignNow"></div>
+    <div class="rev-hand-help" id="revLightHelp" hidden>
+      <div class="hh" id="lgDot"><b>🔦</b><span><em>הבהוב קצר</em>נקודה ·</span></div>
+      <div class="hh" id="lgDash"><b>💡</b><span><em>אור ארוך, חצי שנייה ומעלה</em>קו –</span></div>
+      <div class="hh" id="lgGap"><b>🌑</b><span><em>חושך</em>רווח בין אותיות. עוד כמה שניות: מילה חדשה</span></div>
+      <p class="hh-tip">כוונו את המצלמה אל הפנס, בחדר לא מואר מדי.</p>
+    </div>
     <div class="rev-live-out"><button type="button" class="rev-out-x" id="revOutX" aria-label="נקה את מה שנכתב">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
@@ -5068,7 +5077,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
      'dots': point it at dots and dashes and the translation appears, like a translating camera.
      physical signs, two kinds: 'eyes' (a short blink is a dot, a long one a dash, no blink a space)
      and 'hands' (a fist is a dot, a flat hand held sideways a dash, an open hand standing up a space). */
-  var stream = null, liveT = 0, liveCode = '', mode = 'dots', camCode = '', paused = false;
+  var stream = null, streamFront = false, liveT = 0, liveCode = '', mode = 'dots', camCode = '', paused = false;
   var recogH = null, recogF = null, handRaf = 0, gNow = 'None', gSince = 0, gDone = false, openLong = false, votes = [], lastTs = -1;
   var HV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   function msg(t) { $('#revLiveTxt').textContent = t; $('#revLiveTxt').dir = 'rtl'; }
@@ -5090,18 +5099,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function camOpen(m) {
     mode = m; clearInterval(liveT); cancelAnimationFrame(handRaf); setPaused(false);
     var phys = m !== 'dots', ov = $('#revLiveOv');
-    var keepStream = stream && phys && ov.classList.contains('phys');   // eyes and hands both use the front camera
+    var front = m === 'eyes' || m === 'hands', keepStream = stream && front && streamFront;   // eyes and hands both use the front camera
     if (stream && !keepStream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    ov.hidden = false; ov.classList.toggle('phys', phys); ov.classList.toggle('hands', m === 'hands'); ov.classList.toggle('eyes', m === 'eyes');
+    ov.hidden = false; ov.classList.toggle('phys', phys); ov.classList.toggle('hands', m === 'hands'); ov.classList.toggle('eyes', m === 'eyes'); ov.classList.toggle('light', m === 'light');
     [].forEach.call(document.querySelectorAll('#revModes button'), function (b) { b.classList.toggle('on', b.dataset.m === m); });
     $('#revModes').hidden = !phys;
-    $('#revStory').hidden = m !== 'eyes'; $('#revHandHelp').hidden = true; $('#revHandHelp2').hidden = m !== 'hands'; $('.rev-aim').hidden = phys;
+    $('#revStory').hidden = m !== 'eyes'; $('#revHandHelp').hidden = true; $('#revHandHelp2').hidden = m !== 'hands'; $('#revLightHelp').hidden = m !== 'light'; $('.rev-aim').hidden = phys;
     var cv = $('#revHandCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); $('#revSignNow').textContent = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('אין גישה למצלמה בדפדפן הזה'); return; }
-    if (phys) { if (!keepStream) camCode = norm(inp.value); $('#revLiveCode').textContent = pretty(camCode); msg(m === 'eyes' ? 'טוען זיהוי מצמוצים…' : 'טוען זיהוי ידיים…'); }
+    if (phys) { if (!keepStream) camCode = norm(inp.value); $('#revLiveCode').textContent = pretty(camCode); msg(m === 'eyes' ? 'טוען זיהוי מצמוצים…' : m === 'light' ? 'כוונו את המצלמה אל הפנס' : 'טוען זיהוי ידיים…'); }
     else { liveCode = ''; $('#revLiveCode').textContent = ''; msg('כוונו את המצלמה אל נקודות וקווים'); }
     var go = function () {
       if (m === 'dots') { liveT = setInterval(liveTick, 450); return; }
+      if (m === 'light') { lightReset(); lightLoop(); return; }
       var have = m === 'hands' ? recogH : recogF;
       if (m === 'hands' && !recogF) loadMP('eyes').then(function (r) { recogF = r; }).catch(function () {});   // the face too: a head shake deletes a letter here as well
       (have ? Promise.resolve(have) : loadMP(m)).then(function (r) {
@@ -5113,9 +5123,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       }).catch(function () { msg('לא הצלחתי לטעון את הזיהוי. בדקו חיבור לאינטרנט'); });
     };
     if (keepStream) return go();
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: phys ? 'user' : 'environment', width: { ideal: phys ? 960 : 1280 } }, audio: false }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: front ? 'user' : 'environment', width: { ideal: front ? 960 : 1280 } }, audio: false }).then(function (st) {
       if (mode !== m || ov.hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
-      stream = st; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
+      stream = st; streamFront = front; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
       go();
     }).catch(function () { msg('אין גישה למצלמה. אשרו גישה בדפדפן'); });
   }
@@ -5268,6 +5278,45 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (open > GAP && open < GAP + 600) $('#hhOpen').classList.add('on');
       now.textContent = 'עיניים פתוחות';
       var sn = $('#revSignNow'), recent = lastOpenAt && ts - lastOpenAt < 700; if (!recent) { sn.textContent = open > GAP && open < GAP + 700 ? 'רווח' : ''; sn.className = 'rev-sign-now' + (sn.textContent ? ' hit' : ''); }
+    }
+  }
+  /* light: a torch or any lamp. a short flash is a dot, a long one a dash, darkness between flashes is a space */
+  var lc = document.createElement('canvas'), lx = lc.getContext('2d', { willReadFrequently: true }); lc.width = 96; lc.height = 72;
+  var lOn = false, lOnAt = 0, lOffAt = 0, lBase = -1, lSpaced = true, lWorded = true;
+  var L_DOT = 60, L_DASH = 450, L_GAP = 1000, L_WORD = 2600;
+  function lightReset() { lOn = false; lOnAt = 0; lOffAt = 0; lBase = -1; lSpaced = lWorded = true; }
+  function lightLoop() {
+    if (mode !== 'light' || $('#revLiveOv').hidden) return;
+    handRaf = requestAnimationFrame(lightLoop);
+    var v = $('#revVideo'), sn = $('#revSignNow'); if (v.readyState < 2) return;
+    var ts = performance.now(); if (ts - lastTs < 30) return; lastTs = ts;
+    if (paused) { sn.textContent = ''; return; }
+    lx.drawImage(v, 0, 0, 96, 72); var d = lx.getImageData(0, 0, 96, 72).data, n = 96 * 72, hot = 0, sx = 0, sy = 0;
+    for (var i = 0; i < n; i++) { var y = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10; if (y > 238) { hot++; sx += i % 96; sy += (i / 96) | 0; } }
+    var f = hot / n;   // how much of the picture is blinding white
+    if (lBase < 0) lBase = f;
+    if (!lOn) lBase = lBase * .97 + f * .03;   // the room's own glare, learnt while the light is off
+    var onT = Math.max(.004, lBase * 2.2 + .003), offT = Math.max(.002, lBase * 1.5 + .0015);
+    var cv = $('#revHandCv'), r = v.getBoundingClientRect(); if (cv.width !== Math.round(r.width)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); }
+    var cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height);
+    if (!lOn && f > onT) { lOn = true; lOnAt = ts; }
+    else if (lOn && f < offT) {
+      lOn = false; var dur = ts - lOnAt; lOffAt = ts;
+      if (dur >= L_DASH) { emit('-'); lSpaced = lWorded = false; } else if (dur >= L_DOT) { emit('.'); lSpaced = lWorded = false; }
+    }
+    if (lOn) {
+      var held = ts - lOnAt, scl = Math.max(cv.width / 96, cv.height / 72), ox = (cv.width - 96 * scl) / 2, oy = (cv.height - 72 * scl) / 2;
+      var px = (hot ? sx / hot : 48) * scl + ox, py = (hot ? sy / hot : 36) * scl + oy;
+      cx.lineWidth = 5; cx.strokeStyle = 'rgba(234,234,148,.95)'; cx.beginPath(); cx.arc(px, py, 46 + Math.min(40, held / 15), 0, 6.283); cx.stroke();
+      sn.textContent = ''; sn.className = 'rev-sign-now';   // the ring on the light says it: no note over the picture
+      cx.fillStyle = 'rgba(234,234,148,.95)'; cx.font = '500 30px NarkissRuti, serif'; cx.textAlign = 'center'; cx.fillText(held >= L_DASH ? '–' : '·', px, py - 60 - Math.min(40, held / 15));
+      $('#lgDot').classList.toggle('on', held < L_DASH); $('#lgDash').classList.toggle('on', held >= L_DASH); $('#lgGap').classList.remove('on');
+    } else {
+      var off = lOffAt ? ts - lOffAt : 0;
+      if (lOffAt && !lSpaced && off > L_GAP) { lSpaced = true; emit(' '); }
+      if (lOffAt && !lWorded && off > L_WORD) { lWorded = true; emit(' / '); }
+      $('#lgDot').classList.remove('on'); $('#lgDash').classList.remove('on'); $('#lgGap').classList.toggle('on', lOffAt && off > L_GAP && off < L_GAP + 700);
+      sn.textContent = lOffAt ? '' : 'מחכה לאור'; sn.className = 'rev-sign-now';
     }
   }
   function liveStop() {
