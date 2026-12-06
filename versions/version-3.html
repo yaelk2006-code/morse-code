@@ -1321,6 +1321,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-out-x { position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(234,234,148,.16); color: var(--bg); font-size: 15px; cursor: pointer; }
 .rev-out-x:hover { background: rgba(234,234,148,.3); }
 .rev-live:not(.phys) .rev-out-x { display: none; }
+
+/* the result box: compact and centred */
+.rev-live-out { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); box-sizing: border-box; padding: 14px 48px !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
