@@ -1514,6 +1514,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* phone browsers do not go full screen: no full-screen button there */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) { #fsBtn, .fs-btn { display: none !important; } }
+
+@media (min-width: 761px) { #spotMain .spot-title { top: 20px !important; line-height: 1.15 !important; } #spotMain #spotBig { translate: 0 26px !important; } }
+@media (max-width: 760px) { #menu #spotLede { margin-bottom: 0 !important; } #menu #spotSec #spot { margin-top: -4px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3613,6 +3616,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var gap = l.getBoundingClientRect().top - t.getBoundingClientRect().bottom;   // screen px
       l.style.marginTop = ((0 * mz - gap) / k(l)).toFixed(2) + 'px';   // the past-telegrams subtitle hugs its title
     });
+    // the rotating letters' title and line inside their card: the same sizes as every other title and line, the line hugging the title
+    var stt = size('#spotMain .spot-title', 28), sth = size('#spotMain .spot-hint', subPx);
+    if (stt && sth) sth.style.top = (stt.offsetTop + stt.offsetHeight).toFixed(1) + 'px';
     // the past-telegrams title: room from the card's top and right edges
     var hp = document.querySelector('#h-presets'), sec = hp && hp.closest('section');
     if (hp && sec) {
