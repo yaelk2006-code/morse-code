@@ -1087,6 +1087,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #end #endEyebrow { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important;
   display: block; font: 500 clamp(56px, 12vw, 120px)/1 'NarkissRuti', var(--display) !important; color: var(--strong); letter-spacing: 0; }
 #end .endhead { text-align: center !important; align-self: center; width: 100%; }
+
+/* past-telegram thumbnails: normal breathing room inside each little card (the dots no longer touch the edges) */
+#menu .picker .thumb { padding: 0 12px !important; overflow: hidden; }
+#menu .picker .thumb .tm { zoom: .8; max-width: 100%; }
+@media (max-width: 760px) { #menu .picker .thumb { padding: 0 9px !important; } #menu .picker .thumb .tm { zoom: .78; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
