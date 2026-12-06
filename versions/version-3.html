@@ -1066,6 +1066,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* "נקה הכול" sits right above the recent cards: on the heading's line, flush with the last card's edge */
 #menu .recent-head { align-items: baseline; }
 #menu #clearRecent { translate: none !important; margin: 0 !important; padding-inline: 0 !important; }
+
+/* "הרכבת מילים": the same size as the other buttons (תרגל, לפענח, שדר) — outline kept, centred */
+#tableBox .tbl-tools { display: flex; justify-content: center; }
+#tableBox #tblMode { width: auto !important; min-width: 0 !important; max-width: none !important; translate: none !important;
+  padding: 10px 22px !important; font-size: 16px !important; margin-top: 10px !important; border-width: 1.5px !important; }
+@media (min-width: 761px) { #tableBox #tblMode { zoom: 1.09 !important; } }
+@media (max-width: 760px) { #tableBox #tblMode { height: 46px; padding: 0 22px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
