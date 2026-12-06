@@ -1137,6 +1137,80 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* desktop: the big מורס logo centred over the two cards */
 @media (min-width: 761px) { #menu .mtitle { transform: translateX(-249.5px); } }
+
+/* ---------- reverse translation: dots and dashes in, text out ---------- */
+#revBox { margin-top: 0; }
+#h-rev { font: 700 28px/1.2 "KB Sharp", Georgia, serif; color: var(--strong); margin: 0; text-align: right; }
+#revLede { margin-top: 0; }
+.rev-row { display: flex; gap: 12px; align-items: center; }
+#revInput { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid rgb(184,184,106); border-radius: 999px; background: #F1EDC4; padding: 0 20px;
+  font: 500 20px/1 "KB Sharp", monospace; letter-spacing: .12em; color: var(--strong); text-align: left; outline: none; }
+#revInput::placeholder { color: var(--strong); opacity: .45; }
+#menu #revBox .btn { height: 44px; min-width: 96px; padding: 0 20px; font-size: 16px; line-height: 1; box-sizing: border-box; }
+.rev-pad { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 16px; direction: ltr; flex-wrap: wrap; }
+.rev-k { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--strong); background: transparent; color: var(--strong); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font: 500 15px/1 NarkissRuti, "KB Sharp", serif; padding: 0; touch-action: manipulation; }
+.rev-k:hover { background: rgba(94,63,46,.08); }
+.rev-k .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--strong); display: block; }
+.rev-k .dash { width: 30px; height: 12px; border-radius: 6px; background: var(--strong); display: block; }
+.rev-k.rev-tap { width: 84px; height: 84px; background: var(--strong); color: var(--bg); font-size: 18px; user-select: none; -webkit-user-select: none; }
+.rev-k.rev-tap.on { transform: scale(.94); filter: brightness(1.2); }
+.rev-k.rev-t { font-size: 14px; }
+.rev-out { min-height: 64px; margin-top: 18px; text-align: center; font: 500 40px/1.3 NarkissRuti, "KB Sharp", serif; color: var(--strong); word-break: break-word; }
+.rev-out .bad { opacity: .35; }
+.rev-note { text-align: center; margin: 4px 0 0; font: 400 13px/1.5 "KB Sharp", monospace; color: var(--strong); opacity: .75; min-height: 1.5em; }
+.rev-acts { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+@media (max-width: 760px) {
+  #h-rev { font-size: 22px; }
+  .rev-k { width: 46px; height: 46px; }
+  .rev-k.rev-tap { width: 72px; height: 72px; }
+  .rev-out { font-size: 30px; }
+  #revInput { font-size: 17px; padding: 0 14px; }
+  #menu #revBox .btn { min-width: 80px; padding: 0 14px; }
+}
+
+.rev-langs { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.rev-langs button { border: 1px solid rgba(94,63,46,.45); background: transparent; color: var(--strong); border-radius: 999px; padding: 4px 12px; font: 400 12px/1.2 "KB Sharp", monospace; cursor: pointer; opacity: .75; }
+.rev-langs button.on { background: var(--strong); color: var(--bg); border-color: var(--strong); opacity: 1; }
+
+/* reverse translation: framed like the past-telegrams card, keys fit one row on a phone */
+#revBox { padding: 30px 34px 28px !important; }
+@media (max-width: 760px) {
+  #revBox { padding: 22px 16px 22px !important; }
+  .rev-pad { gap: 7px; flex-wrap: nowrap; }
+  .rev-k { width: 40px; height: 40px; }
+  .rev-k.rev-tap { width: 62px; height: 62px; font-size: 16px; }
+  .rev-k .dash { width: 22px; height: 10px; } .rev-k .dot { width: 10px; height: 10px; }
+  .rev-langs { margin-top: 2px; }
+}
+.rev-note:empty { display: none; }
+
+/* the recents sit close under the field they belong to */
+@media (min-width: 761px) { #menu #recentWrap { translate: 1px -22px !important; margin-bottom: -28px; } }
+@media (max-width: 760px) { #menu #recentWrap { margin-top: -20px !important; } }
+
+.rev-field { position: relative; flex: 1 1 auto; display: flex; }
+.rev-field #revInput { width: 100%; padding-right: 52px; }
+.rev-del { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--strong); font-size: 17px; cursor: pointer; opacity: .7; }
+.rev-del:hover { opacity: 1; background: rgba(94,63,46,.08); }
+.rev-k { width: 64px; height: 64px; }
+.rev-k.rev-plus { background: var(--strong); color: var(--bg); font: 300 34px/1 NarkissRuti, "KB Sharp", serif; }
+.rev-pad { gap: 14px; }
+@media (max-width: 760px) { .rev-k { width: 54px; height: 54px; } .rev-pad { gap: 12px; } }
+
+.rev-pad { position: relative; }
+.rev-menu { position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 4px; background: var(--strong); padding: 6px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); direction: rtl; }
+.rev-menu button { border: 0; background: transparent; color: var(--bg); font: 500 15px/1 NarkissRuti, "KB Sharp", serif; padding: 12px 18px; border-radius: 10px; cursor: pointer; white-space: nowrap; text-align: right; }
+.rev-menu button:hover { background: rgba(234,234,148,.14); }
+.rev-live { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; }
+.rev-live[hidden] { display: none; }
+.rev-live video { width: 100%; height: 100%; object-fit: cover; }
+.rev-aim { position: absolute; left: 8%; right: 8%; top: 34%; bottom: 34%; border: 2px solid rgba(234,234,148,.85); border-radius: 18px; pointer-events: none; }
+.rev-live-out { position: absolute; left: 16px; right: 16px; bottom: 96px; background: rgba(94,63,46,.92); color: var(--bg); border-radius: 18px; padding: 14px 18px; text-align: center; }
+.rev-live-code { font: 500 16px/1.4 "KB Sharp", monospace; letter-spacing: .12em; opacity: .75; word-break: break-word; }
+.rev-live-txt { font: 500 30px/1.25 NarkissRuti, "KB Sharp", serif; margin-top: 4px; word-break: break-word; }
+.rev-live-x { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(94,63,46,.9); color: var(--bg); font-size: 18px; cursor: pointer; }
+.rev-live-keep { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg) !important; color: var(--strong) !important; height: 48px; min-width: 120px; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1179,6 +1253,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <button type="button" id="ebCopy"></button>
       <button type="button" id="ebDone"></button>
     </div>
+  </div>
+  <div class="rev-live" id="revLiveOv" hidden>
+    <video id="revVideo" playsinline muted autoplay></video>
+    <div class="rev-aim"></div>
+    <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt">כוונו את המצלמה אל נקודות וקווים</div></div>
+    <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
+    <button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
     <div class="lt-card" role="dialog" aria-modal="true" aria-labelledby="ltBig">
@@ -1249,8 +1330,29 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </div>
       </section>
 
+        <section class="section rev" id="revBox" aria-labelledby="h-rev">
+        <h2 id="h-rev">תרגום הפוך</h2>
+        <p class="sec-lede" id="revLede">יש לכם נקודות וקווים? הקישו או צלמו, ונתרגם</p>
+        <div class="rev-row">
+          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
+          <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
+        </div>
+        <div class="rev-pad">
+          <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
+          <button type="button" class="rev-k" id="revDash" aria-label="קו"><i class="dash"></i></button>
+          <button type="button" class="rev-k rev-t" id="revGap" aria-label="רווח (פעמיים: רווח בין מילים)">רווח</button>
+          <button type="button" class="rev-k rev-plus" id="revCam" aria-label="העלאת תמונה או מסמך">+</button>
+        </div>
+        <div class="rev-out" id="revOut" aria-live="polite"></div>
+        <div class="rev-langs" id="revLangs" hidden><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
+        <p class="rev-note" id="revNote"></p>
+        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button><button type="button" class="btn" id="revPlay">תרגל</button></div>
+        <canvas id="revShot" hidden></canvas>
+      </section>
+
       <details id="tableBox" open>
-        <summary>טבלת מורס</summary>
+        <summary>טבלת מורס · הרכיבו מילים ושמעו אותן</summary>
         <div class="tbl-tools">
           <button type="button" class="tbl-mode" id="tblMode" aria-pressed="false">הרכבת מילה</button>
           <span class="tbl-hint" id="tblHint">לחצו על אות כדי לראות אותה</span>
@@ -1386,6 +1488,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     arabic: { 'ا':'.-','ب':'-...','ت':'-','ث':'-.-.','ج':'.---','ح':'....','خ':'---','د':'-..','ذ':'--..','ر':'.-.','ز':'---.','س':'...','ش':'----','ص':'-..-','ض':'...-','ط':'..-','ظ':'-.--','ع':'.-.-','غ':'--.','ف':'..-.','ق':'--.-','ك':'-.-','ل':'.-..','م':'--','ن':'-.','ه':'..-..','و':'.--','ي':'..' }
   };
   var FINALS = { 'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ' };
+  window.__SIGNS = SIGNS;
   var MORSE = {}; // char -> ['dash','dot',...]
   [SIGNS.latin, SIGNS.hebrew, SIGNS.arabic].forEach(function (set) {
     Object.keys(set).forEach(function (k) {
@@ -2512,7 +2615,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     [
       'קוד מורס נוצר באמצע המאה ה־19 לצורך העברת מסרים באמצעות הטלגרף.',
       'סמואל מורס ואלפרד וייל פיתחו שיטת קידוד שבה כל אות באלפבית הלטיני מיוצגת באמצעות רצף של נקודות וקווים.',
-      'השיטה התבססה על שכיחות האותיות באנגלית: אותיות נפוצות קיבלו רצפים קצרים יותר (כך שלדוגמה האות&nbsp;<bdi dir="ltr">E</bdi> יוצגה בנקודה אחת והאות&nbsp;<bdi dir="ltr">T</bdi> בקו אחד.)',
+      'השיטה התבססה על שכיחות האותיות באנגלית: אותיות נפוצות קיבלו רצפים קצרים יותר. (כך שלדוגמה האות&nbsp;<bdi dir="ltr">E</bdi> יוצגה בנקודה אחת והאות&nbsp;<bdi dir="ltr">T</bdi> בקו אחד)',
       'עיקרון זה מקביל לרעיון שעליו התבסס בהמשך עקרון דחיסת המידע של קלוד שאנון.',
       'במהלך המאה ה־20 התרחב השימוש במורס גם לתקשורת רדיו, והוא שימש להעברת מסרים מספינות במצוקה, בצבאות ובמערכות תקשורת מוצפנות, בין היתר בתקופת מלחמת העולם השנייה ובפענוח צפנים הקשורים למכונת האניגמה.'
     ],
@@ -2778,7 +2881,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         li.style.top = '0px'; li.style.height = '100%'; pu.style.transform = '';
         var br = bar.getBoundingClientRect(), pr = pu.getBoundingClientRect();
         if (!br.height || !bar.offsetHeight || !pu.offsetHeight) return;
-        geo = { kb: br.height / bar.offsetHeight, kd: pr.height / pu.offsetHeight, H: br.height, g: br.top - pr.bottom };   // screen px
+        var kb0 = br.height / bar.offsetHeight, pb = pr.top + pu.offsetHeight * kb0;   // the dot's own size can be mid-pulse: measure it by the bar's scale, which never animates
+        geo = { kb: kb0, kd: kb0, H: br.height, g: Math.max(0, Math.min(br.height * .5, br.top - pb)) };   // screen px
         geoAt = now;
       }
       var H = geo.H, g = Math.max(2, geo.g), lineTop = 0, lineH = H, dy = 0, sq = 0, fall = H + geo.g, shortH = H * 0.34;
@@ -2973,7 +3077,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['#genForm button[type="submit"]', 'text', 'שדר', 'Send'],
     ['.recent-head .subh', 'text', 'האחרונים שלך', 'Your recent'],
     ['#clearRecent', 'text', 'נקה הכול', 'Clear all'],
-    ['#tableBox > summary', 'text', 'טבלת מורס', 'Morse table'],
+    ['#tableBox > summary', 'text', 'טבלת מורס · הרכיבו מילים ושמעו אותן', 'Morse table · build words and hear them'],
     ['#h-about', 'text', 'אודות', 'About'],
     ['#aboutP1', 'text', 'אתר זה נוצר במסגרת תרגיל בקורס ספרינט צורה טיפוגרפית בבצלאל. מטרתו להציג וללמד את קוד המורס באופן חווייתי תוך בחינת האופן שבו פועל בשפות השונות, ובהן עברית, ערבית ואנגלית.', 'This site was created as part of an exercise in the Typographic Form Sprint course at Bezalel. Its aim is to present and teach Morse code in an experiential way, while examining how it works in different languages, including Hebrew, Arabic and English.'],
     ['#aboutP2', 'text', 'האתר בוחן כיצד ניתן להעביר מסר באמצעות פעולת לחיצה והחזקה לצד שחרור, בדומה לאופן הפעולה של מכשיר הטלגרף המקורי. באמצעות האינטראקציה, המשתמש מתנסה בקידוד ובפענוח של מסרים ומגלה כי שיטת המורס נשארת עקבית גם במעבר בין שפות וכיווני כתיבה שונים.', 'The site explores how a message can be sent by pressing and holding alongside releasing, much like the way the original telegraph device worked. Through the interaction, the user experiments with encoding and decoding messages and discovers that Morse code stays consistent across different languages and writing directions.'],
@@ -3148,8 +3252,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     buttonsEven();
     var k = function (e) { return e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1; };
     var size = function (sel, px) { var e = document.querySelector(sel); if (!e || !e.offsetWidth) return null; e.style.fontSize = (px * mz / k(e)).toFixed(2) + 'px'; return e; };
-    ['#h-custom', '#h-presets', '#daily > h2'].forEach(function (s) { size(s, 28); });
-    [['#h-custom', '#customLede'], ['#h-presets', '#presetsLede']].forEach(function (pr) {
+    ['#h-custom', '#h-presets', '#daily > h2', '#h-rev'].forEach(function (s) { size(s, 28); });
+    [['#h-custom', '#customLede'], ['#h-presets', '#presetsLede'], ['#h-rev', '#revLede']].forEach(function (pr) {
       var t = document.querySelector(pr[0]), l = size(pr[1], 16); if (!t || !l) return;
       l.style.marginTop = '0px';
       var gap = l.getBoundingClientRect().top - t.getBoundingClientRect().bottom;   // screen px
@@ -3175,7 +3279,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var gf = $('#genForm'), free = gf && gf.closest('section');
     var pk = document.querySelector('#menu .wrap > section:has(.picker)');
     var dl = $('#daily'), sp = $('#spot');
-    var chain = [free, pk, $('#tableBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
+    var chain = [free, $('#revBox'), pk, $('#tableBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
     var rowB = 0;
     if (dl && dl.getBoundingClientRect().height) rowB = dl.getBoundingClientRect().bottom;
@@ -3218,8 +3322,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var dy = ((cards - bot0) - top0) / 2 / mz;
     if (Math.abs(dy - ly) > .5) { h1.style.transform = 'translateX(-249.5px) translateY(' + dy.toFixed(1) + 'px)'; h1.dataset.ly = dy.toFixed(1); }
   }
+  function revFit() {
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var rv = $('#revBox'), pk = document.querySelector('#menu .wrap > section:has(.picker)'); if (!rv || !pk || !pk.offsetWidth) return;
+    var k = rv.offsetWidth ? rv.getBoundingClientRect().width / rv.offsetWidth : 1, pr = pk.getBoundingClientRect();
+    var w = (pr.width / k).toFixed(1) + 'px'; if (rv.style.width !== w) { rv.style.width = w; rv.style.boxSizing = 'border-box'; rv.style.maxWidth = 'none'; }
+    rv.style.marginLeft = '0px'; rv.style.marginRight = '0px';
+    var r = rv.getBoundingClientRect(), dx = (pr.left + pr.right) / 2 - (r.left + r.right) / 2;
+    rv.style.marginRight = (-dx / k).toFixed(1) + 'px'; rv.style.marginLeft = (dx / k).toFixed(1) + 'px';
+  }
   window.__heroFit = heroFit;
-  window.__keepGaps = function () { keepGaps(); heroFit(); };
+  window.__keepGaps = function () { revFit(); keepGaps(); heroFit(); };
   ['#aboutBox', '#tableBox'].forEach(function (s) { var d = document.querySelector(s); if (d) d.addEventListener('toggle', function () { [30, 250, 500, 800, 1200].forEach(function (t) { setTimeout(keepGaps, t); }); }); });
 
 
@@ -4254,7 +4367,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       (raw.__boxes || []).forEach(function (b) { if (typeof b.x === 'number' && W) b.x = Math.round(W - b.x - (b.w || 0)); if (b.rot) b.rot = -b.rot; });
       return raw;
     }
-    var BAKED = {"he":{"div0>header0>h10":{"x":333,"y":42},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-84,"y":35,"he":"","s":97},"#cards":{"x":5,"y":-17,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":194,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-744,"y":-17,"s":114},"#h-presets":{"x":-18,"y":17},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-19,"y":-11},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.","s":103,"x":-19,"y":-25,"w":74},"div0>section1>div0>div1":{"x":-189,"y":157,"s":124,"w":50},"div0>section1>div0>h20":{"he":"שדר היום"},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-32,"y":274,"s":87,"w":41},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-390,"y":110,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-390,"y":124,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":123,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-393,"y":-15,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":81,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-983,"s":116,"w":89},"#h-custom":{"x":-4,"y":33},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-518,"y":-743,"s":98,"w":39},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"#customLede":{"x":-5,"y":8},"#presetsLede":{"x":-20,"y":-3,"s":79},"SOS%20COME%20AT%20ONCE%20BIG%20LIST%20TEN%20MILES%20SOUTH%20OLD%20KINSALE|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":100,"w":51},"A%20PATIENT%20WAITER%20IS%20NO%20LOSER|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":130,"w":51},"STARS%20AND%20STRIPES%20NAILED%20TO%20THE%20POLE|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":107,"w":51},"SUCCESS%20FOUR%20FLIGHTS%20THURSDAY%20MORNING|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":105,"w":51},"__boxes":[]}};
+    var BAKED = {"he":{"div0>header0>h10":{"x":333,"y":42},"div0>header0>p0":{"s":54,"w":31,"del":true},"#menuMatrix":{"x":-84,"y":35,"he":"","s":97},"#cards":{"x":5,"y":-17,"s":72,"w":97,"zi":-6},"div0>section2":{"s":110,"w":91,"x":-44,"y":194,"nof":0},"div0>section2>div0>div0>div0>i0":{"x":0,"y":3,"s":58},"div0>section2>div0>div0>div0":{"x":90,"y":7,"s":225,"w":0,"del":true},"div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":94,"w":51},"div0>section2>div0>article0>div3":{"w":52,"x":-390,"y":20,"s":96},"div0>section2>div0>article0>p0":{"x":-393,"y":32},"div0>section2>div0>article0>div0>span0":{"x":-387,"y":6},"div0>section2>div0>article0>div0>span1":{"x":17,"y":6},"div0>section2>div0>article0>div1":{"x":-386,"y":-17,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"div0>section2>div0>article0>div2>span0":{"x":-223,"y":-41},"div0>section2>div0>article0>div2>span1":{"x":-125,"y":1,"he":"3 אותיות"},"div0>section2>div0>article0>div2>span2":{"x":-26,"y":43},"div0>section2>div0>article0>div4>button0":{"x":-744,"y":-17,"s":114},"#h-presets":{"x":-18,"y":17},"div0>section2>div0>div0>button0":{"x":21,"y":40,"w":19},"div0>section2>div0>div0>button1":{"x":21,"y":-22,"w":19},"div0>section1>div0>button0":{"s":109,"x":-19,"y":-11},"div0>section1>div0>p0":{"he":"עזרו לנו לפענח את השדר המסתורי- רק כאשר תפענחו אותו במלואו נקבל את השדר. שדר חדש מחכה בכל יום.","s":103,"x":-19,"y":-25,"w":74},"div0>section1>div0>div1":{"x":-189,"y":157,"s":124,"w":50},"div0>section1>div0>h20":{"he":"שדר היום"},"div0>section2>div0>div0>div1>button0":{"s":104},"":{"w":53,"s":96},"div0>section2>div0>div0>div1>button7>div0>span0>i2":{},"div0>section2>div0>div0>div1>button4":{},"div0>section1>div0>div0>span1":{"x":764,"y":1,"del":true},"#daily":{"x":-32,"y":274,"s":87,"w":41},"div0>section1>div0>div0>span0":{"x":-19,"y":12},"div0>section0":{"x":-751,"y":1072,"s":88},"#tempoLbl":{"x":0,"y":0,"del":true},"div0>section0>div0>label0":{},"button0":{},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-10,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>h30":{"s":79,"x":-390,"y":110,"w":51},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div1":{"x":-386,"y":-6,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>h30":{"s":79,"x":-390,"y":124,"w":51},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div1":{"x":-386,"y":-7,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":123,"w":51},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div1":{"x":-393,"y":-15,"w":53,"s":84,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":81,"w":51},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":87,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":93,"w":51},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div1":{"x":-387,"y":-3,"w":53,"s":77,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>p0":{"x":-391,"y":36},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div1":{"x":-386,"y":-5,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":101,"w":51},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div1":{"x":-386,"y":-4,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"QFZVK%20LDPOM%20TRXAB|div0>section2>div0>article0>div3":{"w":52,"x":-392,"y":24,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":18,"s":96},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div4>button0":{"x":-754,"y":-8,"s":126},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>p0":{"x":-393,"y":29},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div4>button0":{"x":-758,"y":-14,"s":126},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div4>button0":{"x":-747,"y":-13,"s":126},"CQD|div0>section2>div0>article0>div4>button0":{"x":-737,"y":-9,"s":118},"CQD|div0>section2>div0>article0>div2>span0":{"x":-210,"y":-40},"CQD|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-1,"he":"3 אותיות"},"CQD|div0>section2>div0>article0>div2>span2":{"x":-21,"y":43},"SOS|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"SOS|div0>section2>div0>article0>div2>span1":{"x":-120,"y":0,"he":"3 אותיות"},"SOS|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"V|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-37},"V|div0>section2>div0>article0>div2>span1":{"x":-141,"y":0,"he":"3 אותיות"},"V|div0>section2>div0>article0>div2>span2":{"x":-49,"y":41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span0":{"x":-228,"y":-41},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span1":{"x":-131,"y":0,"he":"3 אותיות"},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div2>span2":{"x":-33,"y":38},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-40},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>div2>span2":{"x":-29,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-211,"y":-41},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-120,"y":-3,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-121,"y":1,"he":"3 אותיות"},"%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span0":{"x":-212,"y":-41},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span1":{"x":-113,"y":3,"he":"3 אותיות"},"COME%20AT%20ONCE%20WE%20HAVE%20STRUCK%20A%20BERG%20ITS%20A%20CQD%20OLD%20MAN|div0>section2>div0>article0>div2>span2":{"x":-8,"y":43},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span1":{"x":-113,"y":0,"he":"3 אותיות"},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div2>span2":{"x":-5,"y":43},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-40},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span1":{"x":-116,"y":-1,"he":"3 אותיות"},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>div2>span2":{"x":-8,"y":37},"ENIGMA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"ENIGMA|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"ENIGMA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span1":{"x":-121,"y":0,"he":"3 אותיות"},"ROZYCKI%20ZYGALSKI%20REJEWSKI|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-41},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span1":{"x":-122,"y":4,"he":"3 אותיות"},"BLETCHLEY%20PARK|div0>section2>div0>article0>div2>span2":{"x":-23,"y":43},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span0":{"x":-220,"y":-40},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span1":{"x":-122,"y":2,"he":"3 אותיות"},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>div2>span2":{"x":-23,"y":44},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span1":{"x":-122,"y":1,"he":"3 אותיות"},"%D7%90%D7%A0%D7%99%D7%92%D7%9E%D7%94|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div2>span0":{"x":-214,"y":-41},"KEINE%20BESONDEREN%20EREIGNISSE|div0>section2>div0>article0>div3":{"w":52,"x":-391,"y":24,"s":96},"WETTERVORHERSAGE%20BISKAYA|div0>section2>div0>article0>p0":{"x":-393,"y":27},"%D8%B3%D9%84%D8%A7%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-14,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85|div0>section2>div0>article0>div1":{"x":-386,"y":-13,"w":53,"s":99,"he":"KEINE BESONDEREN EREIGNISSE","zi":1},"%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A8%D7%91%20%D7%A7%D7%99%D7%91%D7%9C%D7%A0%D7%95%20%D7%90%D7%AA%20%D7%94%D7%9E%D7%91%D7%A8%D7%A7%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A9%D7%9E%D7%97%D7%99%D7%9D%20%D7%9C%D7%91%D7%A9%D7%A8%20%D7%A9%D7%94%D7%9B%D7%95%D7%9C%20%D7%91%D7%A1%D7%93%D7%A8%20%D7%90%D7%A6%D7%9C%D7%A0%D7%95%20%D7%95%D7%94%D7%93%D7%A8%D7%9A%20%D7%A2%D7%91%D7%A8%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9D|div0>section2>div0>article0>div3":{"w":52,"x":-389,"y":27,"s":115},"%D7%91%D7%99%D7%AA|div0>section2>div0>article0>h30":{"s":79,"x":-391,"y":96,"w":51},"div0>section3":{"nof":1,"x":-54,"y":-983,"s":116,"w":89},"#h-custom":{"x":-4,"y":33},"div0>details0":{"x":-27,"y":-436,"rot":0,"s":113,"w":93},"div0>details0>summary0":{"x":-14,"y":12,"he":"טבלת מורס · הרכיבו מילים ושמעו אותן","s":119},"#genNote":{"x":-400,"y":8,"he":""},"#recentWrap":{"x":1,"y":-36,"s":84},"#clearRecent":{"x":15,"y":0,"he":"נקה הכול"},"div0>footer0>div1":{"x":0,"y":10},"#aboutSeal":{"x":-29,"y":5},"#h-about":{"del":true},"#dailySec":{"x":-30,"y":-145,"s":101},"#tblHint":{"x":132,"y":1,"s":101,"he":"לחצו על אות כדי ללמוד","del":true},"#tblMode":{"x":-274,"y":0,"s":135,"he":"הרכבת מילים","w":36},"#spotSec":{"x":-518,"y":-743,"s":98,"w":39},"#spotBig":{"x":9,"y":8,"s":161},"#about":{"x":0,"y":-10},"div0>section3>form0>div1>button0":{"x":-4,"y":1},"WHAT%20HATH%20GOD%20WROUGHT|div0>section2>div0>article0>div0>span0":{"x":-384,"y":5,"s":112,"zi":-1},"#aboutBox":{"x":-44,"y":-442,"w":91},"#tableBox":{"x":-44,"y":-463,"s":106,"w":91},"#aboutSum":{"w":0},"DEAR%20FRIEND%20WE%20ARRIVED%20SAFELY%20THE%20SEA%20WAS%20CALM%20AND%20THE%20FOOD%20WAS%20GOOD%20WRITE%20SOON|div0>section2>div0>article0>p0":{"x":-393,"y":41},"#customLede":{"x":-5,"y":8},"#presetsLede":{"x":-20,"y":-3,"s":79},"SOS%20COME%20AT%20ONCE%20BIG%20LIST%20TEN%20MILES%20SOUTH%20OLD%20KINSALE|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":100,"w":51},"A%20PATIENT%20WAITER%20IS%20NO%20LOSER|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":130,"w":51},"STARS%20AND%20STRIPES%20NAILED%20TO%20THE%20POLE|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":107,"w":51},"SUCCESS%20FOUR%20FLIGHTS%20THURSDAY%20MORNING|div0>section2>div0>article0>h30":{"s":79,"x":-393,"y":105,"w":51},"__boxes":[]}};
     var BAKED_ID = (function (t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return 'b' + h; })(JSON.stringify(BAKED));
     function readSet(l) {
       var raw = null;
@@ -4708,6 +4821,205 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     shift(mo, nt, 16);
   }
   setInterval(function () { if (!document.hidden) fix(); }, 250);
+})();
+</script>
+
+<script>
+/* reverse translation: type, tap or photograph dots and dashes and read them back as letters */
+(function () {
+  var $ = function (q) { return document.querySelector(q); };
+  var inp = $('#revInput'); if (!inp) return;
+  var SG = window.__SIGNS || {}, LANGS = ['hebrew', 'latin', 'arabic'], REVM = {};
+  LANGS.forEach(function (l) { REVM[l] = {}; Object.keys(SG[l] || {}).forEach(function (k) { if (!REVM[l][SG[l][k]]) REVM[l][SG[l][k]] = k; }); });
+  // what the person wrote → '.', '-', ' ' (letter) and '/' (word)
+  function norm(t) {
+    return t.replace(/[·•∙⋅●。]/g, '.').replace(/[–—−_‒―ー]/g, '-').replace(/[|\\]/g, '/')
+      .replace(/[^.\- \/]/g, ' ').replace(/\s*\/\s*/g, ' / ').replace(/ {2,}/g, function (m) { return m.length >= 3 ? ' / ' : ' '; }).replace(/( \/ )+/g, ' / ').trim();
+  }
+  function pretty(c) { return c.replace(/\./g, '·').replace(/-/g, '–'); }
+  function decodeAs(code, l) {
+    var bad = 0, good = 0, words = code.split('/').map(function (w) {
+      return w.trim().split(/\s+/).filter(Boolean).map(function (g) { var ch = REVM[l][g]; if (ch) { good++; return ch; } bad++; return null; });
+    });
+    return { l: l, words: words, bad: bad, good: good, score: good - 3 * bad };
+  }
+  function best(code, prefer) {
+    var r = LANGS.map(function (l) { return decodeAs(code, l); });
+    r.sort(function (a, b) { return b.score - a.score || (a.l === prefer ? -1 : b.l === prefer ? 1 : LANGS.indexOf(a.l) - LANGS.indexOf(b.l)); });
+    return r[0];
+  }
+  var lastLang = 'hebrew', forced = null, FIN = { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'צ': 'ץ' };
+  // the same dots and dashes mean different letters in each alphabet: Hebrew first, one tap to read it as Latin or Arabic
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revLangs button'); if (!b) return; forced = b.dataset.l; show(); });
+  function show() {
+    var code = norm(inp.value), out = $('#revOut'), note = $('#revNote');
+    out.innerHTML = ''; $('#revActs').hidden = !code;
+    if (!code) { note.textContent = ''; forced = null; $('#revLangs').hidden = true; return; }
+    var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
+    $('#revLangs').hidden = false;
+    [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === r.l); });
+    if (r.l === 'hebrew') r.words = r.words.map(function (w) { var n = w.length; if (n && w[n - 1] && FIN[w[n - 1]]) { w = w.slice(); w[n - 1] = FIN[w[n - 1]]; } return w; });
+    out.dir = r.l === 'latin' ? 'ltr' : 'rtl';
+    r.words.forEach(function (w, i) {
+      if (i) out.appendChild(document.createTextNode(' '));
+      w.forEach(function (ch) { if (ch) out.appendChild(document.createTextNode(ch)); else { var b = document.createElement('span'); b.className = 'bad'; b.textContent = '?'; out.appendChild(b); } });
+    });
+    note.textContent = r.bad ? r.bad + (r.bad === 1 ? ' צירוף לא מוכר' : ' צירופים לא מוכרים') + ' (מסומן ב־?)' : '';
+  }
+  function set(v) { inp.value = v; show(); }
+  function add(t) {
+    var v = inp.value.replace(/\s+$/, function (m) { return m; });
+    if (t === ' ' && (/[ \/]\s*$/.test(v) || !v)) return;
+    if (t === ' / ') { v = v.replace(/\s+$/, ''); if (!v || /\/$/.test(v)) return; }
+    set(v + t);
+  }
+  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); });
+  $('#revDot').addEventListener('click', function () { beep(70); add('·'); });
+  $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
+  $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
+  $('#revDel').addEventListener('click', function () { set(inp.value.replace(/\s*\/\s*$|\s+$|.$/, '')); });
+  $('#revClear').addEventListener('click', function () { forced = null; set(''); $('#revLangs').hidden = true; });
+  $('#revPlay').addEventListener('click', function () {
+    var t = $('#revOut').textContent.replace(/\?/g, '').trim(); if (!t) return;
+    var c = $('#custom'), f = $('#genForm'); if (!c || !f) return;
+    c.value = t; c.dispatchEvent(new Event('input', { bubbles: true }));
+    if (f.requestSubmit) f.requestSubmit(); else f.querySelector('button[type=submit]').click();
+  });
+  // a soft beep while a key is held
+  var ac = null, osc = null;
+  function tone(on) {
+    try {
+      if (on) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); var g = ac.createGain(); g.gain.value = .07; osc.frequency.value = 620; osc.connect(g); g.connect(ac.destination); osc.start(); }
+      else if (osc) { osc.stop(); osc = null; }
+    } catch (e) {}
+  }
+  function beep(ms) { tone(true); setTimeout(function () { tone(false); }, ms); }
+  /* ---------- reading a photo of dots and dashes ---------- */
+  $('#revCam').addEventListener('click', function (e) { e.stopPropagation(); $('#revMenu').hidden = !$('#revMenu').hidden; });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#revMenu')) $('#revMenu').hidden = true; });
+  $('#revPick').addEventListener('click', function () { $('#revMenu').hidden = true; $('#revFile').value = ''; $('#revFile').click(); });
+  /* live camera: point it at dots and dashes and the translation appears on the picture, like a translating camera */
+  var stream = null, liveT = 0, liveCode = '';
+  $('#revLive').addEventListener('click', function () {
+    $('#revMenu').hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#revFile').value = ''; $('#revFile').click(); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }).then(function (st) {
+      stream = st; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
+      $('#revLiveOv').hidden = false; liveCode = ''; $('#revLiveCode').textContent = ''; $('#revLiveTxt').textContent = 'כוונו את המצלמה אל נקודות וקווים';
+      clearInterval(liveT); liveT = setInterval(liveTick, 450);
+    }).catch(function () { $('#revNote').textContent = 'אין גישה למצלמה. אפשר להעלות תמונה במקום'; });
+  });
+  var seen = {}, seenN = 0;
+  function liveTick() {
+    var v = $('#revVideo'); if (!v.videoWidth) return;
+    var c = null; try { c = readImage(v); } catch (e) {}
+    if (!c) return;
+    seen[c] = (seen[c] || 0) + 1; if (++seenN > 8) { seen = {}; seenN = 0; seen[c] = 1; }
+    if (seen[c] < 2 && liveCode) return;   // a reading has to repeat before it replaces the last one: no flicker
+    liveCode = c;
+    var code = norm(pretty(c)), r = forced ? decodeAs(code, forced) : best(code, lastLang);
+    var txt = r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
+    $('#revLiveCode').textContent = pretty(code); $('#revLiveTxt').textContent = txt; $('#revLiveTxt').dir = r.l === 'latin' ? 'ltr' : 'rtl';
+  }
+  function liveStop() { clearInterval(liveT); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('#revLiveOv').hidden = true; }
+  $('#revLiveX').addEventListener('click', liveStop);
+  $('#revLiveKeep').addEventListener('click', function () { if (liveCode) set(pretty(liveCode)); liveStop(); });
+  $('#revFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    $('#revNote').textContent = 'קורא את הקובץ…';
+    if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { readPdf(f); return; }
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () { URL.revokeObjectURL(url); done(readImage(img)); };
+    img.onerror = function () { $('#revNote').textContent = 'לא הצלחתי לפתוח את התמונה'; };
+    img.src = url;
+  });
+  window.__revRead = function (img) { return readImage(img); };
+  function done(r) { if (!r) { $('#revNote').textContent = 'לא מצאתי נקודות וקווים. נסו תמונה קרובה, ישרה ובאור טוב'; return; } set(pretty(r)); }
+  function readPdf(f) {   // the first page of a PDF is drawn to a picture and read like a photo
+    function go() {
+      var lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      f.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; }).then(function (doc) { return doc.getPage(1); }).then(function (pg) {
+        var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        return pg.render({ canvasContext: x, viewport: vp }).promise.then(function () { done(readImage(c)); });
+      }).catch(function () { $('#revNote').textContent = 'לא הצלחתי לפתוח את המסמך'; });
+    }
+    if (window.pdfjsLib) return go();
+    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = go; sc.onerror = function () { $('#revNote').textContent = 'אין חיבור לקריאת מסמכים כרגע. נסו לשלוח תמונה'; };
+    document.head.appendChild(sc);
+  }
+  function readImage(img) {
+    var IW = img.videoWidth || img.naturalWidth || img.width, IH = img.videoHeight || img.naturalHeight || img.height, MAX = img.videoWidth ? 900 : 1400, sc = Math.min(1, MAX / Math.max(IW, IH));
+    var W = Math.max(1, Math.round(IW * sc)), H = Math.max(1, Math.round(IH * sc));
+    var cv = $('#revShot'); cv.width = W; cv.height = H; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+    var d = cx.getImageData(0, 0, W, H).data, N = W * H, g = new Uint8Array(N), hist = new Array(256).fill(0);
+    for (var i = 0; i < N; i++) { var v = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000 | 0; g[i] = v; hist[v]++; }
+    // Otsu threshold
+    var sum = 0; for (i = 0; i < 256; i++) sum += i * hist[i];
+    var sB = 0, wB = 0, mx = 0, th = 128;
+    for (i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; var wF = N - wB; if (!wF) break; sB += i * hist[i]; var mB = sB / wB, mF = (sum - sB) / wF, bt = wB * wF * (mB - mF) * (mB - mF); if (bt > mx) { mx = bt; th = i; } }
+    var dark = 0; for (i = 0; i < N; i++) if (g[i] <= th) dark++;
+    var inkDark = dark <= N / 2, fg = new Uint8Array(N);
+    for (i = 0; i < N; i++) fg[i] = (g[i] <= th) === inkDark ? 1 : 0;
+    // connected pieces
+    var lab = new Int32Array(N), comps = [], st = new Int32Array(N), id = 0;
+    for (i = 0; i < N; i++) {
+      if (!fg[i] || lab[i]) continue;
+      id++; var sp = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, a = 0; st[sp++] = i; lab[i] = id;
+      while (sp) {
+        var q = st[--sp], x = q % W, y = (q / W) | 0; a++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && fg[q - 1] && !lab[q - 1]) { lab[q - 1] = id; st[sp++] = q - 1; }
+        if (x < W - 1 && fg[q + 1] && !lab[q + 1]) { lab[q + 1] = id; st[sp++] = q + 1; }
+        if (y > 0 && fg[q - W] && !lab[q - W]) { lab[q - W] = id; st[sp++] = q - W; }
+        if (y < H - 1 && fg[q + W] && !lab[q + W]) { lab[q + W] = id; st[sp++] = q + W; }
+      }
+      var w = x1 - x0 + 1, h = y1 - y0 + 1;
+      if (a >= 10 && w < W * .3 && h < H * .3) comps.push({ x0: x0, y0: y0, x1: x1, y1: y1, w: w, h: h, a: a, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, fill: a / (w * h) });
+    }
+    // dots and dashes: solid, not taller than wide, all about the same height
+    var cand = comps.filter(function (c) { return c.fill > .5 && c.h / c.w <= 1.5 && c.w / c.h <= 9; });
+    if (!cand.length) return null;
+    var Hm = 0, bestN = 0;
+    cand.forEach(function (c) { var n = cand.filter(function (o) { return Math.abs(o.h - c.h) <= c.h * .3; }).length; if (n > bestN || n === bestN && c.h > Hm) { bestN = n; Hm = c.h; } });
+    var marks = cand.filter(function (c) { return Math.abs(c.h - Hm) <= Hm * .35; });
+    if (marks.length < 1) return null;
+    // rows
+    marks.sort(function (a, b) { return a.cy - b.cy; });
+    var rows = [];
+    marks.forEach(function (m) { var r = rows.find(function (r) { return Math.abs(r.cy - m.cy) <= Hm * .7; }); if (r) { r.m.push(m); r.cy = r.m.reduce(function (s, o) { return s + o.cy; }, 0) / r.m.length; } else rows.push({ cy: m.cy, m: [m] }); });
+    if (rows.length > 1) rows = rows.filter(function (r) { return r.m.length >= 2; });
+    if (!rows.length) return null;
+    // word breaks drawn as slashes: tall thin pieces sitting in the row
+    var others = comps.filter(function (c) { return marks.indexOf(c) < 0 && c.h > Hm * 1.3 && c.h < Hm * 5 && c.w < c.h; });
+    function rowCode(r, rtl) {
+      var ms = r.m.slice().sort(function (a, b) { return a.cx - b.cx; });
+      var gaps = []; for (var k = 1; k < ms.length; k++) gaps.push(ms[k].x0 - ms[k - 1].x1);
+      var sg = gaps.slice().sort(function (a, b) { return a - b; }), cut = Infinity, cut2 = Infinity;
+      for (k = 1; k < sg.length; k++) if (sg[k] > Math.max(sg[k - 1], Hm * .3) * 1.6) { cut = (sg[k] + sg[k - 1]) / 2; break; }
+      if (!isFinite(cut) && sg.length && sg[0] > Hm * 1.8) cut = 0;   // every gap is wide: one letter per mark
+      var lg = sg.filter(function (x) { return x > cut; });
+      for (k = 1; k < lg.length; k++) if (lg[k] > lg[k - 1] * 1.7) { cut2 = (lg[k] + lg[k - 1]) / 2; break; }
+      var parts = [];
+      ms.forEach(function (m, k) {
+        if (k) {
+          var gp = gaps[k - 1], prev = ms[k - 1];
+          var slash = others.some(function (o) { return o.cx > prev.x1 && o.cx < m.x0 && Math.abs(o.cy - r.cy) < Hm * 2; });
+          parts.push(slash || gp > cut2 ? '/' : gp > cut ? ' ' : '');
+        }
+        parts.push(m.w / m.h >= 1.8 ? '-' : '.');
+      });
+      if (rtl) parts.reverse();
+      return parts.join('').replace(/\//g, ' / ').replace(/ +/g, ' ').trim();
+    }
+    var ltr = rows.map(function (r) { return rowCode(r, false); }).join(' / '), rtl = rows.map(function (r) { return rowCode(r, true); }).join(' / ');
+    var a1 = best(ltr, lastLang), a2 = best(rtl, lastLang);
+    var hebLike = function (r) { return r.l !== 'latin' ? 1 : 0; };
+    // right-to-left reading wins for Hebrew and Arabic when it reads at least as well
+    var pick = a2.score + hebLike(a2) * .5 >= a1.score + hebLike(a1) * .5 ? rtl : ltr;
+    return pick;
+  }
 })();
 </script>
 
