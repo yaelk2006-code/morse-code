@@ -2809,6 +2809,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       pu.style.transform = dy || sq ? 'translateY(' + (dy / geo.kd).toFixed(2) + 'px)' + (sq ? ' scale(' + (1 + .22 * sq).toFixed(3) + ',' + (1 - .22 * sq).toFixed(3) + ')' : '') : '';
     }
     requestAnimationFrame(frame);
+    window.__vavRest = function (inMs) { t0 = performance.now() + (inMs || 0) - DELAY; };
   })();
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { window.__posLogoDot && window.__posLogoDot(); });
   setInterval(function () { if (!document.hidden && !$('#menu').hidden && window.__posLogoDot) window.__posLogoDot(); }, 800);
@@ -2880,9 +2881,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // distance from the middle of the card to the middle of the blinking dot
   function toDot(card) {
     if (window.__posLogoDot) window.__posLogoDot();   // make sure the dot sits on the logo right now
-    var cr = card.getBoundingClientRect(), dr = $('#infoDot').getBoundingClientRect();
+    var pu = $('#infoDot .pulse'); if (pu) pu.style.transform = '';   // the dot's resting place on the vav (not wherever its little fall is right now)
+    if (window.__vavRest) window.__vavRest(820);   // and hold the vav still so the dot is there when the window lands
+    var cr = card.getBoundingClientRect(), dr = (pu && pu.offsetWidth ? pu : $('#infoDot')).getBoundingClientRect();
     var k = card.offsetWidth ? cr.width / card.offsetWidth : 1;   // the card is zoomed with the screen: a move inside it is multiplied by that zoom, so divide it out
-    return 'translate(' + ((dr.left + dr.width / 2 - cr.left - cr.width / 2) / k).toFixed(1) + 'px,' + ((dr.top + dr.height / 2 - cr.top - cr.height / 2) / k).toFixed(1) + 'px) scale(0.03)';
+    var sx = Math.max(.005, dr.width / cr.width), sy = Math.max(.005, dr.height / cr.height);   // end exactly the dot's size: a circle, not a squashed oval
+    return 'translate(' + ((dr.left + dr.width / 2 - cr.left - cr.width / 2) / k).toFixed(1) + 'px,' + ((dr.top + dr.height / 2 - cr.top - cr.height / 2) / k).toFixed(1) + 'px) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
   }
   var preview = false;
   function openIntro(fromDot, asPreview) {
@@ -2890,6 +2894,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (!el.hidden && !el.classList.contains('out')) return;
     clearTimeout(introTimer);
     card.getAnimations && card.getAnimations().forEach(function (a) { a.cancel(); });
+    card.querySelectorAll(':scope > *').forEach(function (k) { k.getAnimations && k.getAnimations().forEach(function (a) { a.cancel(); }); });   // reopened mid-close: bring the text back too
     el.classList.remove('out'); el.scrollTop = 0; el.hidden = false;
     buildIntro();
     if (card.animate && !reducedMotion()) {   // the message fades in softly: no jump, just a slow dissolve into focus
@@ -3196,7 +3201,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       prevB = natural + want + (v.bottom - v.top);
     });
   }
-  window.__keepGaps = keepGaps;
+  // computer: lift the page so the first screen ends halfway into the free telegram (its field fully in view),
+  // and set the big מורס logo exactly midway between the top of the screen and the two cards
+  function heroFit() {
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var m = $('#menu'), wrap = document.querySelector('#menu .wrap'), h1 = document.querySelector('#menu .mtitle'), dot = $('#infoDot'), dl = $('#daily'), gf = $('#genForm');
+    if (!wrap || !h1 || !dot || !dl || !gf || m.hidden || document.querySelector('.app.editing')) return;
+    var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
+    var lift = parseFloat(wrap.dataset.lift || '0'), ly = parseFloat(h1.dataset.ly || '0');
+    var fb = gf.getBoundingClientRect().bottom + window.scrollY + lift * mz;   // where the field would end with no lift
+    var S = Math.max(0, Math.min(140 * mz, fb + 16 * mz - window.innerHeight)) / mz;
+    if (Math.abs(S - lift) > .5) { wrap.style.marginTop = (-S).toFixed(1) + 'px'; wrap.dataset.lift = S.toFixed(1); }
+    var hr = h1.getBoundingClientRect(), dr = dot.getBoundingClientRect(), cTop = dl.getBoundingClientRect().top;
+    var top0 = dr.top - ly * mz + window.scrollY, bot0 = hr.top - ly * mz + 202 * mz + window.scrollY, cards = cTop + window.scrollY;
+    var dy = ((cards - bot0) - top0) / 2 / mz;
+    if (Math.abs(dy - ly) > .5) { h1.style.transform = 'translateX(-249.5px) translateY(' + dy.toFixed(1) + 'px)'; h1.dataset.ly = dy.toFixed(1); }
+  }
+  window.__heroFit = heroFit;
+  window.__keepGaps = function () { keepGaps(); heroFit(); };
   ['#aboutBox', '#tableBox'].forEach(function (s) { var d = document.querySelector(s); if (d) d.addEventListener('toggle', function () { [30, 250, 500, 800, 1200].forEach(function (t) { setTimeout(keepGaps, t); }); }); });
 
 
