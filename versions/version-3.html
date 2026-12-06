@@ -5174,7 +5174,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var lm = res && res.landmarks && res.landmarks[0], raw = classify(lm, v.videoWidth, v.videoHeight);
     var g = res && res.gestures && res.gestures[0] && res.gestures[0][0];
     if ((raw === 'Unsure' || raw === 'NoHand') && g && g.score > .6) raw = g.categoryName === 'Closed_Fist' ? 'Fist' : g.categoryName === 'Open_Palm' ? 'Open' : raw;
-    drawHand(lm, v.videoWidth, v.videoHeight);
     votes.push(raw); if (votes.length > 5) votes.shift();   // a shape counts when most of the last few frames agree
     var cnt = {}; votes.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
     var name = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0]; if (cnt[name] < 3) name = 'Unsure';
@@ -5182,6 +5181,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var big = $('#revSignNow'), lbl = { Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' }[name] || '';   // a recognised sign is drawn on the hand itself: the note only shows when nothing is recognised
     if (big.textContent !== lbl) big.textContent = lbl;
     big.className = 'rev-sign-now' + (name === 'Fist' || name === 'Flat' || name === 'Open' ? ' hit' : '') + (gDone && name === gNow ? ' done' : '');
+    drawHand(name === 'Fist' || name === 'Flat' ? null : lm, v.videoWidth, v.videoHeight);   // a recognised dot or dash replaces the hand's outline
     drawSign(lm, v.videoWidth, v.videoHeight, name);
     ['Fist', 'Flat', 'Open'].forEach(function (k) { $('#hg' + k).classList.toggle('on', name === k); });
     if (name !== gNow) { gNow = name; gSince = ts; gDone = false; openLong = false; return; }
