@@ -1506,8 +1506,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #menu .wrap > #spotSec { order: 1; }
   #menu .wrap > section:has(#genForm) { order: 2; }
   #menu .wrap > section:has(.picker) { order: 3; }
-  #menu .wrap > #tableBox { order: 4; }
-  #menu .wrap > #physBox { order: 5; }
+  #menu .wrap > #physBox { order: 4; }
+  #menu .wrap > #tableBox { order: 5; }
   #menu .wrap > #revBox { order: 6; }
   #menu .wrap > #aboutBox { order: 7; }
 }
@@ -3680,7 +3680,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var gf = $('#genForm'), free = gf && gf.closest('section');
     var pk = document.querySelector('#menu .wrap > section:has(.picker)');
     var dl = $('#daily'), sp = $('#spot');
-    var chain = [free, pk, $('#tableBox'), $('#physBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
+    var chain = [free, pk, $('#physBox'), $('#tableBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
     var MN = document.getElementById('menu'), SC = function () { return MN ? MN.scrollTop : 0; };   // page positions: a scroll that settles mid-way cannot fool the sums
     var rowB = 0;
