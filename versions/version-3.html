@@ -1211,6 +1211,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-live-txt { font: 500 30px/1.25 NarkissRuti, "KB Sharp", serif; margin-top: 4px; word-break: break-word; }
 .rev-live-x { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(94,63,46,.9); color: var(--bg); font-size: 18px; cursor: pointer; }
 .rev-live-keep { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg) !important; color: var(--strong) !important; height: 48px; min-width: 120px; }
+
+#revLangs { margin: 0 0 12px; justify-content: flex-start; }
+
+.rev-out:empty { min-height: 0; margin-top: 0; }
+#revActs[hidden] { display: none !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1330,26 +1335,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </div>
       </section>
 
-        <section class="section rev" id="revBox" aria-labelledby="h-rev">
-        <h2 id="h-rev">תרגום הפוך</h2>
-        <p class="sec-lede" id="revLede">יש לכם נקודות וקווים? הקישו או צלמו, ונתרגם</p>
-        <div class="rev-row">
-          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
-          <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
-          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
-        </div>
-        <div class="rev-pad">
-          <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
-          <button type="button" class="rev-k" id="revDash" aria-label="קו"><i class="dash"></i></button>
-          <button type="button" class="rev-k rev-t" id="revGap" aria-label="רווח (פעמיים: רווח בין מילים)">רווח</button>
-          <button type="button" class="rev-k rev-plus" id="revCam" aria-label="העלאת תמונה או מסמך">+</button>
-        </div>
-        <div class="rev-out" id="revOut" aria-live="polite"></div>
-        <div class="rev-langs" id="revLangs" hidden><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
-        <p class="rev-note" id="revNote"></p>
-        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button></div>
-        <canvas id="revShot" hidden></canvas>
-      </section>
 
       <details id="tableBox" open>
         <summary>טבלת מורס · הרכיבו מילים ושמעו אותן</summary>
@@ -1376,6 +1361,28 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div><h3 lang="ar">العربية</h3><div class="chips" id="sheetArabic"></div></div>
         </div>
       </details>
+
+        <section class="section rev" id="revBox" aria-labelledby="h-rev">
+        <h2 id="h-rev">תרגום הפוך</h2>
+        <p class="sec-lede" id="revLede">יש לכם נקודות וקווים? הקישו או צלמו, ונתרגם</p>
+        <div class="rev-langs" id="revLangs"><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
+        <div class="rev-row">
+          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
+          <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
+        </div>
+        <div class="rev-pad">
+          <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
+          <button type="button" class="rev-k" id="revDash" aria-label="קו"><i class="dash"></i></button>
+          <button type="button" class="rev-k rev-t" id="revGap" aria-label="רווח (פעמיים: רווח בין מילים)">רווח</button>
+          <button type="button" class="rev-k rev-plus" id="revCam" aria-label="העלאת תמונה או מסמך">+</button>
+        </div>
+        <div class="rev-out" id="revOut" aria-live="polite"></div>
+        
+        <p class="rev-note" id="revNote"></p>
+        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button></div>
+        <canvas id="revShot" hidden></canvas>
+      </section>
 
       <details id="aboutBox" class="aboutbox">
         <summary id="aboutSum">אודות</summary>
@@ -3279,7 +3286,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var gf = $('#genForm'), free = gf && gf.closest('section');
     var pk = document.querySelector('#menu .wrap > section:has(.picker)');
     var dl = $('#daily'), sp = $('#spot');
-    var chain = [free, $('#revBox'), pk, $('#tableBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
+    var chain = [free, pk, $('#tableBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
     var rowB = 0;
     if (dl && dl.getBoundingClientRect().height) rowB = dl.getBoundingClientRect().bottom;
@@ -4854,9 +4861,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function show() {
     var code = norm(inp.value), out = $('#revOut'), note = $('#revNote');
     out.innerHTML = ''; $('#revActs').hidden = !code;
-    if (!code) { note.textContent = ''; forced = null; $('#revLangs').hidden = true; return; }
+    if (!code) { note.textContent = ''; [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === (forced || 'hebrew')); }); return; }
     var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
-    $('#revLangs').hidden = false;
     [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === r.l); });
     if (r.l === 'hebrew') r.words = r.words.map(function (w) { var n = w.length; if (n && w[n - 1] && FIN[w[n - 1]]) { w = w.slice(); w[n - 1] = FIN[w[n - 1]]; } return w; });
     out.dir = r.l === 'latin' ? 'ltr' : 'rtl';
@@ -4867,6 +4873,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     note.textContent = r.bad ? r.bad + (r.bad === 1 ? ' צירוף לא מוכר' : ' צירופים לא מוכרים') + ' (מסומן ב־?)' : '';
   }
   function set(v) { inp.value = v; show(); }
+  show();
   function add(t) {
     var v = inp.value.replace(/\s+$/, function (m) { return m; });
     if (t === ' ' && (/[ \/]\s*$/.test(v) || !v)) return;
@@ -4878,7 +4885,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
   $('#revDel').addEventListener('click', function () { set(inp.value.replace(/\s*\/\s*$|\s+$|.$/, '')); });
-  $('#revClear').addEventListener('click', function () { forced = null; set(''); $('#revLangs').hidden = true; });
+  $('#revClear').addEventListener('click', function () { set(''); });
   if ($('#revPlay')) $('#revPlay').addEventListener('click', function () {
     var t = $('#revOut').textContent.replace(/\?/g, '').trim(); if (!t) return;
     var c = $('#custom'), f = $('#genForm'); if (!c || !f) return;
