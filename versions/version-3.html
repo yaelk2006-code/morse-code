@@ -1523,6 +1523,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #menu #spotLede { line-height: 1.25 !important; margin-top: -12px !important; margin-bottom: 0 !important; }
   #menu #spotSec #spot { margin-top: -8px !important; }
 }
+
+/* the letter card stays clean (kind, letter, Morse); at its foot a short rule and one quiet line say it can be pressed */
+#spotMain .spot-title, #spotMain .spot-hint { display: none !important; }
+#spotMain .spot-kind { position: static !important; transform: none !important; text-align: center !important; }
+#spotMain #spotBig { translate: 0 -8px !important; }
+#spotMain .spot-viz { translate: 0 -16px !important; }
+#spotMain .spot-foot { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; }
+#spotMain .spot-rule { display: block; width: 34%; height: 1px; background: var(--strong); opacity: .22; }
+#spotMain .spot-foot-t { font: 400 12px/1.2 "KB Soft", "KB Sharp", sans-serif; color: var(--strong); opacity: .62; white-space: nowrap; }
+#spotMain:hover .spot-foot-t { opacity: .9; }
+@media (max-width: 760px) { #spotMain .spot-foot { bottom: 12px; } #spotMain .spot-foot-t { font-size: 12.5px; } #spotMain #spotBig { translate: 0 -10px !important; } #spotMain .spot-viz { translate: 0 -18px !important; } }
+
+@media (min-width: 761px) { #spotMain .spot-viz { transform: translateY(-26px) !important; } #spotMain #spotBig { translate: 0 -12px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1669,15 +1682,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </section>
 
       <section class="section" id="spotSec" aria-label="אות מתחלפת">
-        <h2 id="h-spot">אות אות</h2>
-        <p class="sec-lede" id="spotLede">לחצו כדי לתרגל קצב</p>
         <div class="spot" id="spot" aria-label="אות מתחלפת">
           <button type="button" class="spot-main" id="spotMain" aria-label="פתח את האות">
             <span class="spot-kind" id="spotKind"></span>
             <span class="spot-big" id="spotBig"></span>
             <span class="spot-viz" id="spotViz" aria-hidden="true"></span>
-            <span class="spot-title" aria-hidden="true">אות אות</span>
-            <span class="spot-hint" aria-hidden="true">לחצו כדי לתרגל קצב</span>
+            <span class="spot-foot" aria-hidden="true"><i class="spot-rule"></i><span class="spot-foot-t">אות אות · לחצו כדי לתרגל קצב</span></span>
           </button>
         </div>
       </section>
@@ -3623,8 +3633,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       l.style.marginTop = ((0 * mz - gap) / k(l)).toFixed(2) + 'px';   // the past-telegrams subtitle hugs its title
     });
     // the rotating letters' title and line inside their card: the same sizes as every other title and line, the line hugging the title
-    var stt = size('#spotMain .spot-title', 28), sth = size('#spotMain .spot-hint', subPx);
-    if (stt && sth) sth.style.top = (stt.offsetTop + stt.offsetHeight).toFixed(1) + 'px';
+    size('#spotMain .spot-foot-t', subPx);
     // the past-telegrams title: room from the card's top and right edges
     var hp = document.querySelector('#h-presets'), sec = hp && hp.closest('section');
     if (hp && sec) {
