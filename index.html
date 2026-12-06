@@ -4689,3 +4689,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }, { threshold: [0, 0.04, 0.1] }).observe(tb);
   })();
 </script>
+<script>
+/* computer: in the past-telegram card, a long title or a translation line must never run into the note under it */
+(function () {
+  function fix() {
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var v = document.querySelector('#menu .picker .view'); if (!v || document.querySelector('.app.editing')) return;
+    var h = v.querySelector('h3'), nt = v.querySelector('.v-note'), mo = v.querySelector('.v-morse'); if (!h || !nt) return;
+    var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
+    function shift(el, above, gap) {
+      if (!el || !above) return;
+      var cur = parseFloat(el.dataset.push || '0'), k = el.offsetHeight ? el.getBoundingClientRect().height / el.offsetHeight : 1;
+      var r = el.getBoundingClientRect(), natural = r.top - cur * k, want = Math.max(0, (above.getBoundingClientRect().bottom + gap * mz - natural) / k);
+      if (Math.abs(want - cur) > .5) { el.style.position = 'relative'; el.style.top = want.toFixed(1) + 'px'; el.dataset.push = want.toFixed(1); }
+    }
+    shift(nt, h, 6);
+    shift(mo, nt, 16);
+  }
+  setInterval(function () { if (!document.hidden) fix(); }, 250);
+})();
+</script>
+
