@@ -1302,6 +1302,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-sign-now.done { transform: translate(-50%, -50%) scale(1.08); }
 .rev-live:not(.phys) .rev-sign-now { display: none; }
 .rev-live .rev-hand-help .rev-hand-now { display: none; }
+
+/* the icons in our two colours only: cream on brown, brown on cream when lit */
+.hh b { filter: grayscale(1) sepia(.55) brightness(1.55) contrast(.9); }
+.hh.on b { filter: grayscale(1) sepia(.8) brightness(.55) contrast(1.3); }
 </style>
 
 <div class="app" lang="he" dir="rtl">
