@@ -1476,6 +1476,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 760px) { #menu #physBox { padding: 22px 19px 6px !important; } #menu #h-phys { font-size: 24px; margin-bottom: 2px; } #menu #physLede { font-size: 15px !important; } #menu .phys-row { justify-content: center; } }
 
 @media (max-width: 760px) { #menu #physBtn { min-width: 96px !important; height: 46px !important; padding: 0 22px !important; } }
+
+/* phone: the rotating letters get a title and a line like every other section */
+#h-spot, #spotLede { display: none; }
+@media (max-width: 760px) {
+  #menu #h-spot { display: block; font: 700 24px/1.2 "KB Sharp", Georgia, serif; color: var(--strong); margin: 0 0 2px; padding: 0 19px; text-align: right; letter-spacing: normal; }
+  #menu #spotLede { display: block; margin: -14px 0 14px !important; padding: 0 19px; font-size: 15px !important; text-align: right; }
+}
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1622,6 +1629,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </section>
 
       <section class="section" id="spotSec" aria-label="אות מתחלפת">
+        <h2 id="h-spot">תרגול קצב</h2>
+        <p class="sec-lede" id="spotLede">לחצו כדי לתרגל קצב</p>
         <div class="spot" id="spot" aria-label="אות מתחלפת">
           <button type="button" class="spot-main" id="spotMain" aria-label="פתח את האות">
             <span class="spot-kind" id="spotKind"></span>
