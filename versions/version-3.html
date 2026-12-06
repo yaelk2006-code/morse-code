@@ -1127,6 +1127,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #tableBox > summary { justify-content: center !important; text-align: center !important; translate: none !important; margin-inline: auto !important; width: 100%; }
 #tableBox .tbl-tools { padding-top: 6px !important; }
 #tableBox #tblMode { margin-top: 0 !important; }
+
+/* letter window arrows point outward (no bidi mirroring) */
+.lt-nav button { direction: ltr !important; unicode-bidi: isolate !important; }
+/* "טבלת מורס" title: smaller and a little faded */
+#tableBox > summary, #tableBox > summary * { font-size: 13px !important; }
+#tableBox > summary { opacity: .6 !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
