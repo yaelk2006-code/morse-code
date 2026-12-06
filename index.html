@@ -1225,6 +1225,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the table sits close under the word-builder button */
 #menu #tableBox .sheet { margin-top: -6px !important; }
+
+/* the + menu opens upwards, over the keys, never under the next box */
+#revBox { position: relative; z-index: 6; }
+.rev-menu { z-index: 50; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -4913,7 +4917,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
   function beep(ms) { tone(true); setTimeout(function () { tone(false); }, ms); }
   /* ---------- reading a photo of dots and dashes ---------- */
-  $('#revCam').addEventListener('click', function (e) { e.stopPropagation(); $('#revMenu').hidden = !$('#revMenu').hidden; });
+  function placeMenu() {   // just above the + key, its right edge on the key's right edge
+    var m = $('#revMenu'), box = $('#revBox'), r = $('#revCam').getBoundingClientRect(), br = box.getBoundingClientRect();
+    m.style.position = 'absolute'; m.style.transform = 'none'; m.style.bottom = 'auto';
+    var k = box.offsetWidth ? br.width / box.offsetWidth : 1;   // the page is zoomed: work in the box's own pixels
+    m.style.left = ((r.right - br.left) / k - m.offsetWidth) + 'px'; m.style.top = ((r.top - br.top) / k - m.offsetHeight - 10) + 'px';
+  }
+  $('#revCam').addEventListener('click', function (e) { e.stopPropagation(); var m = $('#revMenu'); m.hidden = !m.hidden; if (!m.hidden) { menuTop = $('#menu').scrollTop; placeMenu(); } });
+  $('#revBox').appendChild($('#revMenu'));
+  var menuAt = 0, menuTop = 0;
+  $('#menu').addEventListener('scroll', function () { var m = $('#revMenu'); if (!m.hidden && Math.abs(this.scrollTop - menuTop) > 40) m.hidden = true; }, { passive: true });
   document.addEventListener('click', function (e) { if (!e.target.closest('#revMenu')) $('#revMenu').hidden = true; });
   $('#revPick').addEventListener('click', function () { $('#revMenu').hidden = true; $('#revFile').value = ''; $('#revFile').click(); });
   /* live camera: point it at dots and dashes and the translation appears on the picture, like a translating camera */
