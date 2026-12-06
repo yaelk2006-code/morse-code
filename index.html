@@ -1547,7 +1547,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">✕</button></div>
-          <button type="button" class="btn" id="revGo">תרגם</button>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
           <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
         </div>
@@ -5053,7 +5052,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // the same dots and dashes mean different letters in each alphabet: Hebrew first, one tap to read it as Latin or Arabic
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revLangs button'); if (!b) return; forced = b.dataset.l; show(); });
   function show() {
-    var code = norm(inp.value), out = $('#revOut'), note = $('#revNote');
+    var raw = inp.value, code = norm(raw), out = $('#revOut'), note = $('#revNote');
+    // live: a letter is translated as soon as it is finished (a space after it); the one still being tapped waits
+    if (code && !/[\s\/]$/.test(raw)) code = code.replace(/(^|\s)[.\-]+$/, '').trim();
     out.innerHTML = ''; $('#revActs').hidden = true;
     if (!code) { note.textContent = ''; return; }
     var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
@@ -5065,7 +5066,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     });
     note.textContent = r.bad ? r.bad + (r.bad === 1 ? ' צירוף לא מוכר' : ' צירופים לא מוכרים') + ' (מסומן ב־?)' : '';
   }
-  function set(v, go) { inp.value = v; if (go || !norm(v)) show(); }
+  function set(v) { inp.value = v; show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); }
   show();
   function add(t) {
     var v = inp.value.replace(/\s+$/, function (m) { return m; });
@@ -5073,9 +5074,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (t === ' / ') { v = v.replace(/\s+$/, ''); if (!v || /\/$/.test(v)) return; }
     set(v + t);
   }
-  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} });
+  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
-  $('#revGo').addEventListener('click', function () { show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
+
   $('#revDot').addEventListener('click', function () { beep(70); add('·'); });
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
