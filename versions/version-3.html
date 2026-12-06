@@ -1385,6 +1385,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* a little more room under the last row of the table */
 #menu #tableBox .sheet { padding-bottom: 14px !important; }
+
+/* the translation line keeps its place even when empty: nothing below moves as letters arrive */
+#menu .rev-out, #menu .rev-out:empty { min-height: 1.3em !important; margin-top: 0 !important; display: block !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3549,7 +3552,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var c = $('#custom'), f = document.querySelector('.rev-field'), ri = $('#revInput'); if (!c || !f || !c.offsetWidth || !f.offsetWidth) return;
     var cr = c.getBoundingClientRect(), k = f.offsetWidth ? f.getBoundingClientRect().width / f.offsetWidth : 1;
     var W = (cr.width / k).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
-    if (f.style.width !== W) { f.style.flex = '0 0 auto'; f.style.width = W; }
+    if (Math.abs((parseFloat(f.style.width) || 0) - parseFloat(W)) > 4) { f.style.flex = '0 0 auto'; f.style.width = W; }   // only a real change: no jitter
     if (ri.style.height !== H) ri.style.height = H;
     var pad = document.querySelector('.rev-pad');   // the keys centred under the field
     if (pad) {
@@ -4751,6 +4754,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var spotEl = document.getElementById('spot');
     new MutationObserver(function (ms) {
       if (spotEl && ms.every(function (m) { return spotEl.contains(m.target); })) return;
+      var revOut = document.getElementById('revOut'), revMenu = document.getElementById('revMenu');   // the live translation line changes with every letter: no re-layout for that either
+      if (ms.every(function (m) { return (revOut && revOut.contains(m.target)) || (revMenu && revMenu.contains(m.target)); })) return;
       if (menu.hidden) { window.__menuDirty = true; return; }
       if (obsT) return; obsT = requestAnimationFrame(function () { obsT = 0; applyEdits(); });
     }).observe(menu, { childList: true, subtree: true });
