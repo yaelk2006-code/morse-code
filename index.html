@@ -1500,6 +1500,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #menu #genForm { margin-top: 0 !important; }
   #menu #customLede { margin-bottom: 4px !important; }
 }
+
+/* phone: the same order as on the computer: daily, rotating letters, free telegram, past telegrams, table... */
+@media (max-width: 760px) {
+  #menu .wrap > #spotSec { order: 1; }
+  #menu .wrap > section:has(#genForm) { order: 2; }
+  #menu .wrap > section:has(.picker) { order: 3; }
+  #menu .wrap > #tableBox { order: 4; }
+  #menu .wrap > #physBox { order: 5; }
+  #menu .wrap > #revBox { order: 6; }
+  #menu .wrap > #aboutBox { order: 7; }
+}
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3702,6 +3713,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
      if it reaches down into the field it is lifted just clear of it */
   function spotAvoid() {
     var sp = $('#spotSec'), f = $('#genForm'), m = $('#menu'); if (!sp || !f || m.hidden || document.querySelector('.app.editing')) return;
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) {   // phone: one column, the card simply sits in its place
+      var c0 = $('#spot'); if (sp.style.transform) sp.style.transform = ''; if (c0 && c0.style.height) { c0.style.height = ''; c0.style.width = ''; c0.style.borderRadius = ''; c0.style.maxWidth = ''; }
+      return;
+    }
     var comp = sp._comp || 0;
     var zs = zf(sp); sp.style.transform = comp ? 'translateY(' + (comp / zs) + 'px)' : '';
     var card = $('#spot'), dl = $('#daily');   // beside the daily telegram: the same top and the same height, so the two line up exactly
