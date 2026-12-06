@@ -1131,9 +1131,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* letter window arrows point outward (no bidi mirroring) */
 .lt-nav button { direction: ltr !important; unicode-bidi: isolate !important; }
 /* "טבלת מורס" title: smaller and a little faded */
-#tableBox > summary, #tableBox > summary * { font-size: 11px !important; }
-#tableBox > summary { padding-bottom: 0 !important; margin-bottom: -6px !important; }
-#tableBox > summary { opacity: .6 !important; }
+#tableBox > summary { font-family: "KB Soft", "KB Sharp", system-ui, sans-serif !important; font-weight: 400 !important; padding-bottom: 0 !important; margin-bottom: 4px !important; }
+@media (max-width: 760px) { #tableBox > summary, #tableBox > summary * { font-size: 14px !important; } }
+#tableBox > summary { opacity: .85 !important; }
 
 /* desktop: the big מורס logo centred over the two cards */
 @media (min-width: 761px) { #menu .mtitle { transform: translateX(-249.5px); } }
@@ -3503,8 +3503,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (f.style.width !== W) { f.style.flex = '0 0 auto'; f.style.width = W; }
     if (ri.style.height !== H) ri.style.height = H;
   }
+  function tblSubFit() {   // the Morse-table line reads at the same size as the other explaining subtitles
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var l = $('#presetsLede'), sm = document.querySelector('#tableBox > summary'); if (!l || !sm || !l.offsetHeight || !sm.offsetHeight) return;
+    var ez = function (e) { var z = 1; for (; e && e.nodeType === 1; e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom) || 1; return z; };   // the zoom it is shown at, every layer
+    var want = parseFloat(getComputedStyle(l).fontSize) * ez(l), px = (want / ez(sm)).toFixed(2) + 'px';
+    if (sm.style.getPropertyValue('font-size') !== px) sm.style.setProperty('font-size', px, 'important');
+  }
   window.__heroFit = heroFit;
-  window.__keepGaps = function () { revFit(); revFieldFit(); keepGaps(); heroFit(); };
+  window.__keepGaps = function () { revFit(); revFieldFit(); tblSubFit(); keepGaps(); heroFit(); };
   ['#aboutBox', '#tableBox'].forEach(function (s) { var d = document.querySelector(s); if (d) d.addEventListener('toggle', function () { [30, 250, 500, 800, 1200].forEach(function (t) { setTimeout(keepGaps, t); }); }); });
 
 
