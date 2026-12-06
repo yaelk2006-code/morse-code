@@ -1352,6 +1352,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-story p { margin-bottom: 14px !important; }
 .rev-story h3 { margin-bottom: 14px !important; }
 @media (max-width: 760px) { .rev-story { padding: 34px 26px 26px !important; } }
+
+/* the translation: a quiet line just above the field */
+#menu .rev-out { min-height: 0; margin: 0 0 10px; text-align: right; font: 500 24px/1.3 NarkissRuti, "KB Sharp", serif; }
+#menu .rev-out[dir="ltr"] { text-align: left; }
+@media (max-width: 760px) { #menu .rev-out { font-size: 20px; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1535,8 +1540,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
         <section class="section rev" id="revBox" aria-labelledby="h-rev">
         <h2 id="h-rev">תרגום הפוך</h2>
-        <p class="sec-lede" id="revLede">יש לכם נקודות וקווים? הקישו או צלמו, ונתרגם</p>
-        <div class="rev-langs" id="revLangs"><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
+        <p class="sec-lede" id="revLede">יש לכם דבר מה הכתוב במורס? תרגמו אותו כעת!</p>
+        
+        <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
           <button type="button" class="btn" id="revGo">תרגם</button>
@@ -1549,8 +1555,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <button type="button" class="rev-k rev-t" id="revGap" aria-label="רווח (פעמיים: רווח בין מילים)">רווח</button>
           <button type="button" class="rev-k rev-plus" id="revCam" aria-label="העלאת תמונה או מסמך">+</button>
         </div>
-        <div class="rev-out" id="revOut" aria-live="polite"></div>
-        
+                
         <p class="rev-note" id="revNote"></p>
         <div class="rev-acts" id="revActs" hidden></div>
         <canvas id="revShot" hidden></canvas>
@@ -5048,9 +5053,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function show() {
     var code = norm(inp.value), out = $('#revOut'), note = $('#revNote');
     out.innerHTML = ''; $('#revActs').hidden = true;
-    if (!code) { note.textContent = ''; [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === (forced || 'hebrew')); }); return; }
+    if (!code) { note.textContent = ''; return; }
     var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
-    [].forEach.call($('#revLangs').children, function (b) { b.classList.toggle('on', b.dataset.l === r.l); });
     if (r.l === 'hebrew') r.words = r.words.map(function (w) { var n = w.length; if (n && w[n - 1] && FIN[w[n - 1]]) { w = w.slice(); w[n - 1] = FIN[w[n - 1]]; } return w; });
     out.dir = r.l === 'latin' ? 'ltr' : 'rtl';
     r.words.forEach(function (w, i) {
