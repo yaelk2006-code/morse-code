@@ -1511,6 +1511,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #menu .wrap > #revBox { order: 6; }
   #menu .wrap > #aboutBox { order: 7; }
 }
+
+/* phone browsers do not go full screen: no full-screen button there */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) { #fsBtn, .fs-btn { display: none !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
