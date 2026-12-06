@@ -3099,7 +3099,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var t = document.querySelector(pr[0]), l = size(pr[1], 16); if (!t || !l) return;
       l.style.marginTop = '0px';
       var gap = l.getBoundingClientRect().top - t.getBoundingClientRect().bottom;   // screen px
-      l.style.marginTop = (((pr[0] === '#h-presets' ? 0 : 6) * mz - gap) / k(l)).toFixed(2) + 'px';   // the past-telegrams subtitle hugs its title
+      l.style.marginTop = ((0 * mz - gap) / k(l)).toFixed(2) + 'px';   // the past-telegrams subtitle hugs its title
     });
     // the past-telegrams title: room from the card's top and right edges
     var hp = document.querySelector('#h-presets'), sec = hp && hp.closest('section');
