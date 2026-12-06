@@ -1075,6 +1075,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   padding: 10px 22px !important; font-size: 16px !important; margin-top: 10px !important; border-width: 1.5px !important; }
 @media (min-width: 761px) { #tableBox #tblMode { zoom: 1.09 !important; } }
 @media (max-width: 760px) { #tableBox #tblMode { height: 46px; padding: 0 22px !important; } }
+
+/* practice screen: "השהיה" and "יציאה" on the right, above the title */
+#play .bar-row { flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 12px !important; }
+#play .bar-row .btns { order: -1; margin: 0 !important; justify-content: flex-start; }
+#play .bar-row .title-block { width: 100%; flex: 0 0 auto !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
