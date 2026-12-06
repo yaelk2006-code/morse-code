@@ -1080,6 +1080,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #play .bar-row { flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 12px !important; }
 #play .bar-row .btns { order: -1; margin: 0 !important; justify-content: flex-start; }
 #play .bar-row .title-block { width: 100%; flex: 0 0 auto !important; }
+
+/* end screen: "סוף השידור" written in Narkiss Ruti (instead of the dotted drawing), and the line under it centred */
+#end #endMatrix { display: none !important; }
+#end .endtitle { text-align: center; }
+#end #endEyebrow { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important;
+  display: block; font: 500 clamp(56px, 12vw, 120px)/1 'NarkissRuti', var(--display) !important; color: var(--strong); letter-spacing: 0; }
+#end .endhead { text-align: center !important; align-self: center; width: 100%; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
