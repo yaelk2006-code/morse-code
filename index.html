@@ -3712,10 +3712,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var el = $('#wordText'), card = $('#wordCard');
     el.innerHTML = '';
     el.setAttribute('dir', G.level.direction);
+    var my = G.mystery, enig = my && my.e && my.e.enigma;
+    var plain = enig ? String(my.plain || '').replace(/[^A-Z]/g, '') : '';
+    if (enig) el.setAttribute('dir', 'ltr');
     w.forEach(function (x) {
       var s = document.createElement('span');
       if (!x.ok) s.className = 'bad';
-      fillGlyph(s, x);
+      if (my) {   // the daily telegram stays sealed: a right letter shows (the real one, not the Enigma cipher), a miss is only "?"
+        if (x.ok) s.textContent = enig ? (plain[G.letters.indexOf(x)] || x.char) : x.char;
+        else { var f = document.createElement('span'); f.className = 'fix miss-q'; var g = document.createElement('span'); g.className = 'got'; g.textContent = '?'; f.appendChild(g); s.appendChild(f); }
+      } else fillGlyph(s, x);
       el.appendChild(s);
     });
     $('#wordNote').textContent = pick(w.every(function (x) { return x.ok; }) ? 'wordGood' : 'wordBad');
