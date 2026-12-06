@@ -1229,6 +1229,46 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* the + menu opens upwards, over the keys, never under the next box */
 #revBox { position: relative; z-index: 6; }
 .rev-menu { z-index: 50; }
+
+/* camera: mode switch, hand guide */
+.rev-hand-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rev-live:not(.hands) .rev-hand-cv { display: none; }
+.rev-modes { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; background: rgba(94,63,46,.9); border-radius: 999px; padding: 4px; direction: rtl; }
+.rev-modes button { border: 0; background: transparent; color: var(--bg); font: 500 14px/1 NarkissRuti, "KB Sharp", serif; padding: 10px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.rev-modes button.on { background: var(--bg); color: var(--strong); }
+.rev-hand-help { position: absolute; top: 74px; right: 16px; width: min(300px, calc(100% - 32px)); background: rgba(94,63,46,.9); color: var(--bg); border-radius: 18px; padding: 12px; direction: rtl; display: flex; flex-direction: column; gap: 6px; }
+.rev-hand-help[hidden] { display: none; }
+.hh { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; transition: background .15s; }
+.hh b { font-size: 26px; line-height: 1; width: 34px; text-align: center; }
+.hh span { font: 400 13px/1.35 "KB Sharp", monospace; }
+.hh em { display: block; font: 500 15px/1.2 NarkissRuti, "KB Sharp", serif; font-style: normal; }
+.hh.on { background: var(--bg); color: var(--strong); }
+.hh-tip { margin: 2px 4px 0; font: 400 11.5px/1.45 "KB Sharp", monospace; opacity: .8; }
+.rev-hand-help .rev-hand-now { position: static; transform: none; text-shadow: none; font: 500 13px/1 "KB Sharp", monospace; opacity: .8; text-align: center; margin-top: 2px; min-height: 1em; }
+.rev-live-acts { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+.rev-live-acts .rev-live-keep { position: static; transform: none; }
+.rev-live-acts .rev-undo { height: 48px; min-width: 56px; background: rgba(94,63,46,.9) !important; color: var(--bg) !important; border-color: transparent !important; font-size: 18px; }
+.rev-live:not(.hands) .rev-undo { display: none; }
+@media (max-width: 760px) { .rev-hand-help { top: 70px; right: 10px; left: 10px; width: auto; padding: 8px; gap: 2px; } .hh b { font-size: 22px; } .hh-tip { display: none; } .rev-live-out { bottom: 92px; } }
+
+#revInput { font-size: 16px !important; padding-left: 18px !important; transition: outline-color .15s; }
+#revInput:focus, #revInput:focus-visible { outline: 2px solid var(--strong) !important; outline-offset: 0; background: #F1EDC4; }
+.rev-row { justify-content: flex-start; }
+
+/* no card behind the reverse translation: open on the page like the free telegram */
+#menu #revBox { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+@media (max-width: 760px) { #menu #revBox { padding-left: 0 !important; padding-right: 0 !important; } .rev-modes { left: 12px; right: 66px; transform: none; justify-content: center; } }
+
+#menu #revBox { padding-right: 32px !important; }
+@media (max-width: 760px) { #menu #revBox { padding-left: 19px !important; padding-right: 19px !important; } #menu #h-rev { font-size: 24px; margin-bottom: 2px; } #menu #revLede { margin-top: 0; } }
+
+.rev-row { justify-content: space-between !important; gap: 12px; }
+#menu #revBox #revGo { flex: 0 0 auto; }
+
+@media (max-width: 760px) { .rev-row { flex-wrap: wrap; justify-content: center !important; } .rev-field { flex: 1 1 100% !important; } }
+
+@media (min-width: 761px) { #menu #revBox { padding-left: 28px !important; } }
+@media (max-width: 760px) { #menu #revBox #revGo { min-width: 96px; height: 46px; padding: 0 22px; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1274,12 +1314,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   </div>
   <div class="rev-live" id="revLiveOv" hidden>
     <video id="revVideo" playsinline muted autoplay></video>
+    <canvas id="revHandCv" class="rev-hand-cv"></canvas>
     <div class="rev-aim"></div>
-    <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt">כוונו את המצלמה אל נקודות וקווים</div></div>
+    <div class="rev-modes" id="revModes"><button type="button" data-m="dots" class="on">קריאת נקודות וקווים</button><button type="button" data-m="hands">זיהוי תנועות ידיים</button></div>
+    <div class="rev-hand-help" id="revHandHelp" hidden>
+      <div class="hh" id="hhFist"><b>✊</b><span><em>אגרוף</em>נקודה ·</span></div>
+      <div class="hh" id="hhFlat"><b>🫱</b><span><em>יד שטוחה לצד</em>קו –</span></div>
+      <div class="hh" id="hhOpen"><b>✋</b><span><em>יד פתוחה למעלה</em>רווח בין אותיות. החזיקו שנייה וחצי: מילה חדשה</span></div>
+      <p class="hh-tip">כל סימן נקלט כשמחזיקים אותו רגע. כדי לחזור על אותו סימן, הורידו את היד בין הפעמים.</p>
+      <div class="rev-hand-now" id="revHandNow"></div>
+    </div>
+    <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
-    <button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button>
-    <div class="rev-hand-key" id="revHandKey" hidden><span>✊ אגרוף: נקודה</span><span>🫱 יד שטוחה לצד: קו</span><span>✋ יד פתוחה למעלה: רווח (החזיקו: מילה חדשה)</span></div>
-    <div class="rev-hand-now" id="revHandNow" hidden></div>
+    <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button></div>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
     <div class="lt-card" role="dialog" aria-modal="true" aria-labelledby="ltBig">
@@ -1383,8 +1430,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-langs" id="revLangs"><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
         <div class="rev-row">
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
+          <button type="button" class="btn" id="revGo">תרגם</button>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
-          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revHands">תנועות ידיים</button></div>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
         </div>
         <div class="rev-pad">
           <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
@@ -3231,7 +3279,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // the main buttons end up the same size on screen, whatever box each one sits in
   function buttonsEven() {
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
-    ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode'].forEach(function (sel) {
+    ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode', '#revGo'].forEach(function (sel) {
       [].forEach.call(document.querySelectorAll(sel), function (b) {
         if (!b.offsetHeight) return;
         // remember the layout's own zoom and shift (from the editor), unless they are already ours
@@ -3312,7 +3360,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var bd = (parseFloat(cs.borderTopWidth) || 0) && !clear(cs.borderTopColor);
       if (!clear(cs.backgroundColor) || bd) return { top: r.top, bottom: r.bottom };
       var t = Infinity, b = -Infinity;
-      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button'), function (c) {
+      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button, .rev-out:not(:empty)'), function (c) {
         var q = c.getBoundingClientRect(); if (!q.height || getComputedStyle(c).visibility === 'hidden') return;
         if (c.tagName === 'P' && !c.textContent.trim()) return;   // an empty note line shows nothing
         if (c.closest('.recent-wrap') && c !== c.closest('.recent-wrap')) return;
@@ -3353,8 +3401,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var r = rv.getBoundingClientRect(), dx = (pr.left + pr.right) / 2 - (r.left + r.right) / 2;
     rv.style.marginRight = (-dx / k).toFixed(1) + 'px'; rv.style.marginLeft = (dx / k).toFixed(1) + 'px';
   }
+  function revFieldFit() {   // the dots-and-dashes field: the same width and height as the free-telegram field above
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
+    var c = $('#custom'), f = document.querySelector('.rev-field'), ri = $('#revInput'); if (!c || !f || !c.offsetWidth || !f.offsetWidth) return;
+    var cr = c.getBoundingClientRect(), k = f.offsetWidth ? f.getBoundingClientRect().width / f.offsetWidth : 1;
+    var W = (cr.width / k).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
+    if (f.style.width !== W) { f.style.flex = '0 0 auto'; f.style.width = W; }
+    if (ri.style.height !== H) ri.style.height = H;
+  }
   window.__heroFit = heroFit;
-  window.__keepGaps = function () { revFit(); keepGaps(); heroFit(); };
+  window.__keepGaps = function () { revFit(); revFieldFit(); keepGaps(); heroFit(); };
   ['#aboutBox', '#tableBox'].forEach(function (s) { var d = document.querySelector(s); if (d) d.addEventListener('toggle', function () { [30, 250, 500, 800, 1200].forEach(function (t) { setTimeout(keepGaps, t); }); }); });
 
 
@@ -4887,7 +4943,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     });
     note.textContent = r.bad ? r.bad + (r.bad === 1 ? ' צירוף לא מוכר' : ' צירופים לא מוכרים') + ' (מסומן ב־?)' : '';
   }
-  function set(v) { inp.value = v; show(); }
+  function set(v, go) { inp.value = v; if (go || !norm(v)) show(); }
   show();
   function add(t) {
     var v = inp.value.replace(/\s+$/, function (m) { return m; });
@@ -4895,7 +4951,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (t === ' / ') { v = v.replace(/\s+$/, ''); if (!v || /\/$/.test(v)) return; }
     set(v + t);
   }
-  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); });
+  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+  $('#revGo').addEventListener('click', function () { show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
   $('#revDot').addEventListener('click', function () { beep(70); add('·'); });
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
@@ -4929,17 +4987,43 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#menu').addEventListener('scroll', function () { var m = $('#revMenu'); if (!m.hidden && Math.abs(this.scrollTop - menuTop) > 40) m.hidden = true; }, { passive: true });
   document.addEventListener('click', function (e) { if (!e.target.closest('#revMenu')) $('#revMenu').hidden = true; });
   $('#revPick').addEventListener('click', function () { $('#revMenu').hidden = true; $('#revFile').value = ''; $('#revFile').click(); });
-  /* live camera: point it at dots and dashes and the translation appears on the picture, like a translating camera */
-  var stream = null, liveT = 0, liveCode = '';
-  $('#revLive').addEventListener('click', function () {
-    $('#revMenu').hidden = true;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#revFile').value = ''; $('#revFile').click(); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }).then(function (st) {
+  /* the camera: two modes, switched inside it.
+     dots: point it at dots and dashes and the translation appears, like a translating camera.
+     hands: a fist is a dot, a flat hand held sideways is a dash, an open hand standing up is a space. */
+  var stream = null, liveT = 0, liveCode = '', mode = 'dots', camCode = '';
+  var recog = null, handRaf = 0, gNow = 'None', gSince = 0, gDone = false, openLong = false, votes = [], lastTs = -1;
+  var HV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  function msg(t) { $('#revLiveTxt').textContent = t; $('#revLiveTxt').dir = 'rtl'; }
+  function codeText(code) {
+    code = norm(pretty(code)); if (!code) return '';
+    var r = forced ? decodeAs(code, forced) : best(code, lastLang);
+    $('#revLiveTxt').dir = r.l === 'latin' ? 'ltr' : 'rtl';
+    return r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
+  }
+  function camOpen(m) {
+    mode = m; clearInterval(liveT); cancelAnimationFrame(handRaf);
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    var ov = $('#revLiveOv'); ov.hidden = false; ov.classList.toggle('hands', m === 'hands');
+    [].forEach.call(document.querySelectorAll('#revModes button'), function (b) { b.classList.toggle('on', b.dataset.m === m); });
+    $('#revHandHelp').hidden = m !== 'hands'; $('.rev-aim').hidden = m === 'hands';
+    var cv = $('#revHandCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('אין גישה למצלמה בדפדפן הזה'); return; }
+    msg(m === 'hands' ? 'טוען זיהוי ידיים…' : 'כוונו את המצלמה אל נקודות וקווים');
+    if (m === 'hands') { camCode = norm(inp.value); $('#revLiveCode').textContent = pretty(camCode); } else { liveCode = ''; $('#revLiveCode').textContent = ''; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: m === 'hands' ? 'user' : 'environment', width: { ideal: m === 'hands' ? 960 : 1280 } }, audio: false }).then(function (st) {
+      if (mode !== m || ov.hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
-      $('#revLiveOv').hidden = false; liveCode = ''; $('#revLiveCode').textContent = ''; $('#revLiveTxt').textContent = 'כוונו את המצלמה אל נקודות וקווים';
-      clearInterval(liveT); liveT = setInterval(liveTick, 450);
-    }).catch(function () { $('#revNote').textContent = 'אין גישה למצלמה. אפשר להעלות תמונה במקום'; });
-  });
+      if (m === 'dots') { liveT = setInterval(liveTick, 450); return; }
+      (recog ? Promise.resolve(recog) : import(HV).then(function (mp) {
+        return mp.FilesetResolver.forVisionTasks(HV + '/wasm').then(function (fs) {
+          return mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 });
+        });
+      })).then(function (r) { recog = r; if (mode !== 'hands') return; msg(camCode ? codeText(camCode) : 'הראו יד אחת למצלמה'); handLoop(); })
+        .catch(function () { msg('לא הצלחתי לטעון את זיהוי הידיים. בדקו חיבור לאינטרנט'); });
+    }).catch(function () { msg('אין גישה למצלמה. אשרו גישה בדפדפן'); });
+  }
+  $('#revLive').addEventListener('click', function () { $('#revMenu').hidden = true; camOpen('dots'); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revModes button'); if (b && b.dataset.m !== mode) camOpen(b.dataset.m); });
   var seen = {}, seenN = 0;
   function liveTick() {
     var v = $('#revVideo'); if (!v.videoWidth) return;
@@ -4947,82 +5031,74 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (!c) return;
     seen[c] = (seen[c] || 0) + 1; if (++seenN > 8) { seen = {}; seenN = 0; seen[c] = 1; }
     if (seen[c] < 2 && liveCode) return;   // a reading has to repeat before it replaces the last one: no flicker
-    liveCode = c;
-    var code = norm(pretty(c)), r = forced ? decodeAs(code, forced) : best(code, lastLang);
-    var txt = r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
-    $('#revLiveCode').textContent = pretty(code); $('#revLiveTxt').textContent = txt; $('#revLiveTxt').dir = r.l === 'latin' ? 'ltr' : 'rtl';
+    liveCode = c; $('#revLiveCode').textContent = pretty(norm(pretty(c))); $('#revLiveTxt').textContent = codeText(c);
   }
-  function liveStop() { clearInterval(liveT); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('#revLiveOv').hidden = true; }
-  $('#revLiveX').addEventListener('click', function () { liveStop(); });
-  /* hands: a fist is a dot, one finger up is a dash, an open hand is a space (held open: a new word) */
-  var handMode = false, recog = null, handRaf = 0, handCode = '', gNow = 'None', gSince = 0, gDone = false, openLong = false;
-  var HV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  function handMsg(t) { $('#revLiveTxt').textContent = t; $('#revLiveTxt').dir = 'rtl'; }
-  $('#revHands').addEventListener('click', function () {
-    $('#revMenu').hidden = true;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#revNote').textContent = 'אין גישה למצלמה בדפדפן הזה'; return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false }).then(function (st) {
-      stream = st; handMode = true; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
-      $('#revLiveOv').hidden = false; $('#revLiveOv').classList.add('hands'); $('#revHandKey').hidden = false; $('#revHandNow').hidden = false;
-      handCode = norm(inp.value); $('#revLiveCode').textContent = pretty(handCode); handMsg('טוען זיהוי ידיים…');
-      (recog ? Promise.resolve(recog) : import(HV).then(function (m) {
-        return m.FilesetResolver.forVisionTasks(HV + '/wasm').then(function (fs) {
-          return m.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
-        });
-      })).then(function (r) { recog = r; handMsg(handCode ? handText() : 'הראו יד למצלמה'); handLoop(); })
-        .catch(function () { handMsg('לא הצלחתי לטעון את זיהוי הידיים. בדקו חיבור לאינטרנט'); });
-    }).catch(function () { $('#revNote').textContent = 'אין גישה למצלמה'; });
-  });
-  function handText() {
-    var code = norm(pretty(handCode)); if (!code) return '';
-    var r = forced ? decodeAs(code, forced) : best(code, lastLang);
-    return r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
+  // the hand's shape from its 21 points
+  function classify(lm, W, H) {
+    if (!lm || lm.length < 21) return 'NoHand';
+    var P = function (i) { return { x: lm[i].x * W, y: lm[i].y * H }; }, d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+    var w = P(0), ext = 0, curl = 0, size = d(w, P(9)) || 1;
+    [[8, 6, 5], [12, 10, 9], [16, 14, 13], [20, 18, 17]].forEach(function (f) {
+      var t = P(f[0]), pp = P(f[1]), mc = P(f[2]);
+      var straight = d(t, mc) > d(pp, mc) * 1.6 && d(t, w) > d(pp, w) * 1.04;   // the finger runs on past its middle joint
+      var folded = d(t, w) < d(pp, w) * 1.02 || d(t, mc) < size * .55;            // the tip comes back towards the palm
+      if (straight) ext++; else if (folded) curl++;
+    });
+    if (curl >= 3 && ext <= 1) return 'Fist';
+    if (ext >= 3) {
+      var tips = [8, 12, 16, 20].map(P), tx = tips.reduce(function (a, p) { return a + p.x; }, 0) / 4, ty = tips.reduce(function (a, p) { return a + p.y; }, 0) / 4;
+      var vx = tx - w.x, vy = ty - w.y;
+      if (Math.abs(vx) > Math.abs(vy) * 1.1) return 'Flat';      // fingers point to the side
+      if (-vy > Math.abs(vx) * .9) return 'Open';                 // fingers point up
+    }
+    return 'Unsure';
+  }
+  function drawHand(lm, W, H) {
+    var cv = $('#revHandCv'), r = $('#revVideo').getBoundingClientRect();
+    if (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); }
+    var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); if (!lm) return;
+    var sc = Math.max(cv.width / W, cv.height / H), ox = (cv.width - W * sc) / 2, oy = (cv.height - H * sc) / 2;   // the video is shown cover-fit
+    var pt = function (i) { return [cv.width - (lm[i].x * W * sc + ox), lm[i].y * H * sc + oy]; };   // mirrored like the picture
+    var bones = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    x.strokeStyle = 'rgba(234,234,148,.9)'; x.lineWidth = 3; x.beginPath();
+    bones.forEach(function (b) { var a = pt(b[0]), c = pt(b[1]); x.moveTo(a[0], a[1]); x.lineTo(c[0], c[1]); }); x.stroke();
+    x.fillStyle = '#5E3F2E'; for (var i = 0; i < 21; i++) { var q = pt(i); x.beginPath(); x.arc(q[0], q[1], 4, 0, 6.283); x.fill(); }
   }
   function emit(t) {
-    if (t === ' ' && (!handCode || / $|\/ ?$/.test(handCode))) return;
-    if (t === ' / ') { handCode = handCode.replace(/\s+$/, ''); if (!handCode || /\/$/.test(handCode)) return; }
-    handCode += t; beep(t === '.' ? 70 : t === '-' ? 210 : 30);
-    $('#revLiveCode').textContent = pretty(handCode); var tx = handText(); handMsg(tx || ' ');
+    if (t === ' ' && (!camCode || / $|\/ ?$/.test(camCode))) return;
+    if (t === ' / ') { camCode = camCode.replace(/\s+$/, ''); if (!camCode || /\/$/.test(camCode)) return; }
+    camCode += t; beep(t === '.' ? 70 : t === '-' ? 210 : 30);
+    $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' ');
   }
-  // read the hand's shape from its 21 points: a fist (dot), a flat hand held sideways (dash), an open hand standing up (space)
-  function classify(lm, W, H) {
-    if (!lm || lm.length < 21) return 'None';
-    var P = function (i) { return { x: lm[i].x * W, y: lm[i].y * H }; }, d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
-    var w = P(0), ext = 0, curl = 0;
-    [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(function (f) { var t = d(P(f[0]), w), pp = d(P(f[1]), w); if (t > pp * 1.12) ext++; else if (t < pp * 1.0) curl++; });
-    if (curl >= 3) return 'Closed_Fist';
-    if (ext >= 3) {
-      var m = P(9), t = P(12), vx = (t.x - w.x) * .4 + (m.x - w.x) * .6, vy = (t.y - w.y) * .4 + (m.y - w.y) * .6;
-      if (Math.abs(vx) > Math.abs(vy) * 1.3) return 'Flat_Side';   // fingers point to the side: a dash
-      if (-vy > Math.abs(vx) * 1.3) return 'Open_Palm';            // fingers point up: a space
-    }
-    return 'None';
-  }
-  var lastTs = -1;
+  var NOW = { Fist: 'נקודה', Flat: 'קו', Open: 'רווח', Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' };
   function handLoop() {
-    if (!handMode) return;
+    if (mode !== 'hands' || $('#revLiveOv').hidden) return;
     handRaf = requestAnimationFrame(handLoop);
     var v = $('#revVideo'); if (!recog || v.readyState < 2) return;
-    var ts = performance.now(); if (ts - lastTs < 60) return; lastTs = ts;
+    var ts = performance.now(); if (ts - lastTs < 50) return; lastTs = ts;
     var res; try { res = recog.recognizeForVideo(v, ts); } catch (e) { return; }
-    var name = classify(res && res.landmarks && res.landmarks[0], v.videoWidth, v.videoHeight);
-    if (name === 'None') { var g = res && res.gestures && res.gestures[0] && res.gestures[0][0]; if (g && g.score > .6 && g.categoryName === 'Closed_Fist') name = 'Closed_Fist'; }
-    var icon = { Closed_Fist: '✊ נקודה', Flat_Side: '🫱 קו', Open_Palm: '✋ רווח', None: '' }[name];
-    if ($('#revHandNow').textContent !== icon) $('#revHandNow').textContent = icon;
+    var lm = res && res.landmarks && res.landmarks[0], raw = classify(lm, v.videoWidth, v.videoHeight);
+    var g = res && res.gestures && res.gestures[0] && res.gestures[0][0];
+    if ((raw === 'Unsure' || raw === 'NoHand') && g && g.score > .6) raw = g.categoryName === 'Closed_Fist' ? 'Fist' : g.categoryName === 'Open_Palm' ? 'Open' : raw;
+    drawHand(lm, v.videoWidth, v.videoHeight);
+    votes.push(raw); if (votes.length > 5) votes.shift();   // a shape counts when most of the last few frames agree
+    var cnt = {}; votes.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
+    var name = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0]; if (cnt[name] < 3) name = 'Unsure';
+    $('#revHandNow').textContent = NOW[name] || '';
+    ['Fist', 'Flat', 'Open'].forEach(function (k) { $('#hh' + k).classList.toggle('on', name === k); });
     if (name !== gNow) { gNow = name; gSince = ts; gDone = false; openLong = false; return; }
     var held = ts - gSince;
-    if (!gDone && held > 280) {   // a sign counts once it is held steady for a moment; to repeat it, drop the hand or change sign
-      gDone = true;
-      if (name === 'Closed_Fist') emit('.'); else if (name === 'Flat_Side') emit('-'); else if (name === 'Open_Palm') emit(' ');
-    }
-    if (name === 'Open_Palm' && !openLong && held > 1500) { openLong = true; emit(' / '); }
+    if (!gDone && held > 250) { gDone = true; if (name === 'Fist') emit('.'); else if (name === 'Flat') emit('-'); else if (name === 'Open') emit(' '); }
+    if (name === 'Open' && !openLong && held > 1500) { openLong = true; emit(' / '); }
   }
-  var _stop = liveStop;
-  liveStop = function () {
-    if (handMode) { handMode = false; cancelAnimationFrame(handRaf); $('#revLiveOv').classList.remove('hands'); $('#revHandKey').hidden = true; $('#revHandNow').hidden = true; }
-    _stop();
-  };
-  $('#revLiveKeep').addEventListener('click', function () { if (handMode) { set(pretty(handCode)); } else if (liveCode) set(pretty(liveCode)); liveStop(); });
+  function liveStop() {
+    clearInterval(liveT); cancelAnimationFrame(handRaf); mode = 'dots';
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
+    $('#revLiveOv').hidden = true; $('#revLiveOv').classList.remove('hands');
+  }
+  $('#revLiveX').addEventListener('click', function () { liveStop(); });
+  $('#revHandUndo').addEventListener('click', function () { camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
+  $('#revLiveKeep').addEventListener('click', function () { if (mode === 'hands') set(pretty(camCode), true); else if (liveCode) set(pretty(liveCode), true); liveStop(); });
   $('#revFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     $('#revNote').textContent = 'קורא את הקובץ…';
@@ -5033,7 +5109,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     img.src = url;
   });
   window.__revRead = function (img) { return readImage(img); };
-  function done(r) { if (!r) { $('#revNote').textContent = 'לא מצאתי נקודות וקווים. נסו תמונה קרובה, ישרה ובאור טוב'; return; } set(pretty(r)); }
+  function done(r) { if (!r) { $('#revNote').textContent = 'לא מצאתי נקודות וקווים. נסו תמונה קרובה, ישרה ובאור טוב'; return; } set(pretty(r), true); }
   function readPdf(f) {   // the first page of a PDF is drawn to a picture and read like a photo
     function go() {
       var lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
