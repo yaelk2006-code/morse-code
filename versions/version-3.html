@@ -5179,7 +5179,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var cnt = {}; votes.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
     var name = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0]; if (cnt[name] < 3) name = 'Unsure';
     $('#revHandNow2').textContent = NOW[name] || '';
-    var big = $('#revSignNow'), lbl = { Fist: '·  נקודה', Flat: '–  קו', Open: 'רווח', Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' }[name] || '';
+    var big = $('#revSignNow'), lbl = { Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' }[name] || '';   // a recognised sign is drawn on the hand itself: the note only shows when nothing is recognised
     if (big.textContent !== lbl) big.textContent = lbl;
     big.className = 'rev-sign-now' + (name === 'Fist' || name === 'Flat' || name === 'Open' ? ' hit' : '') + (gDone && name === gNow ? ' done' : '');
     drawSign(lm, v.videoWidth, v.videoHeight, name);
