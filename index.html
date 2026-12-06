@@ -1393,6 +1393,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="hh" id="hgFist"><b>✊</b><span><em>אגרוף</em>נקודה ·</span></div>
       <div class="hh" id="hgFlat"><b>🫱</b><span><em>יד שטוחה לצד</em>קו –</span></div>
       <div class="hh" id="hgOpen"><b>✋</b><span><em>יד פתוחה למעלה</em>רווח בין אותיות. החזיקו שנייה וחצי: מילה חדשה</span></div>
+      <div class="hh" id="hgShake"><b>🙅</b><span><em>הנעת ראש לצדדים</em>מוחקת את האות האחרונה</span></div>
       <p class="hh-tip">כל סימן נקלט כשמחזיקים אותו רגע. כדי לחזור על אותו סימן, הורידו את היד בין הפעמים.</p>
       <div class="rev-hand-now" id="revHandNow2"></div>
     </div>
@@ -5102,6 +5103,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var go = function () {
       if (m === 'dots') { liveT = setInterval(liveTick, 450); return; }
       var have = m === 'hands' ? recogH : recogF;
+      if (m === 'hands' && !recogF) loadMP('eyes').then(function (r) { recogF = r; }).catch(function () {});   // the face too: a head shake deletes a letter here as well
       (have ? Promise.resolve(have) : loadMP(m)).then(function (r) {
         if (m === 'hands') recogH = r; else recogF = r;
         if (mode !== m) return;
@@ -5173,7 +5175,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     handRaf = requestAnimationFrame(handLoop);
     var v = $('#revVideo'); if (!recogH || v.readyState < 2 || paused) return;
     var ts = performance.now(); if (ts - lastTs < 50) return; lastTs = ts;
-    var res; try { res = recogH.recognizeForVideo(v, ts); } catch (e) { return; }
+    if (recogF && (++faceTick % 3 === 0)) { try { var fr = recogF.detectForVideo(v, ts); if (shook(fr && fr.faceLandmarks && fr.faceLandmarks[0], ts)) { votes = []; gNow = 'None'; return; } } catch (e) {} }
+    var res; try { res = recogH.recognizeForVideo(v, ts + .5); } catch (e) { return; }
     var lm = res && res.landmarks && res.landmarks[0], raw = classify(lm, v.videoWidth, v.videoHeight);
     var g = res && res.gestures && res.gestures[0] && res.gestures[0][0];
     if ((raw === 'Unsure' || raw === 'NoHand') && g && g.score > .6) raw = g.categoryName === 'Closed_Fist' ? 'Fist' : g.categoryName === 'Open_Palm' ? 'Open' : raw;
@@ -5208,14 +5211,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     x.fill(); x.shadowBlur = 0; x.stroke(); x.restore();
   }
   // a shake of the head (left and right, quickly) deletes the last letter
-  var yawHist = [], shakeAt = 0;
+  var yawHist = [], shakeAt = 0, faceTick = 0;
   function delLetter() {
     var c = camCode.replace(/\s*\/\s*$/, '').replace(/\s+$/, '');
     c = c.replace(/[.\-]+$/, '').replace(/\s+$/, '');
     camCode = c ? c + ' ' : ''; spaced = worded = true; lastOpenAt = 0;
     $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' ');
     var sn = $('#revSignNow'); sn.textContent = '↔  אות נמחקה'; sn.className = 'rev-sign-now hit';
-    $('#hhShake').classList.add('on'); setTimeout(function () { $('#hhShake').classList.remove('on'); }, 900);
+    ['#hhShake', '#hgShake'].forEach(function (q) { $(q).classList.add('on'); setTimeout(function () { $(q).classList.remove('on'); }, 900); });
     beep(40); setTimeout(function () { beep(40); }, 120);
   }
   function shook(lm, ts) {
