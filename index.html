@@ -1337,6 +1337,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the tabs stay bright above the dimmed picture; everything else but the story sits under it */
 .rev-live > .rev-modes { z-index: 7 !important; }
+
+.rev-story { position: absolute; }
+.rev-story .rev-story-x { display: grid !important; place-items: center; position: absolute; top: 10px; right: 10px; left: auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--strong); opacity: 1 !important; font-weight: 800 !important; font-size: 19px !important; -webkit-text-stroke: .6px currentColor; cursor: pointer; padding: 0; z-index: 2; }
+.rev-story { cursor: default !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1386,13 +1390,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="rev-aim"></div>
     <div class="rev-modes" id="revModes"><button type="button" data-m="eyes" class="on">מצמוצים</button><button type="button" data-m="hands">תנועות ידיים</button><button type="button" data-m="light">פנס</button></div>
     <div class="rev-story" id="revStory" hidden>
+      <button type="button" class="intro-x rev-story-x" id="revStoryX" aria-label="סגור">✕</button>
       <p class="rs-code" dir="ltr">– ––– ·–· – ··– ·–· ·</p>
       <p class="rs-k">מורס בלי צליל</p>
       <h3>תחת אש</h3>
       <p>מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא במצמוץ של עין, בתנועה של יד או בהבהוב של פנס.</p>
       <p>ב־2 במאי 1966 צולם ג׳רמיה דנטון, טייס בצי האמריקאי שהיה שבוי בצפון וייטנאם, בראיון תעמולה. בזמן שענה על השאלות הוא העמיד פנים שהאורות מסנוורים אותו, ומצמץ שוב ושוב בקוד מורס מילה אחת: <bdi dir="ltr">TORTURE</bdi>, עינויים. המודיעין של הצי פענח את המצמוצים, וזו הייתה ההוכחה הברורה הראשונה לכך שהשבויים האמריקאים עוברים עינויים.</p>
       <p>גם בים מאותתים כך: ספינות מעבירות זו לזו מורס בהבהובים של פנס איתות, בלי קשר רדיו.</p>
-      <p class="rs-hint">לחצו בכל מקום כדי להתחיל</p>
     </div>
     <div class="rev-hand-help" id="revHandHelp" hidden>
       <div class="hh" id="hhFist"><b>😉</b><span><em>מצמוץ קצר</em>נקודה ·</span></div>
@@ -5350,7 +5354,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     isClosed = false; lastOpenAt = 0; spaced = worded = true; votes = []; gNow = 'None'; cancelAnimationFrame(handRaf);
     if (mode === 'eyes') { if (recogF) eyesLoop(); } else if (mode === 'hands') { if (recogH) handLoop(); } else if (mode === 'light') { lightReset(); lightLoop(); }
   }
-  $('#revLiveOv').addEventListener('pointerdown', function (e) { if ($('#revStory').hidden || e.target.closest('#revModes, #revLiveX')) return; e.preventDefault(); storyGo(); });
+  $('#revStoryX').addEventListener('click', function (e) { e.stopPropagation(); storyGo(); });
+  // like the opening message: the ✕, or a tap outside the card, closes it
+  $('#revLiveOv').addEventListener('pointerdown', function (e) { if ($('#revStory').hidden || e.target.closest('#revModes, #revLiveX, #revStory')) return; e.preventDefault(); storyGo(); });
   $('#revPause').addEventListener('click', function () { setPaused(!paused); });
   $('#revOutX').addEventListener('click', function (e) { e.stopPropagation(); camCode = ''; spaced = worded = true; lastOpenAt = 0; votes = []; $('#revLiveCode').textContent = ''; msg(' '); });
   $('#revHandUndo').addEventListener('click', function () { camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
