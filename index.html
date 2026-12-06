@@ -1382,6 +1382,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .btn.ghost:hover, .rev-k:not(.rev-plus):hover, .fs-btn:hover, .edit-btn:hover, .tbl-mode:hover { background-color: rgba(255,255,255,.35) !important; filter: none; }
   .rev-live-acts .btn:hover { transform: translateY(-2px); }
 }
+
+/* a little more room under the last row of the table */
+#menu #tableBox .sheet { padding-bottom: 14px !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1569,7 +1572,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
-          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"></div>
+          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
           <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
         </div>
@@ -3539,9 +3542,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var rv = $('#revBox'), pk = document.querySelector('#menu .wrap > section:has(.picker)'); if (!rv || !pk || !pk.offsetWidth) return;
     var k = rv.offsetWidth ? rv.getBoundingClientRect().width / rv.offsetWidth : 1, pr = pk.getBoundingClientRect();
     var w = (pr.width / k).toFixed(1) + 'px'; if (rv.style.width !== w) { rv.style.width = w; rv.style.boxSizing = 'border-box'; rv.style.maxWidth = 'none'; }
-    rv.style.marginLeft = '0px'; rv.style.marginRight = '0px';
-    var r = rv.getBoundingClientRect(), dx = (pr.left + pr.right) / 2 - (r.left + r.right) / 2;
-    rv.style.marginRight = (-dx / k).toFixed(1) + 'px'; rv.style.marginLeft = (dx / k).toFixed(1) + 'px';
+    if (rv.style.marginLeft !== 'auto') { rv.style.marginLeft = 'auto'; rv.style.marginRight = 'auto'; }   // centred like the boxes around it: no measuring, so no jumping
   }
   function revFieldFit() {   // the dots-and-dashes field: the same width and height as the free-telegram field above
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
@@ -5070,7 +5071,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     return t.replace(/[·•∙⋅●。]/g, '.').replace(/[–—−_‒―ー]/g, '-').replace(/[|\\]/g, '/')
       .replace(/[^.\- \/]/g, ' ').replace(/\s*\/\s*/g, ' / ').replace(/ {2,}/g, function (m) { return m.length >= 3 ? ' / ' : ' '; }).replace(/( \/ )+/g, ' / ').trim();
   }
-  function pretty(c) { return c.replace(/\./g, '·').replace(/-/g, '–'); }
+  function pretty(c) { return c.replace(/\./g, '•').replace(/-/g, '–'); }
   function decodeAs(code, l) {
     var bad = 0, good = 0, words = code.split('/').map(function (w) {
       return w.trim().split(/\s+/).filter(Boolean).map(function (g) { var ch = REVM[l][g]; if (ch) { good++; return ch; } bad++; return null; });
@@ -5108,10 +5109,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (t === ' / ') { v = v.replace(/\s+$/, ''); if (!v || /\/$/.test(v)) return; }
     set(v + t);
   }
-  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/\./g, '·').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
+  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/[.·]/g, '•').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
 
-  $('#revDot').addEventListener('click', function () { beep(70); add('·'); });
+  $('#revDot').addEventListener('click', function () { beep(70); add('•'); });
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
   $('#revDel').addEventListener('click', function () { set(inp.value.replace(/\s*\/\s*$|\s+$|.$/, '')); });
