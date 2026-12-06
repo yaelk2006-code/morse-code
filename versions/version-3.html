@@ -1115,6 +1115,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #play .bar-row .title-block { width: auto; flex: 1 1 auto !important; }
   #end .score { font-size: clamp(44px, 14vh, 165px) !important; }
 }
+
+/* computer: the main buttons (לפענח, תרגל, שדר, הרכבת מילים) are all one size */
+@media (min-width: 761px) {
+  #menu #daily > button, #menu #daily .btn, #menu .view .v-actions .btn, #menu #genForm button[type="submit"], #tableBox #tblMode {
+    height: 44px !important; min-height: 0 !important; min-width: 96px !important; width: auto !important;
+    padding: 0 20px !important; font-size: 16px !important; line-height: 1 !important; box-sizing: border-box !important; }
+}
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1843,7 +1850,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }
     fitPickH(); setTimeout(fitPickH, 400); window.addEventListener('resize', function () { setTimeout(fitPickH, 120); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPickH);
-    fitPad(); setTimeout(fitPad, 300); window.addEventListener('resize', function () { setTimeout(fitPad, 80); }); setInterval(function () { if (!$('#menu').hidden && !document.hidden) fitPad(); }, 1500);
+    fitPad(); setTimeout(fitPad, 300); window.addEventListener('resize', function () { setTimeout(fitPad, 80); }); setInterval(function () { if (!$('#menu').hidden && !document.hidden) { fitPad(); if (window.__keepGaps) window.__keepGaps(); } }, 1500);
     var tick = 0;
     strip.addEventListener('scroll', function () {
       moveKnob();
@@ -3069,8 +3076,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // the telegram picker, the Morse table and the about box never touch or overlap, at any size: each keeps a gap below the one above it
   // computer: the saved layout scales each section differently, so the same 26px title came out at three sizes.
   // Here every section title is set to one on-screen size, every lede line to another, and each lede sits just under its title.
+  // the main buttons end up the same size on screen, whatever box each one sits in
+  function buttonsEven() {
+    var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
+    ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode'].forEach(function (sel) {
+      [].forEach.call(document.querySelectorAll(sel), function (b) {
+        if (!b.offsetHeight) return;
+        b.style.setProperty('zoom', '1', 'important');
+        var h = b.getBoundingClientRect().height;   // 44px as drawn inside its own box
+        if (h) b.style.setProperty('zoom', (48 * mz / h).toFixed(3), 'important');
+      });
+    });
+  }
+  window.__buttonsEven = buttonsEven;
   function titlesEven() {
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
+    buttonsEven();
     var k = function (e) { return e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1; };
     var size = function (sel, px) { var e = document.querySelector(sel); if (!e || !e.offsetWidth) return null; e.style.fontSize = (px * mz / k(e)).toFixed(2) + 'px'; return e; };
     ['#h-custom', '#h-presets', '#daily > h2'].forEach(function (s) { size(s, 28); });
