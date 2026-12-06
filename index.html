@@ -1347,7 +1347,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-langs" id="revLangs" hidden><button type="button" data-l="hebrew">עברית</button><button type="button" data-l="latin" dir="ltr">Latin</button><button type="button" data-l="arabic" lang="ar">العربية</button></div>
         <p class="rev-note" id="revNote"></p>
-        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button><button type="button" class="btn" id="revPlay">תרגל</button></div>
+        <div class="rev-acts" id="revActs" hidden><button type="button" class="btn ghost" id="revClear">נקה</button></div>
         <canvas id="revShot" hidden></canvas>
       </section>
 
@@ -4879,7 +4879,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#revGap').addEventListener('click', function () { if (/\S $/.test(inp.value)) { set(inp.value.replace(/ $/, '') + ' / '); return; } add(' '); });   // a second space ends the word
   $('#revDel').addEventListener('click', function () { set(inp.value.replace(/\s*\/\s*$|\s+$|.$/, '')); });
   $('#revClear').addEventListener('click', function () { forced = null; set(''); $('#revLangs').hidden = true; });
-  $('#revPlay').addEventListener('click', function () {
+  if ($('#revPlay')) $('#revPlay').addEventListener('click', function () {
     var t = $('#revOut').textContent.replace(/\?/g, '').trim(); if (!t) return;
     var c = $('#custom'), f = $('#genForm'); if (!c || !f) return;
     c.value = t; c.dispatchEvent(new Event('input', { bubbles: true }));
