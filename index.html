@@ -1007,7 +1007,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* letter window: "הקישו לפי הקצב" lives only under the button (after a wrong tap); the line above the button is gone */
 .lt-ov.echo #ltInfo { display: none !important; }
 .lt-ov.echo .lt-viz { margin-bottom: 14px !important; }
-.lt-ov.echo .lt-result { font-size: 12px; letter-spacing: .04em; opacity: .7; min-height: 18px; margin-top: -2px; }
+.lt-ov.echo .lt-result { font-size: 12px; letter-spacing: .04em; opacity: .7; min-height: 18px; margin-top: 12px; margin-bottom: 10px; }
 
 
 /* mobile only: "about" in a calmer, smaller typography — narrower seal gutter, smaller text, credits closer together */
@@ -1084,7 +1084,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #end #endMatrix { display: none !important; }
 #end .endtitle { text-align: center; }
 #end #endEyebrow { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important;
-  display: block; font: 500 clamp(56px, 12vw, 120px)/1 'NarkissRuti', var(--display) !important; color: var(--strong); letter-spacing: 0; }
+  display: block; font: 500 clamp(40px, min(12vw, 15vh), 120px)/1 'NarkissRuti', var(--display) !important; color: var(--strong); letter-spacing: 0; }
 #end .endhead { text-align: center !important; align-self: center; width: 100%; }
 
 /* past-telegram thumbnails: normal breathing room inside each little card (the dots no longer touch the edges) */
@@ -1108,6 +1108,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* the word-builder tray steps away while the Morse table is out of sight, and comes back with it */
 #tray.away { opacity: 0 !important; pointer-events: none !important; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s !important; }
 #tray:not(.away) { transition: opacity .25s ease !important; }
+
+/* phone on its side (little height): pause/exit stay on the right, with the title beside them on the same line, so the practised text keeps its room */
+@media (max-height: 500px) and (orientation: landscape) {
+  #play .bar-row { flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; }
+  #play .bar-row .title-block { width: auto; flex: 1 1 auto !important; }
+  #end .score { font-size: clamp(44px, 14vh, 165px) !important; }
+}
 </style>
 
 <div class="app" lang="he" dir="rtl">
