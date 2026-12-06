@@ -1536,6 +1536,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 760px) { #spotMain .spot-foot { bottom: 12px; } #spotMain .spot-foot-t { font-size: 12.5px; } #spotMain #spotBig { translate: 0 -10px !important; } #spotMain .spot-viz { translate: 0 -18px !important; } }
 
 @media (min-width: 761px) { #spotMain .spot-viz { transform: translateY(-26px) !important; } #spotMain #spotBig { translate: 0 -12px !important; } }
+
+/* phone: one steady rhythm: every section is the same distance from the next */
+@media (max-width: 760px) {
+  #menu .wrap { row-gap: 32px !important; gap: 32px !important; }
+  #menu .wrap > section, #menu .wrap > details { margin-top: 0 !important; margin-bottom: 0 !important; }
+  #menu .wrap > #spotSec, #menu .wrap > section:has(#genForm), #menu .wrap > #physBox, #menu .wrap > #revBox { padding-top: 0 !important; padding-bottom: 0 !important; }
+  #menu #genForm { margin-bottom: 0 !important; }
+  #menu #spotSec #spot { margin-top: 0 !important; }
+  #menu .wrap > #aboutBox { margin-bottom: 40px !important; }
+}
+
+#menu #physBox { row-gap: 0 !important; gap: 0 !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
