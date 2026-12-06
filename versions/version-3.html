@@ -1376,6 +1376,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="hh" id="hhFist"><b>😉</b><span><em>מצמוץ קצר</em>נקודה ·</span></div>
       <div class="hh" id="hhFlat"><b>😌</b><span><em>עיניים עצומות כשנייה</em>קו –</span></div>
       <div class="hh" id="hhOpen"><b>👀</b><span><em>בלי מצמוץ</em>רווח בין אותיות. עוד כמה שניות: מילה חדשה</span></div>
+      <div class="hh" id="hhShake"><b>🙅</b><span><em>הנעת ראש לצדדים</em>מוחקת את האות האחרונה</span></div>
       <div class="rev-blink"><i id="revBlinkBar"></i></div>
       <p class="hh-tip">מצמוצים טבעיים ומהירים לא נספרים. מצמצו לאט ובכוונה.</p>
       <div class="rev-hand-now" id="revHandNow"></div>
@@ -5198,6 +5199,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     else { var w = sz * 1.05, h = sz * .26, l = cx - w / 2, t = cy - h / 2, rr = h / 2; x.moveTo(l + rr, t); x.arcTo(l + w, t, l + w, t + h, rr); x.arcTo(l + w, t + h, l, t + h, rr); x.arcTo(l, t + h, l, t, rr); x.arcTo(l, t, l + w, t, rr); x.closePath(); }
     x.fill(); x.shadowBlur = 0; x.stroke(); x.restore();
   }
+  // a shake of the head (left and right, quickly) deletes the last letter
+  var yawHist = [], shakeAt = 0;
+  function delLetter() {
+    var c = camCode.replace(/\s*\/\s*$/, '').replace(/\s+$/, '');
+    c = c.replace(/[.\-]+$/, '').replace(/\s+$/, '');
+    camCode = c ? c + ' ' : ''; spaced = worded = true; lastOpenAt = 0;
+    $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' ');
+    var sn = $('#revSignNow'); sn.textContent = '↔  אות נמחקה'; sn.className = 'rev-sign-now hit';
+    $('#hhShake').classList.add('on'); setTimeout(function () { $('#hhShake').classList.remove('on'); }, 900);
+    beep(40); setTimeout(function () { beep(40); }, 120);
+  }
+  function shook(lm, ts) {
+    if (!lm || lm.length < 455) return false;
+    var l = lm[234], r = lm[454], n = lm[1], w = Math.abs(r.x - l.x) || 1, yaw = (n.x - (l.x + r.x) / 2) / w;
+    yawHist.push({ t: ts, y: yaw }); while (yawHist.length && ts - yawHist[0].t > 1100) yawHist.shift();
+    if (ts - shakeAt < 1300 || isClosed) return ts - shakeAt < 500;
+    var base = yawHist.reduce(function (a, h) { return a + h.y; }, 0) / yawHist.length, lo = 0, hi = 0, flips = 0, side = 0;
+    yawHist.forEach(function (h) { var d = h.y - base; lo = Math.min(lo, d); hi = Math.max(hi, d); var sd = d > .07 ? 1 : d < -.07 ? -1 : 0; if (sd && sd !== side) { if (side) flips++; side = sd; } });
+    if (hi - lo > .22 && flips >= 2) { shakeAt = ts; yawHist = []; if (!paused && camCode.trim()) delLetter(); return true; }
+    return false;
+  }
   var closedAt = 0, isClosed = false, lastOpenAt = 0, spaced = true, worded = true;
   var DOT_MIN = 180, DASH_MIN = 650, GAP = 1400, WORD = 3600;
   function eyesLoop() {
@@ -5210,6 +5232,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var res; try { res = recogF.detectForVideo(v, ts); } catch (e) { return; }
     var bs = res && res.faceBlendshapes && res.faceBlendshapes[0];
     if (!bs) { now.textContent = 'לא רואה פנים. הביטו במצלמה'; bar.style.width = '0'; $('#revSignNow').textContent = 'לא רואה פנים'; $('#revSignNow').className = 'rev-sign-now'; return; }
+    if (shook(res.faceLandmarks && res.faceLandmarks[0], ts)) return;
     var sc = {}; bs.categories.forEach(function (c) { sc[c.categoryName] = c.score; });
     var blink = ((sc.eyeBlinkLeft || 0) + (sc.eyeBlinkRight || 0)) / 2;
     if (!isClosed && blink > .5) { isClosed = true; closedAt = ts; }
