@@ -1063,11 +1063,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #tableBox .sheet h3[lang="ar"] { letter-spacing: 0; font-family: var(--display); font-size: 14px; }
 @media (min-width: 761px) { #tableBox .sheet { padding-inline: 14px; } }
 
-/* "נקה הכול" on the right, right under the "האחרונים שלך" heading, above the recent cards */
-#menu .recent-head { display: contents; }
-#menu .recent-head .subh { order: 0; }
-#menu #clearRecent { order: 1; align-self: flex-start; translate: none !important; margin: -4px 0 0 !important; padding-inline: 0 !important; }
-#menu #recent { order: 2; margin-top: 8px; }
+/* "נקה הכול" as before: on the heading's line, on the left, flush with the last card — with a little more room above the cards */
+#menu .recent-head { align-items: baseline; }
+#menu #clearRecent { translate: none !important; margin: 0 !important; padding-inline: 0 !important; }
+#menu #recent { margin-top: 8px; }
 
 /* "הרכבת מילים": the same size as the other buttons (תרגל, לפענח, שדר) — outline kept, centred */
 #tableBox .tbl-tools { display: flex; justify-content: center; }
@@ -1101,28 +1100,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #end .score { position: relative; width: max-content; margin-inline: auto; gap: 0; }
 #end .score small { position: absolute; left: 100%; bottom: .18em; margin-left: .12em; }
 
-/* "about" closed = a single brown dot that hops and pulses like the logo's dot; tap it and the box opens as before */
-#aboutBox:not([open]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; margin-bottom: 40px; }
-#aboutBox:not([open]) > summary { flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 18px 0 6px !important;
-  color: var(--strong); font-size: 11px !important; letter-spacing: .14em; }
-#aboutBox:not([open]) > summary::after { display: none; }
-#aboutBox:not([open]) > summary::before { content: ""; display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--strong);
-  transform-origin: 50% 100%; animation: aboutHop 3.2s cubic-bezier(.33, 0, .3, 1) infinite, aboutRing 3.2s ease-out infinite; }
-#aboutBox:not([open]) > summary:hover::before { animation-duration: 1.6s, 1.6s; }
-@keyframes aboutHop {
-  0%, 46%, 100% { transform: translateY(0) scale(1, 1); }
-  52% { transform: translateY(0) scale(1.18, .78); }      /* squash */
-  64% { transform: translateY(-18px) scale(.9, 1.12); }   /* hop */
-  74% { transform: translateY(0) scale(1.14, .84); }      /* land */
-  82% { transform: translateY(-4px) scale(.97, 1.04); }
-  90% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes aboutRing {
-  0%, 72% { box-shadow: 0 0 0 0 rgba(94, 63, 46, 0); }
-  74% { box-shadow: 0 0 0 0 rgba(94, 63, 46, .35); }
-  100% { box-shadow: 0 0 0 16px rgba(94, 63, 46, 0); }
-}
-@media (prefers-reduced-motion: reduce) { #aboutBox:not([open]) > summary::before { animation: none; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3119,7 +3096,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var bd = (parseFloat(cs.borderTopWidth) || 0) && !clear(cs.borderTopColor);
       if (!clear(cs.backgroundColor) || bd) return { top: r.top, bottom: r.bottom };
       var t = Infinity, b = -Infinity;
-      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button, details:not([open]) > summary'), function (c) {
+      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button'), function (c) {
         var q = c.getBoundingClientRect(); if (!q.height || getComputedStyle(c).visibility === 'hidden') return;
         if (c.tagName === 'P' && !c.textContent.trim()) return;   // an empty note line shows nothing
         if (c.closest('.recent-wrap') && c !== c.closest('.recent-wrap')) return;
