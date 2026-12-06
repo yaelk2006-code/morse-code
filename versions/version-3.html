@@ -1316,6 +1316,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .rev-story .rs-hint { margin: 6px 0 0; text-align: center; font: 400 12px/1.4 "KB Sharp", monospace; opacity: .6; }
 .rev-story { cursor: pointer; }
+
+.rev-live-out { position: absolute; }
+.rev-out-x { position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(234,234,148,.16); color: var(--bg); font-size: 15px; cursor: pointer; }
+.rev-out-x:hover { background: rgba(234,234,148,.3); }
+.rev-live:not(.phys) .rev-out-x { display: none; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1389,7 +1394,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="rev-hand-now" id="revHandNow2"></div>
     </div>
     <div class="rev-sign-now" id="revSignNow"></div>
-    <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
+    <div class="rev-live-out"><button type="button" class="rev-out-x" id="revOutX" aria-label="נקה את מה שנכתב">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
   </div>
@@ -5268,6 +5273,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function storyGo() { $('#revStory').hidden = true; $('#revHandHelp').hidden = false; isClosed = false; lastOpenAt = 0; spaced = worded = true; cancelAnimationFrame(handRaf); eyesLoop(); }
   $('#revLiveOv').addEventListener('pointerdown', function (e) { if ($('#revStory').hidden || e.target.closest('#revModes, #revLiveX')) return; e.preventDefault(); storyGo(); });
   $('#revPause').addEventListener('click', function () { setPaused(!paused); });
+  $('#revOutX').addEventListener('click', function (e) { e.stopPropagation(); camCode = ''; spaced = worded = true; lastOpenAt = 0; votes = []; $('#revLiveCode').textContent = ''; msg(' '); });
   $('#revHandUndo').addEventListener('click', function () { camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
   $('#revLiveKeep').addEventListener('click', function () { if (mode !== 'dots') set(pretty(camCode), true); else if (liveCode) set(pretty(liveCode), true); liveStop(); });
   $('#revFile').addEventListener('change', function () {
