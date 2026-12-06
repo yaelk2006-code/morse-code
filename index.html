@@ -1100,6 +1100,29 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #end #endLine { text-align: center; margin: 2px auto 0; max-width: 46ch; }
 #end .score { position: relative; width: max-content; margin-inline: auto; gap: 0; }
 #end .score small { position: absolute; left: 100%; bottom: .18em; margin-left: .12em; }
+
+/* "about" closed = a single brown dot that hops and pulses like the logo's dot; tap it and the box opens as before */
+#aboutBox:not([open]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; margin-bottom: 40px; }
+#aboutBox:not([open]) > summary { flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 18px 0 6px !important;
+  color: var(--strong); font-size: 11px !important; letter-spacing: .14em; }
+#aboutBox:not([open]) > summary::after { display: none; }
+#aboutBox:not([open]) > summary::before { content: ""; display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--strong);
+  transform-origin: 50% 100%; animation: aboutHop 3.2s cubic-bezier(.33, 0, .3, 1) infinite, aboutRing 3.2s ease-out infinite; }
+#aboutBox:not([open]) > summary:hover::before { animation-duration: 1.6s, 1.6s; }
+@keyframes aboutHop {
+  0%, 46%, 100% { transform: translateY(0) scale(1, 1); }
+  52% { transform: translateY(0) scale(1.18, .78); }      /* squash */
+  64% { transform: translateY(-18px) scale(.9, 1.12); }   /* hop */
+  74% { transform: translateY(0) scale(1.14, .84); }      /* land */
+  82% { transform: translateY(-4px) scale(.97, 1.04); }
+  90% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes aboutRing {
+  0%, 72% { box-shadow: 0 0 0 0 rgba(94, 63, 46, 0); }
+  74% { box-shadow: 0 0 0 0 rgba(94, 63, 46, .35); }
+  100% { box-shadow: 0 0 0 16px rgba(94, 63, 46, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #aboutBox:not([open]) > summary::before { animation: none; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3096,7 +3119,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var bd = (parseFloat(cs.borderTopWidth) || 0) && !clear(cs.borderTopColor);
       if (!clear(cs.backgroundColor) || bd) return { top: r.top, bottom: r.bottom };
       var t = Infinity, b = -Infinity;
-      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button'), function (c) {
+      [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button, details:not([open]) > summary'), function (c) {
         var q = c.getBoundingClientRect(); if (!q.height || getComputedStyle(c).visibility === 'hidden') return;
         if (c.tagName === 'P' && !c.textContent.trim()) return;   // an empty note line shows nothing
         if (c.closest('.recent-wrap') && c !== c.closest('.recent-wrap')) return;
