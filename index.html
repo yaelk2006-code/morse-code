@@ -1408,6 +1408,32 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .gen .field:has(#customX:not([hidden])) #custom { padding-inline-end: 46px; }
 .rev-field #revX { right: 12px; }
 .rev-field:has(#revX:not([hidden])) #revInput { padding-right: 46px !important; }
+
+/* the reverse field sits close under its subtitle, like the free telegram; the translation has a slim line between them */
+#menu #revLede { margin-bottom: 4px !important; }
+#menu .rev-out, #menu .rev-out:empty { height: 26px !important; min-height: 26px !important; line-height: 26px !important; font-size: 20px !important; margin: 0 0 6px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#menu .rev-row { margin-top: 0 !important; padding-top: 0 !important; }
+@media (max-width: 760px) { #menu .rev-out, #menu .rev-out:empty { font-size: 18px !important; } }
+
+#menu #revBox { row-gap: 0 !important; gap: 0 !important; }
+#menu #revBox .rev-pad { margin-top: 18px !important; }
+
+/* camera: the guide sits apart from the tabs, small, at the side */
+.rev-live .rev-hand-help { top: 104px !important; }
+.rev-live .rev-hand-help .hh-tip { display: none; }
+@media (max-width: 760px) {
+  .rev-modes { top: 16px !important; padding: 3px !important; }
+  .rev-modes button { font-size: 13px !important; padding: 8px 11px !important; }
+  .rev-live-x { top: 16px !important; width: 38px !important; height: 38px !important; }
+  .rev-live .rev-hand-help { top: 76px !important; right: 10px !important; left: auto !important; width: min(58%, 230px) !important; padding: 6px !important; gap: 0 !important; border-radius: 14px; background: rgba(94,63,46,.78) !important; }
+  .rev-live .hh { gap: 7px; padding: 4px 6px; border-radius: 9px; }
+  .rev-live .hh b { font-size: 17px !important; width: 22px; }
+  .rev-live .hh em { font-size: 12.5px !important; }
+  .rev-live .hh span { font-size: 10px !important; line-height: 1.3 !important; }
+  .rev-live .rev-blink { margin: 4px 4px 2px; height: 4px; }
+}
+
+@media (max-width: 760px) { .rev-live-txt { font-size: 22px !important; } .rev-live-code { font-size: 13px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
