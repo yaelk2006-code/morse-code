@@ -1580,8 +1580,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #menu #physLede { margin-bottom: 8px !important; }
 
 /* letter card on phones: no floating — its brown frame fades to white and back, all the time */
-@keyframes spotFrame { 0%, 100% { border-color: #5e3f2e; } 50% { border-color: #fff; } }
-@media (hover: none), (max-width:760px){ #menu #spotMain { animation: spotFrame 2.4s ease-in-out infinite !important; transform: none !important; } }
+@keyframes spotFrame { 0%, 49.9% { border-color: #5e3f2e; } 50%, 100% { border-color: #fff; } }   /* a clean switch, no grey on the way */
+@media (hover: none), (max-width:760px){ #menu #spotMain { animation: spotFrame 2.4s linear infinite !important; transform: none !important; } }
 
 /* the story closes with the same bare up-arrow as the back-to-top arrow: it sits under the text, in the middle, and the card goes up and away */
 #revStory .rev-story-x { position: static !important; display: flex !important; margin: 14px auto 0 !important; width: 46px !important; height: 46px !important; border: 0 !important; border-radius: 50%; background: transparent !important; box-shadow: none !important; color: var(--strong) !important; -webkit-text-stroke: 0 !important; transition: transform .2s ease; }
