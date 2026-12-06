@@ -1131,7 +1131,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* letter window arrows point outward (no bidi mirroring) */
 .lt-nav button { direction: ltr !important; unicode-bidi: isolate !important; }
 /* "טבלת מורס" title: smaller and a little faded */
-#tableBox > summary, #tableBox > summary * { font-size: 13px !important; }
+#tableBox > summary, #tableBox > summary * { font-size: 11px !important; }
+#tableBox > summary { padding-bottom: 0 !important; margin-bottom: -6px !important; }
 #tableBox > summary { opacity: .6 !important; }
 </style>
 
@@ -2379,6 +2380,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var target = boxMid - .02 * base;   // a hair above the middle reads as centred
       b.style.top = (target - (baseY + ink.cy)).toFixed(1) + 'px';
       b.style.left = (-ink.cx).toFixed(1) + 'px';
+      // the box itself sits a little off the card's centre: shift by the difference
+      var card = b.closest('#spotMain') || b.parentNode, cr = card.getBoundingClientRect(), bb = b.getBoundingClientRect();
+      var tm = new DOMMatrix(getComputedStyle(b).transform === 'none' ? undefined : getComputedStyle(b).transform);   // ignore the swap slide in progress
+      var dx = ((cr.left + cr.right) / 2 - (bb.left + bb.right) / 2) / k + tm.e, dy = ((cr.top + cr.bottom) / 2 - (bb.top + bb.bottom) / 2) / k + tm.f;
+      b.style.left = (-ink.cx + dx).toFixed(1) + 'px';
+      if (innerWidth > 760) b.style.top = (target - (baseY + ink.cy) - 3).toFixed(1) + 'px';   // desktop: the box sits ~3px low in the card
     }
     if (document.fonts) document.fonts.load('500 84px NarkissRuti').then(inkCenter);
     function next() {
