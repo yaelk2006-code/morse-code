@@ -1216,6 +1216,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .rev-out:empty { min-height: 0; margin-top: 0; }
 #revActs[hidden] { display: none !important; }
+
+.rev-live.hands video { transform: scaleX(-1); }
+.rev-live.hands .rev-aim { display: none; }
+.rev-hand-key { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: calc(100% - 100px); direction: rtl; }
+.rev-hand-key span { background: rgba(94,63,46,.88); color: var(--bg); border-radius: 999px; padding: 6px 12px; font: 500 14px/1.2 NarkissRuti, "KB Sharp", serif; white-space: nowrap; }
+.rev-hand-now { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); font: 500 34px/1 NarkissRuti, "KB Sharp", serif; color: var(--bg); text-shadow: 0 2px 14px rgba(0,0,0,.6); pointer-events: none; direction: rtl; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1265,6 +1271,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt">כוונו את המצלמה אל נקודות וקווים</div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button>
+    <div class="rev-hand-key" id="revHandKey" hidden><span>✊ נקודה</span><span>☝️ קו</span><span>✋ רווח · החזיקו: מילה חדשה</span></div>
+    <div class="rev-hand-now" id="revHandNow" hidden></div>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
     <div class="lt-card" role="dialog" aria-modal="true" aria-labelledby="ltBig">
@@ -1369,7 +1377,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-row">
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
-          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה חיה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revHands">תנועות ידיים</button></div>
         </div>
         <div class="rev-pad">
           <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
@@ -4929,8 +4937,62 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     $('#revLiveCode').textContent = pretty(code); $('#revLiveTxt').textContent = txt; $('#revLiveTxt').dir = r.l === 'latin' ? 'ltr' : 'rtl';
   }
   function liveStop() { clearInterval(liveT); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('#revLiveOv').hidden = true; }
-  $('#revLiveX').addEventListener('click', liveStop);
-  $('#revLiveKeep').addEventListener('click', function () { if (liveCode) set(pretty(liveCode)); liveStop(); });
+  $('#revLiveX').addEventListener('click', function () { liveStop(); });
+  /* hands: a fist is a dot, one finger up is a dash, an open hand is a space (held open: a new word) */
+  var handMode = false, recog = null, handRaf = 0, handCode = '', gNow = 'None', gSince = 0, gDone = false, openLong = false;
+  var HV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  function handMsg(t) { $('#revLiveTxt').textContent = t; $('#revLiveTxt').dir = 'rtl'; }
+  $('#revHands').addEventListener('click', function () {
+    $('#revMenu').hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#revNote').textContent = 'אין גישה למצלמה בדפדפן הזה'; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false }).then(function (st) {
+      stream = st; handMode = true; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
+      $('#revLiveOv').hidden = false; $('#revLiveOv').classList.add('hands'); $('#revHandKey').hidden = false; $('#revHandNow').hidden = false;
+      handCode = norm(inp.value); $('#revLiveCode').textContent = pretty(handCode); handMsg('טוען זיהוי ידיים…');
+      (recog ? Promise.resolve(recog) : import(HV).then(function (m) {
+        return m.FilesetResolver.forVisionTasks(HV + '/wasm').then(function (fs) {
+          return m.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+        });
+      })).then(function (r) { recog = r; handMsg(handCode ? handText() : 'הראו יד למצלמה'); handLoop(); })
+        .catch(function () { handMsg('לא הצלחתי לטעון את זיהוי הידיים. בדקו חיבור לאינטרנט'); });
+    }).catch(function () { $('#revNote').textContent = 'אין גישה למצלמה'; });
+  });
+  function handText() {
+    var code = norm(pretty(handCode)); if (!code) return '';
+    var r = forced ? decodeAs(code, forced) : best(code, lastLang);
+    return r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
+  }
+  function emit(t) {
+    if (t === ' ' && (!handCode || / $|\/ ?$/.test(handCode))) return;
+    if (t === ' / ') { handCode = handCode.replace(/\s+$/, ''); if (!handCode || /\/$/.test(handCode)) return; }
+    handCode += t; beep(t === '.' ? 70 : t === '-' ? 210 : 30);
+    $('#revLiveCode').textContent = pretty(handCode); var tx = handText(); handMsg(tx || ' ');
+  }
+  var lastTs = -1;
+  function handLoop() {
+    if (!handMode) return;
+    handRaf = requestAnimationFrame(handLoop);
+    var v = $('#revVideo'); if (!recog || v.readyState < 2) return;
+    var ts = performance.now(); if (ts - lastTs < 60) return; lastTs = ts;
+    var res; try { res = recog.recognizeForVideo(v, ts); } catch (e) { return; }
+    var g = res && res.gestures && res.gestures[0] && res.gestures[0][0], name = g && g.score > .55 ? g.categoryName : 'None';
+    if (name !== 'Closed_Fist' && name !== 'Pointing_Up' && name !== 'Open_Palm') name = 'None';
+    var icon = { Closed_Fist: '✊ נקודה', Pointing_Up: '☝️ קו', Open_Palm: '✋ רווח', None: '' }[name];
+    if ($('#revHandNow').textContent !== icon) $('#revHandNow').textContent = icon;
+    if (name !== gNow) { gNow = name; gSince = ts; gDone = false; openLong = false; return; }
+    var held = ts - gSince;
+    if (!gDone && held > 280) {   // a sign counts once it is held steady for a moment; to repeat it, drop the hand or change sign
+      gDone = true;
+      if (name === 'Closed_Fist') emit('.'); else if (name === 'Pointing_Up') emit('-'); else if (name === 'Open_Palm') emit(' ');
+    }
+    if (name === 'Open_Palm' && !openLong && held > 1500) { openLong = true; emit(' / '); }
+  }
+  var _stop = liveStop;
+  liveStop = function () {
+    if (handMode) { handMode = false; cancelAnimationFrame(handRaf); $('#revLiveOv').classList.remove('hands'); $('#revHandKey').hidden = true; $('#revHandNow').hidden = true; }
+    _stop();
+  };
+  $('#revLiveKeep').addEventListener('click', function () { if (handMode) { set(pretty(handCode)); } else if (liveCode) set(pretty(liveCode)); liveStop(); });
   $('#revFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     $('#revNote').textContent = 'קורא את הקובץ…';
