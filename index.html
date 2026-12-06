@@ -1390,7 +1390,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #menu .rev-out, #menu .rev-out:empty { min-height: 1.3em !important; margin-top: 0 !important; display: block !important; }
 
 /* "about" closed: a small brown circle in the middle. it opens by growing: a bigger dot, a pill, a rounded square, the box */
-#menu #aboutBox:not([open]) { flex-shrink: 0 !important; width: 76px !important; height: 76px !important; max-width: none !important; padding: 0 !important; border-radius: 50% !important; overflow: hidden; margin-inline: auto; position: relative; cursor: pointer; transition: filter .18s ease; }
+#menu #aboutBox:not([open]) { flex-shrink: 0 !important; width: 76px !important; height: 76px !important; max-width: none !important; padding: 0 !important; border-radius: 50% !important; overflow: visible; margin-inline: auto; position: relative; cursor: pointer; transition: filter .18s ease; }
 #menu #aboutBox:not([open]) > summary { width: 100%; height: 100%; display: grid !important; place-items: center; justify-content: center !important; padding: 0 !important; margin: 0 !important; text-align: center; font-size: 15px !important; }
 #menu #aboutBox:not([open]) > summary::after { display: none !important; }
 @media (hover: hover) and (pointer: fine) { #menu #aboutBox:not([open]):hover { filter: brightness(1.12); } }
@@ -1434,6 +1434,30 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 @media (max-width: 760px) { .rev-live-txt { font-size: 22px !important; } .rev-live-code { font-size: 13px !important; } }
+
+/* every X looks the same: a thin ring with the same cross */
+.field-x, #revDel, .rev-out-x, .rev-live-x, .rev-story .rev-story-x {
+  border: 1.5px solid currentColor !important; border-radius: 50% !important; font-family: system-ui, sans-serif !important; font-weight: 600 !important;
+  -webkit-text-stroke: 0 !important; display: grid !important; place-items: center !important; padding: 0 !important; line-height: 1 !important; }
+.field-x { font-size: 11px !important; }
+#revDel { font-size: 18px !important; }
+.rev-out-x, .rev-live-x { background: transparent !important; color: var(--bg) !important; }
+.rev-live-x { background: rgba(94,63,46,.55) !important; font-size: 16px !important; }
+.rev-out-x { width: 30px !important; height: 30px !important; font-size: 12px !important; }
+.rev-story .rev-story-x { width: 30px !important; height: 30px !important; font-size: 12px !important; color: var(--strong) !important; }
+.field-x[hidden] { display: none !important; }
+/* the free telegram has no faded box on the phone either, like on the computer */
+@media (max-width: 760px) { #menu .wrap > section:has(#genForm) { background: transparent !important; box-shadow: none !important; } }
+
+/* below the last box there is room for the back-to-top arrow: at the very bottom the arrow sits under "about", not on it */
+#menu #aboutBox { overflow: visible !important; }
+#menu #aboutBox::after { content: ''; position: absolute; left: 0; top: 100%; width: 1px; height: 96px; pointer-events: none; }
+@media (max-width: 760px) { #menu .wrap > section:has(#genForm) { border-color: transparent !important; } }
+
+/* "physical practice": under the table, like the word-builder button above it */
+#menu #tableBox > .tbl-phys { display: block; width: fit-content !important; margin: 18px auto 4px; translate: none !important; }
+
+@media (max-width: 760px) { #menu #tableBox > #physBtn.tbl-phys { width: auto !important; min-width: 0 !important; height: 46px !important; padding: 0 22px !important; display: table !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1613,6 +1637,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div><h3 dir="ltr">Latin</h3><div class="chips" id="sheetLatin" dir="ltr"></div></div>
           <div><h3 lang="ar">العربية</h3><div class="chips" id="sheetArabic"></div></div>
         </div>
+        <button type="button" class="tbl-mode tbl-phys" id="physBtn">תרגול פיזי</button>
       </details>
 
         <section class="section rev" id="revBox" aria-labelledby="h-rev">
@@ -1623,7 +1648,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <div class="rev-row">
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"><button type="button" class="field-x" id="revX" aria-label="מחיקת כל מה שהוקלד" hidden>✕</button></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
-          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
         </div>
         <div class="rev-pad">
           <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
@@ -3470,7 +3495,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // the main buttons end up the same size on screen, whatever box each one sits in
   function buttonsEven() {
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
-    ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode', '#revGo'].forEach(function (sel) {
+    ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode', '#physBtn'].forEach(function (sel) {
       [].forEach.call(document.querySelectorAll(sel), function (b) {
         if (!b.offsetHeight) return;
         // remember the layout's own zoom and shift (from the editor), unless they are already ours
@@ -3483,7 +3508,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         var z = 48 * mz / h;
         b.style.setProperty('zoom', z.toFixed(3), 'important'); b.dataset.evenZ = z.toFixed(3);
         // the shift is drawn at the button's own zoom: scale it so the button stays exactly where the layout put it
-        if (b.id === 'tblMode') b.style.setProperty('translate', 'none', 'important');   // this one is centred by its row
+        if (b.id === 'tblMode' || b.id === 'physBtn') b.style.setProperty('translate', 'none', 'important');   // this one is centred by its row
         else if (t0 && t0 !== 'none') b.style.setProperty('translate', t0.split(/\s+/).map(function (v) { return (parseFloat(v) * z0 / z).toFixed(2) + 'px'; }).join(' '), 'important');
         else b.style.removeProperty('translate');
       });
@@ -4557,7 +4582,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   (function () {
     var ab = $('#aboutBox'), m = $('#menu'); if (!ab || !m) return;
     function down() {   // just far enough that the box's bottom is in view: no overshoot, no jump back
-      var need = ab.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 28;
+      var need = ab.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 80;   // leave the back-to-top arrow its own room under the box
       if (need > 2) m.scrollTo({ top: m.scrollTop + need, behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
     ab.addEventListener('toggle', function () { if (!ab.open) return; requestAnimationFrame(down); setTimeout(down, 450); setTimeout(down, 1100); });
@@ -5261,7 +5286,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }).catch(function () { msg('אין גישה למצלמה. אשרו גישה בדפדפן'); });
   }
   $('#revLive').addEventListener('click', function () { $('#revMenu').hidden = true; camOpen('dots'); });
-  $('#revPhys').addEventListener('click', function () { $('#revMenu').hidden = true; storySeen = false; camOpen('eyes'); });
+  // physical practice (blinks, hands, light) has its own button under the Morse table
+  window.__physOpen = function () { $('#revMenu').hidden = true; storySeen = false; camOpen('eyes'); };
+  if ($('#physBtn')) $('#physBtn').addEventListener('click', function (e) { e.preventDefault(); window.__physOpen(); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revModes button'); if (b && b.dataset.m !== mode) camOpen(b.dataset.m); });
   var seen = {}, seenN = 0;
   function liveTick() {
