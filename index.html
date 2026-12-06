@@ -1388,6 +1388,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the translation line keeps its place even when empty: nothing below moves as letters arrive */
 #menu .rev-out, #menu .rev-out:empty { min-height: 1.3em !important; margin-top: 0 !important; display: block !important; }
+
+/* "about" closed: a small brown circle in the middle. it opens by growing: a bigger dot, a pill, a rounded square, the box */
+#menu #aboutBox:not([open]) { flex-shrink: 0 !important; width: 76px !important; height: 76px !important; max-width: none !important; padding: 0 !important; border-radius: 50% !important; overflow: hidden; margin-inline: auto; position: relative; cursor: pointer; transition: filter .18s ease; }
+#menu #aboutBox:not([open]) > summary { width: 100%; height: 100%; display: grid !important; place-items: center; justify-content: center !important; padding: 0 !important; margin: 0 !important; text-align: center; font-size: 15px !important; }
+#menu #aboutBox:not([open]) > summary::after { display: none !important; }
+@media (hover: hover) and (pointer: fine) { #menu #aboutBox:not([open]):hover { filter: brightness(1.12); } }
+
+/* boxes pushed below their own place still count for scrolling (only the sideways overflow is cut) */
+#menu .wrap { overflow-x: clip !important; overflow-y: visible !important; }
+#menu #aboutBox { margin-bottom: 40px; }
+
+#menu { overflow-anchor: none; }
+
+.field-x { position: absolute; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--strong); background: transparent; color: var(--strong); font-size: 11px; line-height: 1; display: grid; place-items: center; padding: 0; cursor: pointer; opacity: .7; z-index: 2; }
+.field-x[hidden] { display: none; }
+.field-x:hover { opacity: 1; }
+.gen .field #customX { inset-inline-end: 12px; }
+.gen .field:has(#customX:not([hidden])) #custom { padding-inline-end: 46px; }
+.rev-field #revX { right: 12px; }
+.rev-field:has(#revX:not([hidden])) #revInput { padding-right: 46px !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1521,7 +1541,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <form class="gen" id="genForm" autocomplete="off">
           <div class="field">
             <label for="custom" class="sr">טקסט בעברית, בערבית, באנגלית או ספרות</label>
-            <input type="text" id="custom" maxlength="200" value="" placeholder="תרגל מורס" spellcheck="false">
+            <input type="text" id="custom" maxlength="200" value="" placeholder="תרגל מורס" spellcheck="false"><button type="button" class="field-x" id="customX" aria-label="מחיקת כל מה שהוקלד" hidden>✕</button>
           </div>
           <div class="row"><button class="btn" type="submit">שדר</button></div>
         </form>
@@ -1570,12 +1590,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </details>
 
         <section class="section rev" id="revBox" aria-labelledby="h-rev">
-        <h2 id="h-rev">תרגום הפוך</h2>
+        <h2 id="h-rev">שדר הפוך</h2>
         <p class="sec-lede" id="revLede">יש לכם דבר מה הכתוב במורס? תרגמו אותו כעת!</p>
         
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
-          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"></div>
+          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"><button type="button" class="field-x" id="revX" aria-label="מחיקת כל מה שהוקלד" hidden>✕</button></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
           <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
         </div>
@@ -3499,14 +3519,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var dl = $('#daily'), sp = $('#spot');
     var chain = [free, pk, $('#tableBox'), $('#revBox'), $('#aboutBox')].filter(function (e) { return e && e.getBoundingClientRect().height; });
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, gap = 40 * mz;
+    var MN = document.getElementById('menu'), SC = function () { return MN ? MN.scrollTop : 0; };   // page positions: a scroll that settles mid-way cannot fool the sums
     var rowB = 0;
-    if (dl && dl.getBoundingClientRect().height) rowB = dl.getBoundingClientRect().bottom;
-    var prevB = rowB || (chain[0] && chain[0].getBoundingClientRect().top - gap);
+    if (dl && dl.getBoundingClientRect().height) rowB = dl.getBoundingClientRect().bottom + SC();
+    var prevB = rowB || (chain[0] && chain[0].getBoundingClientRect().top + SC() - gap);
     // a section with no background of its own (the free telegram) is measured by what it actually shows, not by its empty box
     function seen(el) {
       var cs = getComputedStyle(el), r = el.getBoundingClientRect(), clear = function (c) { return /^rgba\(.*,\s*0\)$|transparent/.test(c); };
       var bd = (parseFloat(cs.borderTopWidth) || 0) && !clear(cs.borderTopColor);
-      if (!clear(cs.backgroundColor) || bd) return { top: r.top, bottom: r.bottom };
+      if (!clear(cs.backgroundColor) || bd) return { top: r.top + SC(), bottom: r.bottom + SC() };
       var t = Infinity, b = -Infinity;
       [].forEach.call(el.querySelectorAll('h2, p, form, .recent-wrap, input, button, .rev-out:not(:empty)'), function (c) {
         var q = c.getBoundingClientRect(); if (!q.height || getComputedStyle(c).visibility === 'hidden') return;
@@ -3514,7 +3535,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         if (c.closest('.recent-wrap') && c !== c.closest('.recent-wrap')) return;
         t = Math.min(t, q.top); b = Math.max(b, q.bottom);
       });
-      return t < b ? { top: t, bottom: b } : { top: r.top, bottom: r.bottom };
+      return t < b ? { top: t + SC(), bottom: b + SC() } : { top: r.top + SC(), bottom: r.bottom + SC() };
     }
     chain.forEach(function (el) {
       var z = zf(el), m = /translateY\((-?[\d.]+)px\)/.exec(el.style.transform || ''), cur = m ? parseFloat(m[1]) * z : 0;
@@ -3570,7 +3591,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (sm.style.getPropertyValue('font-size') !== px) sm.style.setProperty('font-size', px, 'important');
   }
   window.__heroFit = heroFit;
-  window.__keepGaps = function () { revFit(); revFieldFit(); tblSubFit(); keepGaps(); heroFit(); };
+    window.__keepGaps = function () { revFit(); revFieldFit(); tblSubFit(); keepGaps(); heroFit(); };
   ['#aboutBox', '#tableBox'].forEach(function (s) { var d = document.querySelector(s); if (d) d.addEventListener('toggle', function () { [30, 250, 500, 800, 1200].forEach(function (t) { setTimeout(keepGaps, t); }); }); });
 
 
@@ -4509,7 +4530,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* opening About scrolls down by itself so the whole box is in view; closed, it leaves no extra room below */
   (function () {
     var ab = $('#aboutBox'), m = $('#menu'); if (!ab || !m) return;
-    function down() { m.scrollTo({ top: m.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
+    function down() {   // just far enough that the box's bottom is in view: no overshoot, no jump back
+      var need = ab.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 28;
+      if (need > 2) m.scrollTo({ top: m.scrollTop + need, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
     ab.addEventListener('toggle', function () { if (!ab.open) return; requestAnimationFrame(down); setTimeout(down, 450); setTimeout(down, 1100); });
   })();
 
@@ -5541,6 +5565,69 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }, 450);
   });
   ['pointerdown', 'wheel', 'keydown', 'touchmove'].forEach(function (ev) { document.addEventListener(ev, hide, true); });
+})();
+</script>
+
+<script>
+/* "about": a circle that opens by growing into the box (and closes back into the circle) */
+(function () {
+  var box = document.getElementById('aboutBox'), sum = document.getElementById('aboutSum'); if (!box || !sum) return;
+  var busy = false;
+  function centre() {   // keep the closed circle in the middle of the page, whatever the layout's own shift
+    if (box.open || box.classList.contains('morphing')) { if (box.style.left) box.style.left = ''; return; }
+    var ref = document.getElementById('tableBox') || box.parentNode, rr = ref.getBoundingClientRect(); if (!rr.width) return;
+    var cur = parseFloat(box.style.left) || 0, r = box.getBoundingClientRect(), k = box.offsetWidth ? r.width / box.offsetWidth : 1;
+    var dx = cur + ((rr.left + rr.right) / 2 - (r.left + r.right) / 2) / k;
+    if (Math.abs(dx - cur) > .5) box.style.left = dx.toFixed(1) + 'px';
+  }
+  setInterval(function () { if (!document.hidden && !busy) centre(); }, 500); setTimeout(centre, 100);
+  // the box opens by uncovering itself through the steps of the picture: a dot, a bigger dot, a pill, a rounded square, the box.
+  // it is clipped in its own frame, so nothing else on the page can move it off course
+  function clipFrames(W, H, R) {
+    var d = 76, st = [[d, d, d / 2], [d * 1.35, d * 1.35, d * .675], [d * 2.6, d * 1.35, d * .675], [Math.min(W, d * 5), Math.min(H, d * 2.2), Math.min(40, d * .6)], [W, H, R]];
+    var offs = [0, .2, .42, .68, 1];
+    return st.map(function (q, i) { var w = Math.min(W, q[0]), h = Math.min(H, q[1]), side = Math.max(0, (W - w) / 2); return { clipPath: 'inset(0px ' + side + 'px ' + Math.max(0, H - h) + 'px ' + side + 'px round ' + q[2] + 'px)', offset: offs[i] }; });
+  }
+  function morph(opening, done) {
+    var r = box.getBoundingClientRect(), k = box.offsetWidth ? r.width / box.offsetWidth : 1, W = box.offsetWidth, H = box.offsetHeight, R = 14;
+    var fr = clipFrames(W, H, R); if (!opening) fr = fr.reverse().map(function (f, i, a) { f.offset = i / (a.length - 1); return f; });
+    var kids = [].slice.call(box.children);
+    kids.forEach(function (c) { c.style.opacity = '0'; });
+    var a = box.animate(fr, { duration: 820, easing: 'cubic-bezier(.45,.05,.25,1)' });
+    a.onfinish = function () { done(kids); };
+  }
+  sum.addEventListener('click', function (e) {
+    e.preventDefault(); if (busy) return; busy = true;
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm || !box.animate) { box.open = !box.open; busy = false; return; }
+    if (!box.open) {
+      box.style.left = ''; box.open = true;
+      morph(true, function (kids) {
+        kids.forEach(function (c) { c.style.opacity = ''; c.animate && c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); });
+        busy = false;
+      });
+    } else {
+      morph(false, function (kids) {
+        kids.forEach(function (c) { c.style.opacity = ''; });
+        box.open = false; centre(); busy = false;
+      });
+    }
+  });
+})();
+</script>
+
+<script>
+/* an X inside the free-telegram field and the dots-and-dashes field clears everything typed */
+(function () {
+  [['custom', 'customX'], ['revInput', 'revX']].forEach(function (p) {
+    var inp = document.getElementById(p[0]), x = document.getElementById(p[1]); if (!inp || !x) return;
+    function sync() { x.hidden = !inp.value; }
+    inp.addEventListener('input', sync); setInterval(sync, 300); sync();
+    x.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    x.addEventListener('click', function () { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); sync(); if (p[0] === 'custom') inp.focus(); });
+  });
+  var t = { customX: 'מחיקת כל מה שהוקלד', revX: 'מחיקת כל מה שהוקלד' };
+  Object.keys(t).forEach(function (id) { var b = document.getElementById(id); if (b) b.setAttribute('data-tip', t[id]); });
 })();
 </script>
 
