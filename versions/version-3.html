@@ -1282,6 +1282,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-story .rs-code { text-align: center; font: 500 18px/1.4 "KB Sharp", monospace; letter-spacing: .14em; margin: 12px 0 14px; }
 .rev-story .btn { display: block; margin: 0 auto; height: 46px; min-width: 140px; }
 .rev-live.hands .rev-live-out { display: block; }
+
+.rev-live:not(.phys) .rev-undo, .rev-live:not(.phys) .rev-pause { display: none; }
+.rev-live:not(.phys) .rev-live-keep { }
+.rev-live-acts .rev-pause { height: 48px; min-width: 110px; background: rgba(94,63,46,.9) !important; color: var(--bg) !important; border-color: transparent !important; }
+.rev-live.paused video { filter: grayscale(.8) brightness(.6); }
+.rev-modes[hidden] { display: none; }
+.rev-live:not(.hands) .rev-hand-cv { display: none; }
+.rev-live.hands .rev-hand-cv { display: block; }
+.rev-live.phys video { transform: scaleX(-1); }
+
+.rev-live-acts { width: calc(100% - 32px); justify-content: center; }
+.rev-live-acts .btn { white-space: nowrap; padding: 0 16px !important; font-size: 15px !important; line-height: 1 !important; height: 48px; min-width: 0 !important; }
+
+.rev-sign-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; direction: rtl; white-space: nowrap;
+  font: 500 30px/1 NarkissRuti, "KB Sharp", serif; color: var(--bg); background: rgba(94,63,46,.72); padding: 14px 26px; border-radius: 999px; transition: transform .15s, background .15s; }
+.rev-sign-now:empty { display: none; }
+.rev-sign-now.hit { background: var(--bg); color: var(--strong); font-size: 40px; }
+.rev-sign-now.done { transform: translate(-50%, -50%) scale(1.08); }
+.rev-live:not(.phys) .rev-sign-now { display: none; }
+.rev-live .rev-hand-help .rev-hand-now { display: none; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1329,7 +1349,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <video id="revVideo" playsinline muted autoplay></video>
     <canvas id="revHandCv" class="rev-hand-cv"></canvas>
     <div class="rev-aim"></div>
-    <div class="rev-modes" id="revModes"><button type="button" data-m="dots" class="on">קריאת נקודות וקווים</button><button type="button" data-m="hands">זיהוי מצמוצים</button></div>
+    <div class="rev-modes" id="revModes"><button type="button" data-m="eyes" class="on">מצמוצים</button><button type="button" data-m="hands">תנועות ידיים</button></div>
     <div class="rev-story" id="revStory" hidden>
       <p class="rs-k">1966 · וייטנאם</p>
       <h3>המילה שנשלחה במצמוצים</h3>
@@ -1346,9 +1366,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="hh-tip">מצמוצים טבעיים ומהירים לא נספרים. מצמצו לאט ובכוונה.</p>
       <div class="rev-hand-now" id="revHandNow"></div>
     </div>
+    <div class="rev-hand-help" id="revHandHelp2" hidden>
+      <div class="hh" id="hgFist"><b>✊</b><span><em>אגרוף</em>נקודה ·</span></div>
+      <div class="hh" id="hgFlat"><b>🫱</b><span><em>יד שטוחה לצד</em>קו –</span></div>
+      <div class="hh" id="hgOpen"><b>✋</b><span><em>יד פתוחה למעלה</em>רווח בין אותיות. החזיקו שנייה וחצי: מילה חדשה</span></div>
+      <p class="hh-tip">כל סימן נקלט כשמחזיקים אותו רגע. כדי לחזור על אותו סימן, הורידו את היד בין הפעמים.</p>
+      <div class="rev-hand-now" id="revHandNow2"></div>
+    </div>
+    <div class="rev-sign-now" id="revSignNow"></div>
     <div class="rev-live-out"><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
-    <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שמור</button></div>
+    <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
     <div class="lt-card" role="dialog" aria-modal="true" aria-labelledby="ltBig">
@@ -1454,7 +1482,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="·–  –···  ··" aria-label="נקודות וקווים"><button type="button" class="rev-del" id="revDel" aria-label="מחק">⌫</button></div>
           <button type="button" class="btn" id="revGo">תרגם</button>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
-          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
+          <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button><button type="button" id="revPhys">זיהוי פיזי</button></div>
         </div>
         <div class="rev-pad">
           <button type="button" class="rev-k" id="revDot" aria-label="נקודה"><i class="dot"></i></button>
@@ -4988,14 +5016,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (f.requestSubmit) f.requestSubmit(); else f.querySelector('button[type=submit]').click();
   });
   // a soft beep while a key is held
-  var ac = null, osc = null;
-  function tone(on) {
+  var ac = null;
+  function beep(ms) {   // the same soft tone as the game (640 Hz, eased in and out): no clicks
     try {
-      if (on) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); var g = ac.createGain(); g.gain.value = .07; osc.frequency.value = 620; osc.connect(g); g.connect(ac.destination); osc.start(); }
-      else if (osc) { osc.stop(); osc = null; }
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime, d = Math.max(.04, ms / 1000), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = 640;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .008);
+      g.gain.setValueAtTime(.18, t + d); g.gain.linearRampToValueAtTime(0, t + d + .015);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03);
     } catch (e) {}
   }
-  function beep(ms) { tone(true); setTimeout(function () { tone(false); }, ms); }
   /* ---------- reading a photo of dots and dashes ---------- */
   function placeMenu() {   // just above the + key, its right edge on the key's right edge
     var m = $('#revMenu'), box = $('#revBox'), r = $('#revCam').getBoundingClientRect(), br = box.getBoundingClientRect();
@@ -5009,11 +5040,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#menu').addEventListener('scroll', function () { var m = $('#revMenu'); if (!m.hidden && Math.abs(this.scrollTop - menuTop) > 40) m.hidden = true; }, { passive: true });
   document.addEventListener('click', function (e) { if (!e.target.closest('#revMenu')) $('#revMenu').hidden = true; });
   $('#revPick').addEventListener('click', function () { $('#revMenu').hidden = true; $('#revFile').value = ''; $('#revFile').click(); });
-  /* the camera: two modes, switched inside it.
-     dots: point it at dots and dashes and the translation appears, like a translating camera.
-     hands: a fist is a dot, a flat hand held sideways is a dash, an open hand standing up is a space. */
-  var stream = null, liveT = 0, liveCode = '', mode = 'dots', camCode = '';
-  var recog = null, handRaf = 0, gNow = 'None', gSince = 0, gDone = false, openLong = false, votes = [], lastTs = -1;
+  /* the camera.
+     'dots': point it at dots and dashes and the translation appears, like a translating camera.
+     physical signs, two kinds: 'eyes' (a short blink is a dot, a long one a dash, no blink a space)
+     and 'hands' (a fist is a dot, a flat hand held sideways a dash, an open hand standing up a space). */
+  var stream = null, liveT = 0, liveCode = '', mode = 'dots', camCode = '', paused = false;
+  var recogH = null, recogF = null, handRaf = 0, gNow = 'None', gSince = 0, gDone = false, openLong = false, votes = [], lastTs = -1;
   var HV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   function msg(t) { $('#revLiveTxt').textContent = t; $('#revLiveTxt').dir = 'rtl'; }
   function codeText(code) {
@@ -5022,29 +5054,48 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     $('#revLiveTxt').dir = r.l === 'latin' ? 'ltr' : 'rtl';
     return r.words.map(function (w) { return w.map(function (ch, i) { return ch ? (r.l === 'hebrew' && i === w.length - 1 && FIN[ch] ? FIN[ch] : ch) : '?'; }).join(''); }).join(' ');
   }
+  function loadMP(kind) {
+    return import(HV).then(function (mp) {
+      return mp.FilesetResolver.forVisionTasks(HV + '/wasm').then(function (fs) {
+        if (kind === 'hands') return mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 });
+        return mp.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
+      });
+    });
+  }
+  function setPaused(p) { paused = p; $('#revPause').textContent = p ? 'המשך שידור' : 'עצור שידור'; $('#revLiveOv').classList.toggle('paused', p); if (p) { isClosed = false; votes = []; gNow = 'None'; } else { lastOpenAt = 0; spaced = worded = true; } }
   function camOpen(m) {
-    mode = m; clearInterval(liveT); cancelAnimationFrame(handRaf);
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    var ov = $('#revLiveOv'); ov.hidden = false; ov.classList.toggle('hands', m === 'hands');
+    mode = m; clearInterval(liveT); cancelAnimationFrame(handRaf); setPaused(false);
+    var phys = m !== 'dots', ov = $('#revLiveOv');
+    var keepStream = stream && phys && ov.classList.contains('phys');   // eyes and hands both use the front camera
+    if (stream && !keepStream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    ov.hidden = false; ov.classList.toggle('phys', phys); ov.classList.toggle('hands', m === 'hands'); ov.classList.toggle('eyes', m === 'eyes');
     [].forEach.call(document.querySelectorAll('#revModes button'), function (b) { b.classList.toggle('on', b.dataset.m === m); });
-    $('#revStory').hidden = m !== 'hands'; $('#revHandHelp').hidden = true; $('.rev-aim').hidden = m === 'hands';
-    var cv = $('#revHandCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    $('#revModes').hidden = !phys;
+    $('#revStory').hidden = m !== 'eyes'; $('#revHandHelp').hidden = true; $('#revHandHelp2').hidden = m !== 'hands'; $('.rev-aim').hidden = phys;
+    var cv = $('#revHandCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); $('#revSignNow').textContent = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('אין גישה למצלמה בדפדפן הזה'); return; }
-    msg(m === 'hands' ? 'טוען זיהוי מצמוצים…' : 'כוונו את המצלמה אל נקודות וקווים');
-    if (m === 'hands') { camCode = norm(inp.value); $('#revLiveCode').textContent = pretty(camCode); } else { liveCode = ''; $('#revLiveCode').textContent = ''; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: m === 'hands' ? 'user' : 'environment', width: { ideal: m === 'hands' ? 960 : 1280 } }, audio: false }).then(function (st) {
+    if (phys) { if (!keepStream) camCode = norm(inp.value); $('#revLiveCode').textContent = pretty(camCode); msg(m === 'eyes' ? 'טוען זיהוי מצמוצים…' : 'טוען זיהוי ידיים…'); }
+    else { liveCode = ''; $('#revLiveCode').textContent = ''; msg('כוונו את המצלמה אל נקודות וקווים'); }
+    var go = function () {
+      if (m === 'dots') { liveT = setInterval(liveTick, 450); return; }
+      var have = m === 'hands' ? recogH : recogF;
+      (have ? Promise.resolve(have) : loadMP(m)).then(function (r) {
+        if (m === 'hands') recogH = r; else recogF = r;
+        if (mode !== m) return;
+        isClosed = false; lastOpenAt = 0; spaced = worded = true; votes = []; gNow = 'None';
+        msg(camCode ? codeText(camCode) : (m === 'eyes' ? 'הביטו במצלמה ומצמצו' : 'הראו יד אחת למצלמה'));
+        if (m === 'hands') handLoop(); else if ($('#revStory').hidden) eyesLoop();
+      }).catch(function () { msg('לא הצלחתי לטעון את הזיהוי. בדקו חיבור לאינטרנט'); });
+    };
+    if (keepStream) return go();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: phys ? 'user' : 'environment', width: { ideal: phys ? 960 : 1280 } }, audio: false }).then(function (st) {
       if (mode !== m || ov.hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st; var v = $('#revVideo'); v.srcObject = st; v.play().catch(function () {});
-      if (m === 'dots') { liveT = setInterval(liveTick, 450); return; }
-      (recog ? Promise.resolve(recog) : import(HV).then(function (mp) {
-        return mp.FilesetResolver.forVisionTasks(HV + '/wasm').then(function (fs) {
-          return mp.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
-        });
-      })).then(function (r) { recog = r; if (mode !== 'hands') return; isClosed = false; lastOpenAt = 0; spaced = worded = true; msg(camCode ? codeText(camCode) : 'הביטו במצלמה ומצמצו'); if ($('#revStory').hidden) eyesLoop(); })
-        .catch(function () { msg('לא הצלחתי לטעון את זיהוי המצמוצים. בדקו חיבור לאינטרנט'); });
+      go();
     }).catch(function () { msg('אין גישה למצלמה. אשרו גישה בדפדפן'); });
   }
   $('#revLive').addEventListener('click', function () { $('#revMenu').hidden = true; camOpen('dots'); });
+  $('#revPhys').addEventListener('click', function () { $('#revMenu').hidden = true; camOpen('eyes'); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revModes button'); if (b && b.dataset.m !== mode) camOpen(b.dataset.m); });
   var seen = {}, seenN = 0;
   function liveTick() {
@@ -5056,24 +5107,95 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     liveCode = c; $('#revLiveCode').textContent = pretty(norm(pretty(c))); $('#revLiveTxt').textContent = codeText(c);
   }
   function emit(t) {
+    if (paused) return;
     if (t === ' ' && (!camCode || / $|\/ ?$/.test(camCode))) return;
     if (t === ' / ') { camCode = camCode.replace(/\s+$/, ''); if (!camCode || /\/$/.test(camCode)) return; }
     camCode += t; beep(t === '.' ? 70 : t === '-' ? 210 : 30);
     $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' ');
   }
-  /* blinks: a short, deliberate blink is a dot, eyes closed for about a second is a dash, not blinking for a moment is a space.
-     quick natural blinks (under ~0.18s) are ignored. */
+  // the hand's shape from its 21 points
+  function classify(lm, W, H) {
+    if (!lm || lm.length < 21) return 'NoHand';
+    var P = function (i) { return { x: lm[i].x * W, y: lm[i].y * H }; }, d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+    var w = P(0), ext = 0, curl = 0, size = d(w, P(9)) || 1;
+    [[8, 6, 5], [12, 10, 9], [16, 14, 13], [20, 18, 17]].forEach(function (f) {
+      var t = P(f[0]), pp = P(f[1]), mc = P(f[2]);
+      var straight = d(t, mc) > d(pp, mc) * 1.6 && d(t, w) > d(pp, w) * 1.04;   // the finger runs on past its middle joint
+      var folded = d(t, w) < d(pp, w) * 1.02 || d(t, mc) < size * .55;            // the tip comes back towards the palm
+      if (straight) ext++; else if (folded) curl++;
+    });
+    if (curl >= 3 && ext <= 1) return 'Fist';
+    if (ext >= 3) {
+      var tips = [8, 12, 16, 20].map(P), tx = tips.reduce(function (a, p) { return a + p.x; }, 0) / 4, ty = tips.reduce(function (a, p) { return a + p.y; }, 0) / 4;
+      var vx = tx - w.x, vy = ty - w.y;
+      if (Math.abs(vx) > Math.abs(vy) * 1.1) return 'Flat';      // fingers point to the side
+      if (-vy > Math.abs(vx) * .9) return 'Open';                 // fingers point up
+    }
+    return 'Unsure';
+  }
+  function drawHand(lm, W, H) {
+    var cv = $('#revHandCv'), r = $('#revVideo').getBoundingClientRect();
+    if (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); }
+    var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); if (!lm) return;
+    var sc = Math.max(cv.width / W, cv.height / H), ox = (cv.width - W * sc) / 2, oy = (cv.height - H * sc) / 2;   // the video is shown cover-fit
+    var pt = function (i) { return [cv.width - (lm[i].x * W * sc + ox), lm[i].y * H * sc + oy]; };   // mirrored like the picture
+    var bones = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    x.strokeStyle = 'rgba(234,234,148,.9)'; x.lineWidth = 3; x.beginPath();
+    bones.forEach(function (b) { var a = pt(b[0]), c = pt(b[1]); x.moveTo(a[0], a[1]); x.lineTo(c[0], c[1]); }); x.stroke();
+    x.fillStyle = '#5E3F2E'; for (var i = 0; i < 21; i++) { var q = pt(i); x.beginPath(); x.arc(q[0], q[1], 4, 0, 6.283); x.fill(); }
+  }
+  var NOW = { Fist: 'נקודה', Flat: 'קו', Open: 'רווח', Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' };
+  function handLoop() {
+    if (mode !== 'hands' || $('#revLiveOv').hidden) return;
+    handRaf = requestAnimationFrame(handLoop);
+    var v = $('#revVideo'); if (!recogH || v.readyState < 2 || paused) return;
+    var ts = performance.now(); if (ts - lastTs < 50) return; lastTs = ts;
+    var res; try { res = recogH.recognizeForVideo(v, ts); } catch (e) { return; }
+    var lm = res && res.landmarks && res.landmarks[0], raw = classify(lm, v.videoWidth, v.videoHeight);
+    var g = res && res.gestures && res.gestures[0] && res.gestures[0][0];
+    if ((raw === 'Unsure' || raw === 'NoHand') && g && g.score > .6) raw = g.categoryName === 'Closed_Fist' ? 'Fist' : g.categoryName === 'Open_Palm' ? 'Open' : raw;
+    drawHand(lm, v.videoWidth, v.videoHeight);
+    votes.push(raw); if (votes.length > 5) votes.shift();   // a shape counts when most of the last few frames agree
+    var cnt = {}; votes.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
+    var name = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0]; if (cnt[name] < 3) name = 'Unsure';
+    $('#revHandNow2').textContent = NOW[name] || '';
+    var big = $('#revSignNow'), lbl = { Fist: '·  נקודה', Flat: '–  קו', Open: 'רווח', Unsure: 'לא בטוח בתנועה', NoHand: 'לא רואה יד' }[name] || '';
+    if (big.textContent !== lbl) big.textContent = lbl;
+    big.className = 'rev-sign-now' + (name === 'Fist' || name === 'Flat' || name === 'Open' ? ' hit' : '') + (gDone && name === gNow ? ' done' : '');
+    drawSign(lm, v.videoWidth, v.videoHeight, name);
+    ['Fist', 'Flat', 'Open'].forEach(function (k) { $('#hg' + k).classList.toggle('on', name === k); });
+    if (name !== gNow) { gNow = name; gSince = ts; gDone = false; openLong = false; return; }
+    var held = ts - gSince;
+    if (!gDone && held > 250) { gDone = true; if (name === 'Fist') emit('.'); else if (name === 'Flat') emit('-'); else if (name === 'Open') emit(' '); }
+    if (name === 'Open' && !openLong && held > 1500) { openLong = true; emit(' / '); }
+  }
+
+  // the sign it sees is drawn on the hand itself: a big dot on a fist, a dash across a flat hand
+  function drawSign(lm, W, H, name) {
+    if (!lm || (name !== 'Fist' && name !== 'Flat')) return;
+    var cv = $('#revHandCv'), x = cv.getContext('2d');
+    var sc = Math.max(cv.width / W, cv.height / H), ox = (cv.width - W * sc) / 2, oy = (cv.height - H * sc) / 2;
+    var xs = lm.map(function (p) { return cv.width - (p.x * W * sc + ox); }), ys = lm.map(function (p) { return p.y * H * sc + oy; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sz = Math.max(x1 - x0, y1 - y0);
+    x.save(); x.fillStyle = 'rgba(234,234,148,.93)'; x.strokeStyle = '#5E3F2E'; x.lineWidth = 4; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18;
+    x.beginPath();
+    if (name === 'Fist') { var r = sz * .32; x.arc(cx, cy, r, 0, 6.283); }
+    else { var w = sz * 1.05, h = sz * .26, l = cx - w / 2, t = cy - h / 2, rr = h / 2; x.moveTo(l + rr, t); x.arcTo(l + w, t, l + w, t + h, rr); x.arcTo(l + w, t + h, l, t + h, rr); x.arcTo(l, t + h, l, t, rr); x.arcTo(l, t, l + w, t, rr); x.closePath(); }
+    x.fill(); x.shadowBlur = 0; x.stroke(); x.restore();
+  }
   var closedAt = 0, isClosed = false, lastOpenAt = 0, spaced = true, worded = true;
   var DOT_MIN = 180, DASH_MIN = 650, GAP = 1400, WORD = 3600;
   function eyesLoop() {
-    if (mode !== 'hands' || $('#revLiveOv').hidden) return;
+    if (mode !== 'eyes' || $('#revLiveOv').hidden) return;
     handRaf = requestAnimationFrame(eyesLoop);
-    var v = $('#revVideo'); if (!recog || v.readyState < 2) return;
+    var v = $('#revVideo'), bar = $('#revBlinkBar'), now = $('#revHandNow');
+    if (paused) { bar.style.width = '0'; now.textContent = 'השידור עצור'; return; }
+    if (!recogF || v.readyState < 2) return;
     var ts = performance.now(); if (ts - lastTs < 33) return; lastTs = ts;
-    var res; try { res = recog.detectForVideo(v, ts); } catch (e) { return; }
+    var res; try { res = recogF.detectForVideo(v, ts); } catch (e) { return; }
     var bs = res && res.faceBlendshapes && res.faceBlendshapes[0];
-    var bar = $('#revBlinkBar'), now = $('#revHandNow');
-    if (!bs) { now.textContent = 'לא רואה פנים. הביטו במצלמה'; bar.style.width = '0'; return; }
+    if (!bs) { now.textContent = 'לא רואה פנים. הביטו במצלמה'; bar.style.width = '0'; $('#revSignNow').textContent = 'לא רואה פנים'; $('#revSignNow').className = 'rev-sign-now'; return; }
     var sc = {}; bs.categories.forEach(function (c) { sc[c.categoryName] = c.score; });
     var blink = ((sc.eyeBlinkLeft || 0) + (sc.eyeBlinkRight || 0)) / 2;
     if (!isClosed && blink > .5) { isClosed = true; closedAt = ts; }
@@ -5089,24 +5211,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (k) $('#hh' + k).classList.add('on');
       bar.style.width = Math.min(100, held / (DASH_MIN * 1.3) * 100) + '%'; bar.classList.toggle('dash', held >= DASH_MIN);
       now.textContent = held >= DASH_MIN ? 'קו: פקחו עכשיו' : held >= DOT_MIN ? 'נקודה (המשיכו לקו)' : 'עיניים עצומות…';
+      $('#revSignNow').textContent = held >= DASH_MIN ? '–  קו' : held >= DOT_MIN ? '·  נקודה' : ''; $('#revSignNow').className = 'rev-sign-now' + (held >= DOT_MIN ? ' hit' : '');
     } else {
       bar.style.width = '0';
       var open = lastOpenAt ? ts - lastOpenAt : 0;
-      if (lastOpenAt && !spaced && open > GAP) { spaced = true; emit(' '); $('#hhOpen').classList.add('on'); }
+      if (lastOpenAt && !spaced && open > GAP) { spaced = true; emit(' '); }
       if (lastOpenAt && !worded && open > WORD) { worded = true; emit(' / '); }
       if (open > GAP && open < GAP + 600) $('#hhOpen').classList.add('on');
       now.textContent = 'עיניים פתוחות';
+      var sn = $('#revSignNow'), recent = lastOpenAt && ts - lastOpenAt < 700; if (!recent) { sn.textContent = open > GAP && open < GAP + 700 ? 'רווח' : ''; sn.className = 'rev-sign-now' + (sn.textContent ? ' hit' : ''); }
     }
   }
   function liveStop() {
     clearInterval(liveT); cancelAnimationFrame(handRaf); mode = 'dots';
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
-    $('#revLiveOv').hidden = true; $('#revLiveOv').classList.remove('hands');
+    var ov = $('#revLiveOv'); ov.hidden = true; ov.classList.remove('hands', 'eyes', 'phys', 'paused');
   }
   $('#revLiveX').addEventListener('click', function () { liveStop(); });
   $('#revStoryGo').addEventListener('click', function () { $('#revStory').hidden = true; $('#revHandHelp').hidden = false; isClosed = false; lastOpenAt = 0; spaced = worded = true; cancelAnimationFrame(handRaf); eyesLoop(); });
+  $('#revPause').addEventListener('click', function () { setPaused(!paused); });
   $('#revHandUndo').addEventListener('click', function () { camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
-  $('#revLiveKeep').addEventListener('click', function () { if (mode === 'hands') set(pretty(camCode), true); else if (liveCode) set(pretty(liveCode), true); liveStop(); });
+  $('#revLiveKeep').addEventListener('click', function () { if (mode !== 'dots') set(pretty(camCode), true); else if (liveCode) set(pretty(liveCode), true); liveStop(); });
   $('#revFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     $('#revNote').textContent = 'קורא את הקובץ…';
