@@ -1102,7 +1102,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 
 /* about credits: one under the other on every screen */
-#menu .about-credits { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; }
+#menu .about-credits { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+#menu .about-credits .about-credit { margin: 0 !important; translate: none !important; }
 
 /* the word-builder tray steps away while the Morse table is out of sight, and comes back with it */
 #tray.away { opacity: 0 !important; pointer-events: none !important; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s !important; }
@@ -2045,7 +2046,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     setPlayBtn();
     $('#ltGo').textContent = L('תרגל', 'Practice'); $('#ltX').setAttribute('aria-label', L('סגור', 'Close'));
     $('#ltPrev').setAttribute('aria-label', L('הקודמת', 'Previous')); $('#ltNext').setAttribute('aria-label', L('הבאה', 'Next'));
-    $('#ltGo').hidden = true;   // the table's letter window shows only the letter and its Morse (no Practice button) $('#ltOv').classList.toggle('echo', LT.mode === 'echo');
+    $('#ltGo').hidden = true; $('#ltOv').classList.toggle('echo', LT.mode === 'echo');   // the table's letter window: only the letter and its Morse (no Practice button)
     renderLetter(0, false);
     $('#ltOv').hidden = false;
     if (LT.mode === 'echo') { $('#ltPlay').blur(); setTimeout(function () { if (!$('#ltOv').hidden) echoPlay(); }, 1000); }
@@ -3644,7 +3645,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (G.misses === 0 && G.strays === 0) dec.classList.add('victory');
     }
     var w = G.words[l.wi];
-    if (!G.mystery && w && l.wi < G.words.length - 1 && w.every(function (x) { return x.done; })) showWord(w, now);
+    if (w && l.wi < G.words.length - 1 && w.every(function (x) { return x.done; })) showWord(w, now);   // every finished word shows big, the daily telegram too
   }
   // Marks the next letter to be played and keeps it in view.
   function markNow() {
