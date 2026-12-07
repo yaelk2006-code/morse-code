@@ -1583,12 +1583,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @keyframes spotFrame { 0%, 49.9% { border-color: #5e3f2e; } 50%, 100% { border-color: #fff; } }   /* a clean switch, no grey on the way */
 @media (hover: none), (max-width:760px){ #menu #spotMain { animation: spotFrame 2.4s linear infinite !important; transform: none !important; } }
 
-/* the story closes with the same bare up-arrow as the back-to-top arrow: it sits under the text, in the middle, and the card goes up and away */
-#revStory .rev-story-x { position: static !important; display: flex !important; margin: 14px auto 0 !important; width: 46px !important; height: 46px !important; border: 0 !important; border-radius: 50%; background: transparent !important; box-shadow: none !important; color: var(--strong) !important; -webkit-text-stroke: 0 !important; transition: transform .2s ease; }
-#revStory .rev-story-x svg { width: 28px; height: 28px; }
-@media (hover: hover) and (pointer: fine) { #revStory .rev-story-x:hover { transform: translateY(-2px); } }
-@keyframes storyNudge { 0%, 70%, 100% { transform: none; } 82% { transform: translateY(-4px); } }
-#revStory .rev-story-x svg { animation: storyNudge 2.6s ease-in-out 1.2s infinite; }
+
+/* the opening message and the story close with the same ^ that closes "about": at the top, in the middle */
+#introX, #revStory .rev-story-x { position: absolute !important; top: 10px !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: 44px !important; height: 34px !important; border: 0 !important; border-radius: 50%; background: transparent !important; box-shadow: none !important; color: var(--strong) !important; opacity: 1 !important; -webkit-text-stroke: 0 !important; font-size: 0 !important; display: grid !important; place-items: center; padding: 0 !important; cursor: pointer; }
+#introX svg, #revStory .rev-story-x svg { width: 18px; height: 18px; }
+@media (min-width: 761px) { #introX { display: none !important; } }   /* as before: the computer has no close mark on the opening message */
+@media (hover: hover) and (pointer: fine) { #introX:hover, #revStory .rev-story-x:hover { transform: translateX(-50%) translateY(-2px); } }
+
+/* room under the ^ so it does not touch the first line */
+.rev-story { padding-top: 60px !important; }
+@media (max-width: 760px) { .rev-story { padding-top: 52px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1638,14 +1642,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="rev-aim"></div>
     <div class="rev-modes" id="revModes"><button type="button" data-m="eyes" class="on">מצמוצים</button><button type="button" data-m="hands">תנועות ידיים</button><button type="button" data-m="light">פנס</button></div>
     <div class="rev-story" id="revStory" hidden>
-      
+      <button type="button" class="intro-x rev-story-x" id="revStoryX" aria-label="סגור"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg></button>
       <p class="rs-code" dir="ltr">– ––– ·–· – ··– ·–· ·</p>
       <p class="rs-k">מורס בלי צליל</p>
       <h3>תחת אש</h3>
       <p>מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא במצמוץ של עין, בתנועה של יד או בהבהוב של פנס.</p>
       <p>ב־2 במאי 1966 צולם ג׳רמיה דנטון, טייס בצי האמריקאי שהיה שבוי בצפון וייטנאם, בראיון תעמולה. בזמן שענה על השאלות הוא העמיד פנים שהאורות מסנוורים אותו, ומצמץ שוב ושוב בקוד מורס מילה אחת: <bdi dir="ltr">TORTURE</bdi>, עינויים. המודיעין של הצי פענח את המצמוצים, וזו הייתה ההוכחה הברורה הראשונה לכך שהשבויים האמריקאים עוברים עינויים.</p>
       <p>גם בים מאותתים כך: ספינות מעבירות זו לזו מורס בהבהובים של פנס איתות, בלי קשר רדיו.</p>
-      <button type="button" class="intro-x rev-story-x" id="revStoryX" aria-label="סגור"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
     <div class="rev-hand-help" id="revHandHelp" hidden>
       <div class="hh" id="hhFist"><b>😉</b><span><em>מצמוץ קצר</em>נקודה ·</span></div>
@@ -1686,7 +1689,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   </div>
   <section id="intro" class="intro-ov" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro-inner" tabindex="-1">
-      <button type="button" class="intro-x" id="introX" aria-label="סגור">✕</button>
+      <button type="button" class="intro-x" id="introX" aria-label="סגור"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg></button>
       <h1 id="introTitle" class="sr">מורס</h1>
       <div class="story" id="story"></div>
       <canvas class="matrix" id="matrix" aria-hidden="true"></canvas>
