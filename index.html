@@ -1598,6 +1598,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #revLiveOv .rev-help-x { border: 0 !important; background: transparent !important; box-shadow: none !important; width: 34px !important; height: 30px !important; border-radius: 50%; opacity: 1 !important; color: var(--bg) !important; font-size: 0 !important; }
 #revLiveOv .rev-help-x svg { width: 17px; height: 17px; }
 @media (hover: hover) and (pointer: fine) { #revLiveOv .rev-help-x:hover { transform: translateY(-2px); } }
+
+/* phone: the mode tabs hug their words (no long empty bar), a little bigger, centred in the room left of the ✕ */
+@media (max-width: 760px) {
+  #revLiveOv .rev-modes { left: calc((100% - 54px) / 2) !important; right: auto !important; transform: translateX(-50%) !important; width: max-content !important; padding: 4px !important; }
+  #revLiveOv .rev-modes button { font-size: 16.5px !important; padding: 12px 15px !important; }
+}
+/* the folded guide: a circle with an upside-down ^ */
+.rev-help-dot svg { width: 22px; height: 22px; }
+@media (max-width: 760px) { .rev-help-dot svg { width: 20px; height: 20px; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1679,7 +1688,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="hh" id="lgGap"><b>🌑</b><span><em>חושך</em>רווח בין אותיות. עוד כמה שניות: מילה חדשה</span></div>
       <p class="hh-tip">כוונו את המצלמה אל הפנס, בחדר לא מואר מדי.</p>
     </div>
-    <button type="button" class="rev-help-dot" id="revHelpDot" hidden>הסבר</button>
+    <button type="button" class="rev-help-dot" id="revHelpDot" aria-label="פתיחת ההסבר" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button>
     <div class="rev-live-out"><button type="button" class="rev-out-x" id="revOutX" aria-label="נקה את מה שנכתב">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
     <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
