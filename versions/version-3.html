@@ -1503,10 +1503,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* phone: the same order as on the computer: daily, rotating letters, free telegram, past telegrams, table... */
 @media (max-width: 760px) {
-  #menu .wrap > #spotSec { order: 1; }
-  #menu .wrap > section:has(#genForm) { order: 2; }
-  #menu .wrap > #physBox { order: 3; }
-  #menu .wrap > section:has(.picker) { order: 4; }   /* Morse without sound above the past telegrams */
+  #menu .wrap > #physBox { order: 1; }   /* Morse without sound between today's telegram and the rotating letters */
+  #menu .wrap > #spotSec { order: 2; }
+  #menu .wrap > section:has(#genForm) { order: 3; }
+  #menu .wrap > section:has(.picker) { order: 4; }
   #menu .wrap > #revBox { order: 5; }
   #menu .wrap > #tableBox { order: 6; }   /* reverse telegram above the table */
   #menu .wrap > #aboutBox { order: 7; }
