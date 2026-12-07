@@ -1503,10 +1503,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* phone: the same order as on the computer: daily, rotating letters, free telegram, past telegrams, table... */
 @media (max-width: 760px) {
-  #menu .wrap > #physBox { order: 1; }   /* Morse without sound between today's telegram and the rotating letters */
-  #menu .wrap > #spotSec { order: 2; }
-  #menu .wrap > section:has(#genForm) { order: 3; }
-  #menu .wrap > section:has(.picker) { order: 4; }
+  #menu .wrap > #spotSec { order: 1; }
+  #menu .wrap > section:has(#genForm) { order: 2; }
+  #menu .wrap > section:has(.picker) { order: 3; }
+  #menu .wrap > #physBox { order: 4; }   /* back after the past telegrams */
   #menu .wrap > #revBox { order: 5; }
   #menu .wrap > #tableBox { order: 6; }   /* reverse telegram above the table */
   #menu .wrap > #aboutBox { order: 7; }
@@ -1619,6 +1619,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the ^ of the opening message gets more air above and below */
 @media (max-width: 760px) { #introX { top: 18px !important; } .intro-inner { padding-top: 66px !important; } }
+
+/* "Morse without sound" gets its own faded box, like the past telegrams */
+#menu .wrap > #physBox { background: rgba(94, 63, 46, .055) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(94, 63, 46, .16) !important; border-radius: 22px !important; padding: 28px 32px 28px 28px !important; }
+@media (max-width: 760px) { #menu .wrap > #physBox { padding: 22px 19px 22px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
