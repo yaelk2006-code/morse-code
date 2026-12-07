@@ -1637,6 +1637,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rev-field #revInput { padding-left: 20px !important; }
 @media (max-width: 760px) { #menu .rev-row .rev-field { flex: 1 1 auto !important; min-width: 0; } }
 
+
+/* the back-to-top arrow gets its own room under "about", not pressed against it */
+#menu #aboutBox::after { height: 150px !important; }
+@media (max-width: 760px) { #menu #aboutBox::after { height: 120px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -4761,7 +4765,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         var r = c.getBoundingClientRect(); if (r.height > 0 && r.bottom > low) low = r.bottom;
       });
       var kz = wrap.offsetHeight ? wr.height / wrap.offsetHeight : 1;   // the page is zoomed with the screen: turn screen pixels into its own
-      var need = Math.ceil((low - wr.top) / kz + 24);
+      var need = Math.ceil((low - wr.top) / kz + 100);   // room under the last box for the back-to-top arrow
       if (low && need < wr.height / kz - 2) { wrap.style.paddingBottom = '0px'; wrap.style.height = need + 'px'; }
     }
     function later() { clearTimeout(busy); busy = setTimeout(function () { if (window.__spotAvoid) window.__spotAvoid(); trim(); }, 120); }
@@ -4776,7 +4780,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   (function () {
     var ab = $('#aboutBox'), m = $('#menu'); if (!ab || !m) return;
     function down() {   // just far enough that the box's bottom is in view: no overshoot, no jump back
-      var need = ab.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 80;   // leave the back-to-top arrow its own room under the box
+      var need = ab.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 110;   // leave the back-to-top arrow its own room under the box
       if (need > 2) m.scrollTo({ top: m.scrollTop + need, behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
     ab.addEventListener('toggle', function () { if (!ab.open) return; requestAnimationFrame(down); setTimeout(down, 450); setTimeout(down, 1100); });
