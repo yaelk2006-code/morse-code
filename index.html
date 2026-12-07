@@ -1607,6 +1607,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* the folded guide: a circle with an upside-down ^ */
 .rev-help-dot svg { width: 22px; height: 22px; }
 @media (max-width: 760px) { .rev-help-dot svg { width: 20px; height: 20px; } }
+
+/* phone: the past-telegrams card follows the telegram on show, so short ones leave no empty stretch; it eases to its new height */
+@media (max-width: 760px) { #cards.picker { transition: height .35s ease; } }
+
+/* phone: the Practice and Decode buttons sit on the right, in line with their titles */
+@media (max-width: 760px) {
+  #menu #cards .view .v-actions { left: auto !important; right: calc(var(--pkR, 86px) * -1) !important; }
+  #menu #dailySec #daily > button { align-self: flex-start !important; margin-inline-start: 0 !important; margin-inline-end: auto !important; translate: none !important; }
+}
+
+/* the ^ of the opening message gets more air above and below */
+@media (max-width: 760px) { #introX { top: 18px !important; } .intro-inner { padding-top: 66px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -2353,9 +2365,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }
     LIST.forEach(function (p0, i0) { var a0 = document.createElement('article'); a0.className = 'view mcard'; render(i0, a0); mlist.appendChild(a0); });
     var swapT = 0;
+    var fitHT = 0;
     function show(i, animate) {
       if (i === cur) return;
       cur = i;
+      clearTimeout(fitHT); fitHT = setTimeout(function () { if (typeof fitPickH === 'function') fitPickH(); }, 320);
       thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
       if (!animate || reducedMotion()) { render(i); return; }
       tickSound(i);
@@ -2398,14 +2412,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:auto;margin:0;padding-top:0;padding-bottom:0;left:-9999px;top:0;width:' + w + 'px';
       pk.appendChild(m);
       var mx = 0;
-      for (var i = 0; i < LIST.length; i++) {
-        render(i, m);
-        var act = m.querySelector('.v-actions'); if (act) act.style.display = 'none';
-        mx = Math.max(mx, m.scrollHeight);
-      }
+      render(cur, m);   // only the telegram on show: the card is as tall as it needs, and follows when another one comes up
+      var act = m.querySelector('.v-actions'); if (act) act.style.display = 'none';
+      mx = m.scrollHeight;
       pk.removeChild(m);
       var h = Math.ceil(mx + 26 + 52 + 6);   // the text with a little air above and below, then room for the Practice button (kept compact)
-      var v = Math.max(360, h) + 'px';
+      var cr = pk.getBoundingClientRect(), vr = view.getBoundingClientRect(), hp = document.getElementById('h-presets'), hr = hp ? hp.getBoundingClientRect() : cr;
+      if (vr.width) pk.style.setProperty('--pkR', Math.max(0, Math.round(hr.right - vr.right)) + 'px');   // reach the title's right edge
+      var v = Math.max(300, h) + 'px';
       if (pk.style.getPropertyValue('--ph') !== v) { pk.style.setProperty('--ph', v); setTimeout(fitPad, 30); }
     }
     fitPickH(); setTimeout(fitPickH, 400); window.addEventListener('resize', function () { setTimeout(fitPickH, 120); });
