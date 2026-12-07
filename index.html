@@ -1641,6 +1641,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* the back-to-top arrow gets its own room under "about", not pressed against it */
 #menu #aboutBox::after { height: 150px !important; }
 @media (max-width: 760px) { #menu #aboutBox::after { height: 120px !important; } }
+
+/* computer: "Morse without sound" sits in the middle of its box */
+@media (min-width: 761px) { #menu #physBox #h-phys, #menu #physBox #physLede { text-align: center !important; } #menu #physBox .phys-row { justify-content: center !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
