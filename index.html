@@ -1625,10 +1625,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 760px) { #menu .wrap > #physBox { padding: 22px 19px 22px !important; } }
 
 /* the + is small and lives inside the typing line, at its left end (like a chat box) */
-.rev-field .rev-cam-in { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: rgba(94, 63, 46, .09); color: var(--strong); display: grid; place-items: center; cursor: pointer; z-index: 2; transition: background-color .18s ease; }
-.rev-field .rev-cam-in svg { width: 18px; height: 18px; }
-@media (hover: hover) and (pointer: fine) { .rev-field .rev-cam-in:hover { background: rgba(94, 63, 46, .18); } }
+.rev-cam-in { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: rgba(94, 63, 46, .09); color: var(--strong); display: grid; place-items: center; cursor: pointer; z-index: 2; transition: background-color .18s ease; }
+.rev-cam-in svg { width: 18px; height: 18px; }
+@media (hover: hover) and (pointer: fine) { .rev-cam-in:hover { background: rgba(94, 63, 46, .18); } }
 .rev-field #revInput { padding-left: 48px !important; }
+
+/* the + is small, outside the typing line, on its right */
+#menu .rev-row { flex-wrap: nowrap !important; gap: 10px !important; justify-content: center !important; }
+.rev-row .rev-cam-in { position: static !important; transform: none !important; flex: 0 0 auto; width: 38px !important; height: 38px !important; }
+.rev-row .rev-cam-in svg { width: 19px; height: 19px; }
+.rev-field #revInput { padding-left: 20px !important; }
+@media (max-width: 760px) { #menu .rev-row .rev-field { flex: 1 1 auto !important; min-width: 0; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1824,7 +1831,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         
         <div class="rev-out" id="revOut" aria-live="polite"></div>
         <div class="rev-row">
-          <div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"><button type="button" class="field-x" id="revX" aria-label="מחיקת כל מה שהוקלד" hidden>✕</button><button type="button" class="rev-cam-in" id="revCam" aria-label="העלאת תמונה או מסמך" data-tip="מצלמה, תמונה או מסמך"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>
+          <button type="button" class="rev-cam-in" id="revCam" aria-label="העלאת תמונה או מסמך" data-tip="מצלמה, תמונה או מסמך"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><div class="rev-field"><input type="text" id="revInput" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="•–  –•••  ••" aria-label="נקודות וקווים"><button type="button" class="field-x" id="revX" aria-label="מחיקת כל מה שהוקלד" hidden>✕</button></div>
           <input type="file" id="revFile" accept="image/*,application/pdf" hidden>
           <div class="rev-menu" id="revMenu" hidden><button type="button" id="revLive">מצלמה</button><button type="button" id="revPick">תמונה או מסמך</button></div>
         </div>
@@ -3804,7 +3811,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
     var c = $('#custom'), f = document.querySelector('.rev-field'), ri = $('#revInput'); if (!c || !f || !c.offsetWidth || !f.offsetWidth) return;
     var cr = c.getBoundingClientRect(), k = f.offsetWidth ? f.getBoundingClientRect().width / f.offsetWidth : 1;
-    var W = (cr.width / k).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
+    var cam = $('#revCam'), camW = cam && cam.offsetWidth ? cam.offsetWidth + 10 : 0;   // the + beside the field: the two together as wide as the free field
+    var W = (cr.width / k - camW).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
     if (Math.abs((parseFloat(f.style.width) || 0) - parseFloat(W)) > 4) { f.style.flex = '0 0 auto'; f.style.width = W; }   // only a real change: no jitter
     if (ri.style.height !== H) ri.style.height = H;
     var pad = document.querySelector('.rev-pad');   // the keys centred under the field
@@ -5405,7 +5413,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var m = $('#revMenu'), box = $('#revBox'), r = $('#revCam').getBoundingClientRect(), br = box.getBoundingClientRect();
     m.style.position = 'absolute'; m.style.transform = 'none'; m.style.bottom = 'auto';
     var k = box.offsetWidth ? br.width / box.offsetWidth : 1;   // the page is zoomed: work in the box's own pixels
-    m.style.left = ((r.left - br.left) / k) + 'px'; var fr = $('#revInput').getBoundingClientRect(); m.style.top = ((fr.bottom - br.top) / k + 8) + 'px';   /* the + sits at the field's left end: the menu drops from it, just under the field */
+    m.style.left = ((r.right - br.left) / k - m.offsetWidth) + 'px'; var fr = $('#revInput').getBoundingClientRect(); m.style.top = ((fr.bottom - br.top) / k + 8) + 'px';   /* the + sits to the right of the field: the menu drops under the field, its right edge on the + */
   }
   $('#revCam').addEventListener('click', function (e) { e.stopPropagation(); var m = $('#revMenu'); m.hidden = !m.hidden; if (!m.hidden) { menuTop = $('#menu').scrollTop; placeMenu(); } });
   $('#revBox').appendChild($('#revMenu'));
