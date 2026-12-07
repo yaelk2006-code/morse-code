@@ -1904,12 +1904,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     </div>
     <div class="stage" id="stage">
       <canvas id="track" aria-label="מסילת המשחק. הקישו או לחצו על מקש הרווח."></canvas>
-      <p class="track-hint" id="trackHint" aria-hidden="true"><span>כשהסימן מגיע לקו השידור:</span> <span><b>נקודה</b> לחיצה · <b>קו</b> לחיצה ארוכה</span></p>
       <div class="wordcard" id="wordCard" hidden aria-hidden="true"><span class="wtext" id="wordText"></span><span class="wnote" id="wordNote"></span></div>
       <div class="overlay" id="ready">
         <div class="overlay-card">
           <h2>מוכנים לשדר?</h2>
-          <p><b>נקודה</b> – לחיצה<br><b>קו</b> – לחיצה ארוכה</p>
+          <p>כשסימן מגיע לקו השידור:<br><b>נקודה</b> – לחיצה<br><b>קו</b> – לחיצה ארוכה</p>
           <div class="ov-tempo" role="radiogroup" aria-label="קצב">
             <div class="seg">
               <label class="spd slow"><input type="radio" name="tempo2" value="slow"><span class="ball">איטי</span></label>
@@ -3585,10 +3584,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['#decoded', 'aria-label', 'הטקסט המפוענח', 'Decoded text'],
     ['#track', 'aria-label', 'מסילת המשחק. הקישו או לחצו על מקש הרווח.', 'The game track. Tap or press the space bar.'],
     ['#ready h2', 'text', 'מוכנים לשדר?', 'Ready to transmit?'],
-    ['#ready p:nth-of-type(1)', 'html', '<b>נקודה</b> – לחיצה<br><b>קו</b> – לחיצה ארוכה', '<b>Dot</b> – press<br><b>Dash</b> – press and hold'],
+    ['#ready p:nth-of-type(1)', 'html', 'כשסימן מגיע לקו השידור:<br><b>נקודה</b> – לחיצה<br><b>קו</b> – לחיצה ארוכה', 'When a sign reaches the send line:<br><b>Dot</b> – press<br><b>Dash</b> – press and hold'],
     ['#ready p:nth-of-type(2)', 'text', 'ניתן ללחוץ על הנקודות או על מקש הרווח', 'You can tap the dots or press the space bar'],
     ['#startBtn', 'text', 'קדימה!', 'Go!'],
-    ['#trackHint', 'html', '<span>כשהסימן מגיע לקו השידור:</span> <span><b>נקודה</b> לחיצה · <b>קו</b> לחיצה ארוכה</span>', '<span>When a sign reaches the send line:</span> <span><b>dot</b> tap · <b>dash</b> long press</span>'],
     ['#pauseOv h2', 'text', 'מושהה', 'Paused'],
     ['#resumeBtn', 'text', 'המשך', 'Resume'],
     ['#quitBtn', 'aria-label', 'חזרה לתפריט', 'Back to menu'],
@@ -4860,12 +4858,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         requestAnimationFrame(frame);
       })(t0);
     }
+    window.__sealPlay = function () { token++; played = false; clear(); place(); arm(); run(); };   // called once About has fully opened
     function arm() { if (played || reducedMotion()) return; var g = geom(); if (g.far > 0) pose(g.f * g.far, g.up, DOT, 0, 0, 0); }
     window.addEventListener('resize', place);
     setTimeout(place, 0); window.addEventListener('load', place);
     new IntersectionObserver(function (es) {
       es.forEach(function (en) {
-        if (en.isIntersecting && en.intersectionRatio >= 0.3) { arm(); run(); }
+        if (en.isIntersecting && en.intersectionRatio >= 0.3) { if (window.__aboutBusy) return; place(); arm(); run(); }   // never while the box is still unfolding: its size is not final yet
         else if (!en.isIntersecting) reset();
       });
     }, { threshold: [0, 0.3] }).observe(seal);
@@ -5883,10 +5882,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (rm || !box.animate) { box.open = !box.open; busy = false; return; }
     if (!box.open) {
-      box.style.left = ''; box.open = true;
+      box.style.left = ''; box.open = true; window.__aboutBusy = true;
       morph(true, function (kids) {
         kids.forEach(function (c) { c.style.opacity = ''; c.animate && c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); });
-        busy = false;
+        busy = false; window.__aboutBusy = false;
+        setTimeout(function () { if (box.open && window.__sealPlay) window.__sealPlay(); }, 120);   // the seal rolls in only now, measured on the finished box
       });
     } else {
       morph(false, function (kids) {
