@@ -1593,6 +1593,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* room under the ^ so it does not touch the first line */
 .rev-story { padding-top: 60px !important; }
 @media (max-width: 760px) { .rev-story { padding-top: 52px !important; } }
+
+/* the guide closes with the same ^ as "about", where the ✕ was */
+#revLiveOv .rev-help-x { border: 0 !important; background: transparent !important; box-shadow: none !important; width: 34px !important; height: 30px !important; border-radius: 50%; opacity: 1 !important; color: var(--bg) !important; font-size: 0 !important; }
+#revLiveOv .rev-help-x svg { width: 17px; height: 17px; }
+@media (hover: hover) and (pointer: fine) { #revLiveOv .rev-help-x:hover { transform: translateY(-2px); } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5851,7 +5856,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   var panels = ['revHandHelp', 'revHandHelp2', 'revLightHelp'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   var folded = false;
   panels.forEach(function (p) {
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'rev-help-x'; x.setAttribute('aria-label', 'סגירת ההסבר'); x.setAttribute('data-tip', 'סגירת ההסבר'); x.textContent = '✕';
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'rev-help-x'; x.setAttribute('aria-label', 'סגירת ההסבר'); x.setAttribute('data-tip', 'סגירת ההסבר'); x.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg>';
     p.insertBefore(x, p.firstChild);
     x.addEventListener('click', function (e) { e.stopPropagation(); fold(true); });
     // like "about": the guide itself is the thing you press to close it
