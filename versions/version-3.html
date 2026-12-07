@@ -4827,39 +4827,35 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     function geom() {
       place(); GUT = gutPx();
       var pad = parseFloat(getComputedStyle(box).paddingLeft) || 24, f = rtl() ? -1 : 1, top = parseFloat(seal.style.insetBlockStart);
-      return { f: f, far: box.clientWidth - 2 * pad - SZ, up: LANE - (top + SZ / 2) };   // dot rides the empty strip above the text
+      return { f: f, far: box.clientWidth - 2 * pad - SZ, up: ps[0].offsetTop + 8 - (top + SZ / 2) };   // the dot starts in the gutter, level with the first line: it never crosses the text
     }
     function run() {
       if (played) return;
       if (reducedMotion()) { played = true; return; }
       var g = geom(); if (g.far <= 0) return;
       played = true;
-      var my = ++token, f = g.f, t0 = performance.now(), TA = 700, TG = 260, TB = 560, TC = 520, R = 11;
-      var x0 = f * g.far, rolled = 0;
-      pose(x0, g.up, DOT, 1, 0, 0);
+      var my = ++token, t0 = performance.now(), TB = 620, TC = 520;
+      var rolled = 0, TF = 180;
+      pose(0, g.up, DOT, 0, GUT, 0);
       (function frame(now) {
         if (my !== token) return;
         var t = now - t0, e;
-        if (t < TA) {                                    // rolls along the empty strip above the text, turning as it goes
-          var u = t / TA; e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-          var x = x0 * (1 - e); rolled = (x - x0) / R;
-          pose(x, g.up, DOT, 1, 0, rolled);
-        } else if (t < TA + TG) {                        // at the corner it shoves the whole text aside, opening a lane
-          var q = (t - TA) / TG; e = 1 - Math.pow(1 - q, 3);
-          pose(0, g.up, DOT, 1, GUT * e, rolled);
-        } else if (t < TA + TG + TB) {                   // then rolls down the lane under its own weight
-          var w = (t - TA - TG) / TB; e = w * w;
-          pose(0, g.up * (1 - e), DOT, 1, GUT, rolled + e * 2.2);
-        } else if (t < TA + TG + TB + TC) {              // lands, settles upright and grows into the seal
-          var v = (t - TA - TG - TB) / TC; e = 1 - Math.pow(1 - v, 3);
-          var r0 = rolled + 2.2, r1 = Math.round(r0 / (2 * Math.PI)) * 2 * Math.PI;
+        if (t < TF) {                                    // appears at the top of the gutter, beside the first line
+          pose(0, g.up, DOT, t / TF, GUT, 0);
+        } else if (t < TF + TB) {                        // rolls down the gutter under its own weight
+          var w = (t - TF) / TB; e = w * w;
+          rolled = e * 2.2;
+          pose(0, g.up * (1 - e), DOT, 1, GUT, rolled);
+        } else if (t < TF + TB + TC) {                   // lands, settles upright and grows into the seal
+          var v = (t - TF - TB) / TC; e = 1 - Math.pow(1 - v, 3);
+          var r0 = 2.2, r1 = Math.round(r0 / (2 * Math.PI)) * 2 * Math.PI;
           pose(0, 0, DOT + (1 - DOT) * e, 1, GUT, r0 + (r1 - r0) * e);
         } else { clear(); return; }
         requestAnimationFrame(frame);
       })(t0);
     }
     window.__sealPlay = function () { token++; played = false; clear(); place(); arm(); run(); };   // called once About has fully opened
-    function arm() { if (played || reducedMotion()) return; var g = geom(); if (g.far > 0) pose(g.f * g.far, g.up, DOT, 0, 0, 0); }
+    function arm() { if (played || reducedMotion()) return; var g = geom(); if (g.far > 0) pose(0, g.up, DOT, 0, GUT, 0); }
     window.addEventListener('resize', place);
     setTimeout(place, 0); window.addEventListener('load', place);
     new IntersectionObserver(function (es) {
