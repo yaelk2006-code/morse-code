@@ -1669,6 +1669,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #revLiveOv.phys .rev-out-x { position: static !important; transform: none !important; grid-column: 1; grid-row: 1 / span 2; background: rgba(94, 63, 46, .78) !important; box-shadow: inset 0 0 0 1.4px var(--bg); width: 32px; height: 32px; }
 #revLiveOv.phys .rev-live-out:not(.has-code) .rev-out-x { display: none !important; }   /* nothing written yet: only the hint, no ✕ */
 #revLiveOv.phys .rev-live-out .rev-live-code { opacity: 1 !important; font-size: 19px !important; font-weight: 700 !important; letter-spacing: .16em; }
+
+#revLiveOv .rev-live-acts .rev-undo { font-size: 16px !important; padding: 0 20px !important; }   /* "clear" now has a word, not a sign */
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -1751,9 +1753,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="hh-tip">כוונו את המצלמה אל הפנס, בחדר לא מואר מדי.</p>
     </div>
     <button type="button" class="rev-help-dot" id="revHelpDot" aria-label="פתיחת ההסבר" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button>
-    <div class="rev-live-out"><button type="button" class="rev-out-x" id="revOutX" aria-label="נקה את מה שנכתב">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
+    <div class="rev-live-out"><button type="button" class="rev-out-x" id="revHandUndo" aria-label="מחיקת הסימן האחרון">✕</button><div class="rev-live-code" id="revLiveCode" dir="ltr"></div><div class="rev-live-txt" id="revLiveTxt"></div></div>
     <button type="button" class="rev-live-x" id="revLiveX" aria-label="סגור">✕</button>
-    <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revHandUndo">⌫</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
+    <div class="rev-live-acts"><button type="button" class="btn ghost rev-undo" id="revOutX">ניקוי</button><button type="button" class="btn ghost rev-pause" id="revPause">עצור שידור</button><button type="button" class="btn rev-live-keep" id="revLiveKeep">שלח לתרגום</button></div>
   </div>
   <div class="lt-ov" id="ltOv" hidden>
     <div class="lt-card" role="dialog" aria-modal="true" aria-labelledby="ltBig">
@@ -5731,7 +5733,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   $('#revLiveOv').addEventListener('pointerdown', function (e) { if ($('#revStory').hidden || e.target.closest('#revModes, #revLiveX, #revStory')) return; e.preventDefault(); storyUp(); });
   $('#revPause').addEventListener('click', function () { setPaused(!paused); });
   $('#revOutX').addEventListener('click', function (e) { e.stopPropagation(); camCode = ''; spaced = worded = true; lastOpenAt = 0; votes = []; $('#revLiveCode').textContent = ''; msg(' '); });
-  $('#revHandUndo').addEventListener('click', function () { camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
+  $('#revHandUndo').addEventListener('click', function (e) { e.stopPropagation(); camCode = camCode.replace(/\s*\/\s*$|\s+$|.$/, ''); $('#revLiveCode').textContent = pretty(camCode); msg(codeText(camCode) || ' '); });
   $('#revLiveKeep').addEventListener('click', function () { if (mode !== 'dots') set(pretty(camCode), true); else if (liveCode) set(pretty(liveCode), true); liveStop(); });
   $('#revFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
