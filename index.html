@@ -1662,6 +1662,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #revLiveOv.phys .rev-live-keep { display: none !important; }
 /* the clear-all ✕ sits at the right end of the result line */
 #revLiveOv .rev-out-x { left: auto !important; right: 8px !important; }
+
+/* the physical result is just words on the picture, not a typing box: no panel, the ✕ right beside the words */
+#revLiveOv.phys .rev-live-out { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; width: max-content !important; max-width: calc(100% - 32px); display: grid !important; grid-template-columns: auto auto; column-gap: 12px; align-items: center; justify-content: center; text-align: center; }
+#revLiveOv.phys .rev-live-out .rev-live-code, #revLiveOv.phys .rev-live-out .rev-live-txt { grid-column: 2; color: var(--bg); text-shadow: 0 1px 2px rgba(40, 26, 18, .85), 0 0 14px rgba(40, 26, 18, .65); }
+#revLiveOv.phys .rev-out-x { position: static !important; transform: none !important; grid-column: 1; grid-row: 1 / span 2; background: rgba(94, 63, 46, .78) !important; box-shadow: inset 0 0 0 1.4px var(--bg); width: 32px; height: 32px; }
+#revLiveOv.phys .rev-live-out:not(.has-code) .rev-out-x { display: none !important; }   /* nothing written yet: only the hint, no ✕ */
+#revLiveOv.phys .rev-live-out .rev-live-code { opacity: 1 !important; font-size: 19px !important; font-weight: 700 !important; letter-spacing: .16em; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5969,4 +5976,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 })();
 </script>
 
+
+<script>
+/* the ✕ shows only once something has been written */
+(function () {
+  var c = document.getElementById('revLiveCode'); if (!c) return;
+  var o = c.parentNode, f = function () { o.classList.toggle('has-code', !!c.textContent.trim()); };
+  new MutationObserver(f).observe(c, { childList: true, characterData: true, subtree: true }); f();
+})();
+</script>
 
