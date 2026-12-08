@@ -1671,6 +1671,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #revLiveOv.phys .rev-live-out .rev-live-code { opacity: 1 !important; font-size: 19px !important; font-weight: 700 !important; letter-spacing: .16em; }
 
 #revLiveOv .rev-live-acts .rev-undo { font-size: 16px !important; padding: 0 20px !important; }   /* "clear" now has a word, not a sign */
+
+/* the ✕ stays put at the right end of the line; the words grow in the middle without pushing it */
+#revLiveOv.phys .rev-live-out { display: block !important; width: min(560px, calc(100% - 32px)) !important; padding: 0 48px !important; box-sizing: border-box; }
+#revLiveOv.phys .rev-out-x { position: absolute !important; right: 4px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+
+/* the ✕ speaks the same language as the "clear" button: brown rounded square, light sign, no ring */
+#revLiveOv.phys .rev-out-x { width: 40px !important; height: 40px !important; border-radius: 12px !important; background: rgba(94, 63, 46, .9) !important; color: var(--bg) !important; box-shadow: none !important; border: 0 !important; font: 500 16px/1 NarkissRuti, "KB Sharp", Georgia, serif !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
