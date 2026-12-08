@@ -1656,6 +1656,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* reverse telegram: title and line sit closer to the typing line (the translation line above the field is slimmer) */
 #menu #revLede { margin-bottom: 0 !important; }
 #menu #revOut { height: 20px !important; min-height: 20px !important; line-height: 20px !important; margin-bottom: 3px !important; overflow: visible; }
+
+/* camera: while the opening story is up there are no stop/resume buttons; in blinks, hands and light the text translates by itself, so no "send to translation" */
+#revLiveOv.story-on .rev-live-acts { visibility: hidden; }
+#revLiveOv.phys .rev-live-keep { display: none !important; }
+/* the clear-all ✕ sits at the right end of the result line */
+#revLiveOv .rev-out-x { left: auto !important; right: 8px !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5469,7 +5475,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ov.hidden = false; ov.classList.toggle('phys', phys); ov.classList.toggle('hands', m === 'hands'); ov.classList.toggle('eyes', m === 'eyes'); ov.classList.toggle('light', m === 'light');
     [].forEach.call(document.querySelectorAll('#revModes button'), function (b) { b.classList.toggle('on', b.dataset.m === m); });
     $('#revModes').hidden = !phys;
-    var story = phys && !storySeen; $('#revStory').hidden = !story;
+    var story = phys && !storySeen; $('#revStory').hidden = !story; ov.classList.toggle('story-on', story);   // no stop/resume buttons while the story is up
     $('#revHandHelp').hidden = story || m !== 'eyes'; $('#revHandHelp2').hidden = story || m !== 'hands'; $('#revLightHelp').hidden = story || m !== 'light'; $('.rev-aim').hidden = phys;
     var cv = $('#revHandCv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); $('#revSignNow').textContent = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('אין גישה למצלמה בדפדפן הזה'); return; }
@@ -5700,7 +5706,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
   $('#revLiveX').addEventListener('click', function () { liveStop(); });
   function storyGo() {   // the story shows once each time the physical signs open; switching tabs does not bring it back
-    storySeen = true; $('#revStory').hidden = true;
+    storySeen = true; $('#revStory').hidden = true; $('#revLiveOv').classList.remove('story-on'); if (paused) setPaused(false);   // closing the story starts the broadcast at once
     $('#revHandHelp').hidden = mode !== 'eyes'; $('#revHandHelp2').hidden = mode !== 'hands'; $('#revLightHelp').hidden = mode !== 'light';
     isClosed = false; lastOpenAt = 0; spaced = worded = true; votes = []; gNow = 'None'; cancelAnimationFrame(handRaf);
     if (mode === 'eyes') { if (recogF) eyesLoop(); } else if (mode === 'hands') { if (recogH) handLoop(); } else if (mode === 'light') { lightReset(); lightLoop(); }
