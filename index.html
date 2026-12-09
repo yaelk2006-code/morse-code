@@ -1697,7 +1697,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* computer: the tray's ✕ speaks the buttons' language: a rounded square with the same outline, not a ring */
 @media (min-width: 761px) { .tray:not(.big) .tray-word { padding-right: 60px !important; } .tray #trayX { width: 45px !important; height: 45px !important; border-radius: 14px !important; border: 1px solid var(--strong) !important; font-size: 16px !important; } }
 
-#revOut .pend { opacity: .5; }   /* the letter still being tapped */
+#revOut .pend { opacity: 1; }   /* the letter still being tapped shows like the rest: translated at once */
+
+/* the translation is written on a ruled line (a line under the words, like a page), not in a field */
+#menu #revOut { height: 36px !important; min-height: 36px !important; line-height: 36px !important; margin: 0 0 12px !important; padding: 0 6px !important; font: 500 22px/36px NarkissRuti, "KB Sharp", serif !important; border-bottom: 1.5px solid rgba(94, 63, 46, .32); background: transparent; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-sizing: border-box; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -3880,6 +3883,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var W = (cr.width / k - camW).toFixed(1) + 'px', H = (cr.height / k).toFixed(1) + 'px';
     if (Math.abs((parseFloat(f.style.width) || 0) - parseFloat(W)) > 4) { f.style.flex = '0 0 auto'; f.style.width = W; }   // only a real change: no jitter
     if (ri.style.height !== H) ri.style.height = H;
+    var ro = $('#revOut'), RW = (cr.width / k).toFixed(1) + 'px';   // the ruled translation line spans the field and its +
+    if (ro && ro.style.width !== RW) ro.style.width = RW;
+    if (ro) { var fl = f.getBoundingClientRect().left, ol = ro.getBoundingClientRect().left, curT = parseFloat(ro.dataset.dx || '0'), nd = curT + (fl - ol) / k; if (Math.abs(nd - curT) > .5) { ro.style.position = 'relative'; ro.style.left = nd.toFixed(1) + 'px'; ro.dataset.dx = nd.toFixed(1); } }
     var pad = document.querySelector('.rev-pad');   // the keys centred under the field
     if (pad) {
       var cur = parseFloat(pad.dataset.dx || '0'), ks = pad.querySelectorAll('.rev-k'); if (!ks.length) return;
