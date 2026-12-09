@@ -1678,6 +1678,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the ✕ speaks the same language as the "clear" button: brown rounded square, light sign, no ring */
 #revLiveOv.phys .rev-out-x { width: 40px !important; height: 40px !important; border-radius: 12px !important; background: rgba(94, 63, 46, .9) !important; color: var(--bg) !important; box-shadow: none !important; border: 0 !important; font: 500 16px/1 NarkissRuti, "KB Sharp", Georgia, serif !important; }
+
+/* phone: the telegram strip keeps one fixed height, so the card can follow each telegram without shaking the strip while you scroll it */
+@media (max-width: 760px) { #cards .sw { bottom: auto !important; height: 260px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -2477,7 +2480,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var h = Math.ceil(mx + 26 + 52 + 6);   // the text with a little air above and below, then room for the Practice button (kept compact)
       var cr = pk.getBoundingClientRect(), vr = view.getBoundingClientRect(), hp = document.getElementById('h-presets'), hr = hp ? hp.getBoundingClientRect() : cr;
       if (vr.width) pk.style.setProperty('--pkR', Math.max(0, Math.round(hr.right - vr.right)) + 'px');   // reach the title's right edge
-      var v = Math.max(300, h) + 'px';
+      var v = Math.max(330, h) + 'px';
       if (pk.style.getPropertyValue('--ph') !== v) { pk.style.setProperty('--ph', v); setTimeout(fitPad, 30); }
     }
     fitPickH(); setTimeout(fitPickH, 400); window.addEventListener('resize', function () { setTimeout(fitPickH, 120); });
