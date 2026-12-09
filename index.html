@@ -1693,6 +1693,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (min-width: 761px) {
   .tray .tray-acts button, .tray button:not(.tray-x) { min-width: 98px !important; height: 45px !important; border-radius: 14px !important; font-size: 16px !important; padding: 0 16px !important; }
 }
+
+/* computer: the tray's ✕ speaks the buttons' language: a rounded square with the same outline, not a ring */
+@media (min-width: 761px) { .tray:not(.big) .tray-word { padding-right: 60px !important; } .tray #trayX { width: 45px !important; height: 45px !important; border-radius: 14px !important; border: 1px solid var(--strong) !important; font-size: 16px !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
