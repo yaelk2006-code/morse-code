@@ -2430,7 +2430,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     function show(i, animate) {
       if (i === cur) return;
       cur = i;
-      clearTimeout(fitHT); fitHT = setTimeout(function () { if (typeof fitPickH === 'function') fitPickH(); }, 320);
+      clearTimeout(fitHT); if (window.matchMedia && matchMedia('(hover: none)').matches) fitHT = setTimeout(function () { if (typeof fitPickH === 'function') fitPickH(); }, 320);
       thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
       if (!animate || reducedMotion()) { render(i); return; }
       tickSound(i);
@@ -2472,10 +2472,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var m = document.createElement('article'); m.className = 'view';
       m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:auto;margin:0;padding-top:0;padding-bottom:0;left:-9999px;top:0;width:' + w + 'px';
       pk.appendChild(m);
-      var mx = 0;
-      render(cur, m);   // only the telegram on show: the card is as tall as it needs, and follows when another one comes up
-      var act = m.querySelector('.v-actions'); if (act) act.style.display = 'none';
-      mx = m.scrollHeight;
+      var mx = 0, touch = window.matchMedia && matchMedia('(hover: none)').matches;
+      // a phone: the card follows the telegram on show. a computer (even in a narrow window): one steady height, the longest telegram's
+      (touch ? [cur] : LIST.map(function (_, i) { return i; })).forEach(function (i) {
+        render(i, m);
+        var act = m.querySelector('.v-actions'); if (act) act.style.display = 'none';
+        mx = Math.max(mx, m.scrollHeight);
+      });
       pk.removeChild(m);
       var h = Math.ceil(mx + 26 + 52 + 6);   // the text with a little air above and below, then room for the Practice button (kept compact)
       var cr = pk.getBoundingClientRect(), vr = view.getBoundingClientRect(), hp = document.getElementById('h-presets'), hr = hp ? hp.getBoundingClientRect() : cr;
