@@ -1704,6 +1704,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the ruled line is clearly there, with room above and below it */
 #menu #revOut { margin: 18px 0 16px !important; border-bottom: 2px solid rgba(94, 63, 46, .55) !important; }
+
+/* the dots-and-dashes field: a brown rounded square with light signs, so it reads as a Morse slate, not a text box */
+#menu #revInput { background: var(--strong) !important; color: var(--bg) !important; border: 0 !important; border-radius: 14px !important; caret-color: var(--bg); box-shadow: none !important; letter-spacing: .14em; }
+#menu #revInput::placeholder { color: rgba(234, 234, 148, .45) !important; }
+#menu .rev-field #revX { color: var(--bg) !important; border-color: rgba(234, 234, 148, .7) !important; }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5460,8 +5465,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (t === ' / ') { v = v.replace(/\s+$/, ''); if (!v || /\/$/.test(v)) return; }
     set(v + t);
   }
-  inp.addEventListener('input', function () { var p = inp.selectionStart; inp.value = inp.value.replace(/[.·]/g, '•').replace(/-/g, '–'); try { inp.setSelectionRange(p, p); } catch (e) {} show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+  inp.addEventListener('input', function () { var p = inp.selectionStart, was = inp.value.length; inp.value = inp.value.replace(/[.·]/g, '•').replace(/[-_−—]/g, '–').replace(/[^•– \/]/g, '').replace(/^\s+/, ''); p = Math.max(0, p - (was - inp.value.length)); try { inp.setSelectionRange(p, p); } catch (e) {} show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); });
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); show(); return; }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/[.\-·•–_ \/]/.test(e.key)) e.preventDefault();   // only dots, dashes and spaces: letters never get in
+  });
+  inp.addEventListener('paste', function () { setTimeout(function () { inp.dispatchEvent(new Event('input', { bubbles: true })); }, 0); });
 
   $('#revDot').addEventListener('click', function () { beep(70); add('•'); });
   $('#revDash').addEventListener('click', function () { beep(210); add('–'); });
