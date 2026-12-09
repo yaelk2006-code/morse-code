@@ -1696,6 +1696,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* computer: the tray's ✕ speaks the buttons' language: a rounded square with the same outline, not a ring */
 @media (min-width: 761px) { .tray:not(.big) .tray-word { padding-right: 60px !important; } .tray #trayX { width: 45px !important; height: 45px !important; border-radius: 14px !important; border: 1px solid var(--strong) !important; font-size: 16px !important; } }
+
+#revOut .pend { opacity: .5; }   /* the letter still being tapped */
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -5421,17 +5423,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revLangs button'); if (!b) return; forced = b.dataset.l; show(); });
   function show() {
     var raw = inp.value, code = norm(raw), out = $('#revOut'), note = $('#revNote');
-    // live: a letter is translated as soon as it is finished (a space after it); the one still being tapped waits
-    if (code && !/[\s\/]$/.test(raw)) code = code.replace(/(^|\s)[.\-]+$/, '').trim();
+    // live: every letter shows at once; the one still being tapped shows faded until a space ends it
+    var pending = !!code && !/[\s\/]$/.test(raw);
     out.innerHTML = ''; $('#revActs').hidden = true;
     if (!code) { note.textContent = ''; return; }
-    var r = forced ? decodeAs(code, forced) : best(code, lastLang); lastLang = r.l;
+    var base = pending ? code.replace(/(^|\s)[.\-]+$/, '').trim() : code;   // the language is read from finished letters only, so a half-tapped sign cannot flip it
+    var r = forced ? decodeAs(code, forced) : pending ? decodeAs(code, base ? best(base, lastLang).l : lastLang) : best(code, lastLang); lastLang = r.l;
     if (r.l === 'hebrew') r.words = r.words.map(function (w) { var n = w.length; if (n && w[n - 1] && FIN[w[n - 1]]) { w = w.slice(); w[n - 1] = FIN[w[n - 1]]; } return w; });
     out.dir = r.l === 'latin' ? 'ltr' : 'rtl';
+    var bad = r.bad;
     r.words.forEach(function (w, i) {
       if (i) out.appendChild(document.createTextNode(' '));
-      w.forEach(function (ch) { if (ch) out.appendChild(document.createTextNode(ch)); else { var b = document.createElement('span'); b.className = 'bad'; b.textContent = '?'; out.appendChild(b); } });
+      w.forEach(function (ch, j) {
+        var last = pending && i === r.words.length - 1 && j === w.length - 1;
+        if (last) { if (ch) { var q = document.createElement('span'); q.className = 'pend'; q.textContent = ch; out.appendChild(q); } else bad--; return; }   // a half-tapped sign that is not a letter yet: nothing, no "?"
+        if (ch) out.appendChild(document.createTextNode(ch)); else { var b = document.createElement('span'); b.className = 'bad'; b.textContent = '?'; out.appendChild(b); }
+      });
     });
+    r.bad = Math.max(0, bad);
     note.textContent = r.bad ? r.bad + (r.bad === 1 ? ' צירוף לא מוכר' : ' צירופים לא מוכרים') + ' (מסומן ב־?)' : '';
   }
   function set(v) { inp.value = v; show(); if (window.__keepGaps) requestAnimationFrame(window.__keepGaps); }
