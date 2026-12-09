@@ -1681,6 +1681,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* phone: the telegram strip keeps one fixed height, so the card can follow each telegram without shaking the strip while you scroll it */
 @media (max-width: 760px) { #cards .sw { bottom: auto !important; height: 260px !important; } }
+
+/* computer: the past-telegram text reads at the size of today's telegram explanation */
+@media (min-width: 761px) {
+  #cards .view .v-note { font-size: 17.2px !important; }
+  #cards .view .v-note .tr-line { font-size: .9em !important; }
+  #cards .view .v-top span { font-size: 15.5px !important; }
+  #cards .view .v-stats span { font-size: 16px !important; }
+}
+/* computer: the word-building tray buttons share the size of every other button */
+@media (min-width: 761px) {
+  .tray .tray-acts button, .tray button:not(.tray-x) { min-width: 98px !important; height: 45px !important; border-radius: 14px !important; font-size: 16px !important; padding: 0 16px !important; }
+}
 </style>
 
 <div class="app" lang="he" dir="rtl">
