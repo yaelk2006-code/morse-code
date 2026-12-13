@@ -6100,3 +6100,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 })();
 </script>
 
+<script>
+/* computer: whatever else happens, the full-screen button stays in its corner (hidden only during a game or while already in full screen) */
+(function () {
+  var b = document.getElementById('fsBtn'), app = document.querySelector('.app'); if (!b || !app) return;
+  function desk() { return window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 760; }
+  function keep() {
+    var off = !desk() || app.classList.contains('in-play') || b.classList.contains('fs-on') || !!(document.fullscreenElement || document.webkitFullscreenElement) || !document.getElementById('menu') || document.getElementById('menu').hidden;
+    if (off) { if (b.style.getPropertyValue('display')) { b.style.removeProperty('display'); b.style.removeProperty('opacity'); b.style.removeProperty('visibility'); } return; }
+    if (b.style.getPropertyValue('display') !== 'flex') { b.style.setProperty('display', 'flex', 'important'); b.style.setProperty('opacity', '1', 'important'); b.style.setProperty('visibility', 'visible', 'important'); b.style.setProperty('pointer-events', 'auto', 'important'); }
+  }
+  keep(); setInterval(keep, 800); window.addEventListener('resize', keep); document.addEventListener('fullscreenchange', function () { setTimeout(keep, 50); });
+})();
+</script>
+
