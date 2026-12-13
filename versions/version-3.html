@@ -6292,6 +6292,14 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 #menu #physBox .phys-txt { margin: 0 0 16px; font: 400 15px/1.7 "KB Soft", "KB Sharp", monospace; color: var(--strong); opacity: .85; text-align: right; max-width: 44ch; }
 @media (min-width: 761px) { #menu #physBox .phys-txt { text-align: center; margin-inline: auto; max-width: 62ch; } }
 #menu #physLede { margin-bottom: 8px !important; }
+
+/* computer: in "Morse without sound" the short line sits above the title, like a small heading over it */
+@media (min-width: 761px) {
+  #menu #physBox { display: flex !important; flex-direction: column; align-items: center; }
+  #menu #physBox #physLede { order: -1; margin: 0 0 4px !important; }
+  #menu #physBox #h-phys { margin: 0 0 10px !important; }
+  #menu #physBox .phys-txt { order: 1; } #menu #physBox .phys-row { order: 2; }
+}
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
