@@ -5806,9 +5806,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
   /* light: a torch or any lamp. a short flash is a dot, a long one a dash, darkness between flashes is a space */
   var lc = document.createElement('canvas'), lx = lc.getContext('2d', { willReadFrequently: true }); lc.width = 96; lc.height = 72;
-  var lOn = false, lOnAt = 0, lOffAt = 0, lBase = -1, lSpaced = true, lWorded = true;
+  var lOn = false, lOnAt = 0, lOffAt = 0, lBase = -1, lSpaced = true, lWorded = true, lBg = null, lWarm = 0;
   var L_DOT = 60, L_DASH = 450, L_GAP = 1000, L_WORD = 2600;
-  function lightReset() { lOn = false; lOnAt = 0; lOffAt = 0; lBase = -1; lSpaced = lWorded = true; }
+  function lightReset() { lOn = false; lOnAt = 0; lOffAt = 0; lBase = -1; lSpaced = lWorded = true; lBg = null; lWarm = 0; }
   function lightLoop() {
     if (mode !== 'light' || $('#revLiveOv').hidden) return;
     handRaf = requestAnimationFrame(lightLoop);
@@ -5816,11 +5816,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var ts = performance.now(); if (ts - lastTs < 30) return; lastTs = ts;
     if (paused) { sn.textContent = ''; return; }
     lx.drawImage(v, 0, 0, 96, 72); var d = lx.getImageData(0, 0, 96, 72).data, n = 96 * 72, hot = 0, sx = 0, sy = 0;
-    for (var i = 0; i < n; i++) { var y = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10; if (y > 238) { hot++; sx += i % 96; sy += (i / 96) | 0; } }
-    var f = hot / n;   // how much of the picture is blinding white
-    if (lBase < 0) lBase = f;
-    if (!lOn) lBase = lBase * .97 + f * .03;   // the room's own glare, learnt while the light is off
-    var onT = Math.max(.004, lBase * 2.2 + .003), offT = Math.max(.002, lBase * 1.5 + .0015);
+    // each spot of the picture remembers how bright it usually is: lamps, windows and white cupboards that are always bright are ignored,
+    // and only a spot that suddenly burns white (the torch) counts
+    if (!lBg || lBg.length !== n) { lBg = new Float32Array(n); lBg.fill(-1); }
+    for (var i = 0; i < n; i++) {
+      var y = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10, bg = lBg[i];
+      if (bg < 0) { lBg[i] = y; continue; }
+      if (y >= 245 && bg < 228) { hot++; sx += i % 96; sy += (i / 96) | 0; }
+      if (!lOn) lBg[i] = bg * .94 + y * .06; else if (ts - lOnAt > 8000) lBg[i] = bg * .995 + y * .005;   // learn the room while dark; never stuck on
+    }
+    var f = hot / n;
+    if (!lWarm) lWarm = ts;
+    if (ts - lWarm < 1200 || f > .08) {   // the first moment, or the whole picture changed (camera moved, exposure jumped): just learn the room again
+      for (var j = 0; j < n; j++) lBg[j] = (d[j * 4] * 3 + d[j * 4 + 1] * 6 + d[j * 4 + 2]) / 10;
+      if (f > .08) lWarm = ts;
+      if (lOn) { lOn = false; lOffAt = 0; }
+      f = 0;
+    }
+    var onT = .0016, offT = .0007;   // about a dozen newly blinding spots turn it on
     var cv = $('#revHandCv'), r = v.getBoundingClientRect(); if (cv.width !== Math.round(r.width)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); }
     var cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height);
     if (!lOn && f > onT) { lOn = true; lOnAt = ts; }
@@ -6299,6 +6312,12 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   #menu #physBox #physLede { order: -1; margin: 0 0 4px !important; }
   #menu #physBox #h-phys { margin: 0 0 10px !important; }
   #menu #physBox .phys-txt { order: 1; } #menu #physBox .phys-row { order: 2; }
+}
+
+@media (min-width: 761px) {
+  #menu #physBox #physLede { margin: 0 0 -2px !important; line-height: 1.2 !important; }
+  #menu #physBox #h-phys { margin: 0 0 14px !important; line-height: 1.1 !important; }
+  #menu #physBox .phys-txt { margin: 0 auto 15px !important; }
 }
 </style>
 <script>
