@@ -4832,17 +4832,32 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   var canHover = !!(window.matchMedia && matchMedia('(hover: hover)').matches);
   // the hover peek is calm: the mouse has to rest on the dot a moment to open it, and a quick wobble at the dot's edge neither closes nor reopens it
   var peekIn = 0, peekOut = 0, peekQuietUntil = 0;
-  $('#infoDot').addEventListener('mouseenter', function () {
-    if (!canHover || (G && G.state === 'play') || document.querySelector('.app').classList.contains('editing')) return;
+  // the area that wakes the peek is generous: the dot and the whole letter vav under it, with some room around, so the hover does not slip away
+  var inZone = false;
+  function peekZone(x, y) {
+    var d = $('#infoDot'), r = d && d.getBoundingClientRect(); if (!r || !r.width) return false;
+    var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1, pad = 34 * mz;
+    var h1 = document.querySelector('#menu .mtitle'), hb = h1 ? h1.getBoundingClientRect().bottom : r.bottom + 160 * mz;
+    return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < Math.max(r.bottom + pad, hb + 6 * mz);
+  }
+  function peekEnter() {
+    if (!canHover || (G && G.state === 'play') || document.querySelector('.app').classList.contains('editing') || $('#menu').hidden) return;
     clearTimeout(peekOut);
     if (preview || Date.now() < peekQuietUntil) return;
-    clearTimeout(peekIn); peekIn = setTimeout(function () { openIntro(true, true); }, 220);
-  });
-  $('#infoDot').addEventListener('mouseleave', function () {
+    var ov = $('#intro'); if (!ov.hidden && !ov.classList.contains('out')) return;   // already fully open
+    clearTimeout(peekIn); peekIn = setTimeout(function () { if (inZone) openIntro(true, true); }, 220);
+  }
+  function peekLeave() {
     clearTimeout(peekIn);
     if (!preview) return;
-    clearTimeout(peekOut); peekOut = setTimeout(function () { if (preview && !$('#infoDot').matches(':hover')) { closeIntro(true); peekQuietUntil = Date.now() + 1100; } }, 260);
-  });
+    clearTimeout(peekOut); peekOut = setTimeout(function () { if (preview && !inZone) { closeIntro(true); peekQuietUntil = Date.now() + 1100; } }, 300);
+  }
+  document.addEventListener('mousemove', function (e) {
+    if (!canHover) return;
+    var z = peekZone(e.clientX, e.clientY);
+    if (z !== inZone) { inZone = z; if (z) peekEnter(); else peekLeave(); }
+  }, { passive: true });
+  document.addEventListener('mouseleave', function () { if (inZone) { inZone = false; peekLeave(); } });
   $('#infoDot').addEventListener('click', function () {
     if (preview) {   // a click makes the open window stay
       var el = $('#intro'), card = el.querySelector('.intro-inner');
