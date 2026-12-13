@@ -4246,6 +4246,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
+    var MAXPX = 2600000; if (w * h * DPR * DPR > MAXPX) DPR = Math.max(1, Math.sqrt(MAXPX / (w * h)));   // a huge sharp canvas is redrawn every frame: keep it light enough to run smoothly
     CW = w; CH = h;
     var bw = Math.round(w * DPR), bh = Math.round(h * DPR);
     if (cv.width !== bw) cv.width = bw;
@@ -4367,8 +4368,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var H = cv.clientHeight, W = cv.clientWidth;
     G.tileSize = Math.min(Math.round(68 * playK()), Math.max(38, Math.floor(H * 0.32)));   // on a big screen the dots and dashes grow with it
     G.speed = G.tileSize / G.unit; // px per ms; a dot is always a square
-    G.win = Math.min(150, Math.max(90, G.unit * 0.8));
-    G.winR = G.win * 1.3;
+    G.win = Math.min(170, Math.max(115, G.unit * 1.05));   // a little more forgiving on computers too, most of all at the fast pace
+    G.winR = G.win * 1.45;
     if (TOUCH) { G.win = Math.min(210, Math.max(130, G.unit * 1.15)); G.winR = G.win * 1.6; if (G.lag == null) G.lag = 45; }
     G.wordPause = 3000; // silent gap after each word, so the finished word can be read
     var t = hitX(W) / G.speed + 900, u = G.unit, spaceBefore = false, wi = 0;
@@ -4671,7 +4672,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     return p + (Math.round(a * 100) / 100) + ')';
   }
 
-  var LITE = window.matchMedia && matchMedia('(pointer: coarse), (max-width: 760px)').matches;   // phones: no blurred glows on the canvas, they cost frames
+  var LITE = true;   // no blurred glows on the canvas anywhere: on a big (retina) computer screen they cost frames too and made the track stutter
   function draw(now) {
     if (!CW || !CH) sizeCanvas();
     var W = CW, H = CH;
