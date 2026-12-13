@@ -1587,7 +1587,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* the opening message and the story close with the same ^ that closes "about": at the top, in the middle */
 #introX, #revStory .rev-story-x { position: absolute !important; top: 10px !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: 44px !important; height: 34px !important; border: 0 !important; border-radius: 50%; background: transparent !important; box-shadow: none !important; color: var(--strong) !important; opacity: 1 !important; -webkit-text-stroke: 0 !important; font-size: 0 !important; display: grid !important; place-items: center; padding: 0 !important; cursor: pointer; }
 #introX svg, #revStory .rev-story-x svg { width: 18px; height: 18px; }
-@media (min-width: 761px) { #introX { display: none !important; } }   /* as before: the computer has no close mark on the opening message */
+@media (min-width: 761px) { .intro-inner { position: relative; padding-top: 72px !important; } #introX { top: 22px !important; width: 56px !important; height: 44px !important; } #introX svg { width: 26px !important; height: 26px !important; } }   /* the computer gets the same ^ to close the opening message */   /* as before: the computer has no close mark on the opening message */
 @media (hover: hover) and (pointer: fine) { #introX:hover, #revStory .rev-story-x:hover { transform: translateX(-50%) translateY(-2px); } }
 
 /* room under the ^ so it does not touch the first line */
