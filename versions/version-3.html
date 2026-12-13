@@ -1724,6 +1724,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #revLiveOv .rev-live-x .rlx-t { display: inline; }
   #revLiveOv .rev-live-x:hover { filter: brightness(1.15); transform: translateY(-2px); }
 }
+
+/* computer: the full-screen button stays in its corner all the time, also after scrolling */
+@media (hover: hover) and (min-width: 761px) { .app.in-menu.scrolled #fsBtn { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -4804,7 +4807,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   })();
   (function () {   // phone: mark the app as scrolled while any screen is scrolled down, so the corner buttons step aside
     var app = document.querySelector('.app');
-    function upd(e) { var t = e && e.target && e.target.nodeType === 1 ? e.target : document.scrollingElement; if (!t || (t.closest && t.closest('.strip'))) return; var y = Math.max(t.scrollTop || 0, document.body.scrollTop || 0, (document.scrollingElement || {}).scrollTop || 0, ($('#menu') || {}).scrollTop || 0); app.classList.toggle('scrolled', y > 24); }
+    function upd(e) { var t = e && e.target && e.target.nodeType === 1 ? e.target : document.scrollingElement; if (!t || (t.closest && t.closest('.strip'))) return; var y = Math.max(document.body.scrollTop || 0, (document.scrollingElement || {}).scrollTop || 0, ($('#menu') || {}).scrollTop || 0); app.classList.toggle('scrolled', y > 24); }
     document.addEventListener('scroll', upd, true);
   })();
 
