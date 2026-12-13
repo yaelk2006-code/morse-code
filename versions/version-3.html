@@ -5571,9 +5571,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   if ($('#physBtn')) $('#physBtn').addEventListener('click', function (e) { e.preventDefault(); window.__physOpen(); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#revModes button'); if (b && b.dataset.m !== mode) camOpen(b.dataset.m); });
   var seen = {}, seenN = 0;
+  function aimCrop(v) {   // the frame drawn on screen, in the camera picture's own pixels (the picture fills the screen, cropped at the sides)
+    var a = document.querySelector('#revLiveOv .rev-aim'); if (!a || a.hidden) return null;
+    var vr = v.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (!vr.width || !ar.width) return null;
+    var k = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight), ox = (vr.width - v.videoWidth * k) / 2, oy = (vr.height - v.videoHeight * k) / 2;
+    var x = (ar.left - vr.left - ox) / k, y = (ar.top - vr.top - oy) / k, w = ar.width / k, h = ar.height / k;
+    x = Math.max(0, x); y = Math.max(0, y); w = Math.min(v.videoWidth - x, w); h = Math.min(v.videoHeight - y, h);
+    return w > 20 && h > 20 ? { x: x, y: y, w: w, h: h } : null;
+  }
   function liveTick() {
     var v = $('#revVideo'); if (!v.videoWidth) return;
-    var c = null; try { c = readImage(v); } catch (e) {}
+    var c = null; try { c = readImage(v, aimCrop(v)); } catch (e) {}
     if (!c) return;
     seen[c] = (seen[c] || 0) + 1; if (++seenN > 8) { seen = {}; seenN = 0; seen[c] = 1; }
     if (seen[c] < 2 && liveCode) return;   // a reading has to repeat before it replaces the last one: no flicker
@@ -5799,7 +5807,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     img.onerror = function () { $('#revNote').textContent = 'לא הצלחתי לפתוח את התמונה'; };
     img.src = url;
   });
-  window.__revRead = function (img) { return readImage(img); };
+  window.__revRead = function (img, crop) { return readImage(img, crop); };
   function done(r) { if (!r) { $('#revNote').textContent = 'לא מצאתי נקודות וקווים. נסו תמונה קרובה, ישרה ובאור טוב'; return; } set(pretty(r), true); }
   function readPdf(f) {   // the first page of a PDF is drawn to a picture and read like a photo
     function go() {
@@ -5815,10 +5823,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     sc.onload = go; sc.onerror = function () { $('#revNote').textContent = 'אין חיבור לקריאת מסמכים כרגע. נסו לשלוח תמונה'; };
     document.head.appendChild(sc);
   }
-  function readImage(img) {
-    var IW = img.videoWidth || img.naturalWidth || img.width, IH = img.videoHeight || img.naturalHeight || img.height, MAX = img.videoWidth ? 900 : 1400, sc = Math.min(1, MAX / Math.max(IW, IH));
+  function readImage(img, crop) {   // crop: the part of the picture to read (the live camera reads only what is inside the frame on screen)
+    var FW = img.videoWidth || img.naturalWidth || img.width, FH = img.videoHeight || img.naturalHeight || img.height;
+    var SX = crop ? crop.x : 0, SY = crop ? crop.y : 0, IW = crop ? crop.w : FW, IH = crop ? crop.h : FH;
+    var MAX = img.videoWidth ? 900 : 1400, sc = Math.min(1, MAX / Math.max(IW, IH));
     var W = Math.max(1, Math.round(IW * sc)), H = Math.max(1, Math.round(IH * sc));
-    var cv = $('#revShot'); cv.width = W; cv.height = H; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+    var cv = $('#revShot'); cv.width = W; cv.height = H; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, SX, SY, IW, IH, 0, 0, W, H);
     var d = cx.getImageData(0, 0, W, H).data, N = W * H, g = new Uint8Array(N), hist = new Array(256).fill(0);
     for (var i = 0; i < N; i++) { var v = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000 | 0; g[i] = v; hist[v]++; }
     // Otsu threshold
@@ -5844,18 +5854,25 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var w = x1 - x0 + 1, h = y1 - y0 + 1;
       if (a >= 10 && w < W * .3 && h < H * .3) comps.push({ x0: x0, y0: y0, x1: x1, y1: y1, w: w, h: h, a: a, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, fill: a / (w * h) });
     }
-    // dots and dashes: solid, not taller than wide, all about the same height
+    // dots: small solid round pieces, all one size. dashes: solid bars about that long or longer, often thinner than a dot
+    var dotsC = comps.filter(function (c) { return c.fill > .55 && c.w / c.h <= 1.45 && c.h / c.w <= 1.45; });
+    var D = 0, bestN = 0;
+    dotsC.forEach(function (c) { var n = dotsC.filter(function (o) { return Math.abs(o.h - c.h) <= c.h * .3 && Math.abs(o.w - c.w) <= c.w * .3; }).length; if (n > bestN || n === bestN && c.h > D) { bestN = n; D = c.h; } });
     var cand = comps.filter(function (c) { return c.fill > .5 && c.h / c.w <= 1.5 && c.w / c.h <= 9; });
     if (!cand.length) return null;
-    var Hm = 0, bestN = 0;
-    cand.forEach(function (c) { var n = cand.filter(function (o) { return Math.abs(o.h - c.h) <= c.h * .3; }).length; if (n > bestN || n === bestN && c.h > Hm) { bestN = n; Hm = c.h; } });
-    var marks = cand.filter(function (c) { return Math.abs(c.h - Hm) <= Hm * .35; });
+    if (!D) { cand.forEach(function (c) { var n = cand.filter(function (o) { return Math.abs(o.h - c.h) <= c.h * .3; }).length; if (n > bestN || n === bestN && c.h > D) { bestN = n; D = c.h; } }); }
+    var Hm = D;
+    var marks = cand.filter(function (c) {
+      if (Math.abs(c.h - D) <= D * .35 && Math.abs(c.w - D) <= D * .45) return true;                                 // a dot
+      return c.fill > .7 && c.w / c.h >= 1.8 && c.h >= D * .28 && c.h <= D * 1.35 && c.w >= D * 1.3 && c.w <= D * 6;   // a dash
+    });
+    marks.forEach(function (m) { m.dash = m.w / m.h >= 1.8 && m.w >= D * 1.3; });
     if (marks.length < 1) return null;
     // rows
     marks.sort(function (a, b) { return a.cy - b.cy; });
     var rows = [];
-    marks.forEach(function (m) { var r = rows.find(function (r) { return Math.abs(r.cy - m.cy) <= Hm * .7; }); if (r) { r.m.push(m); r.cy = r.m.reduce(function (s, o) { return s + o.cy; }, 0) / r.m.length; } else rows.push({ cy: m.cy, m: [m] }); });
-    if (rows.length > 1) rows = rows.filter(function (r) { return r.m.length >= 2; });
+    marks.forEach(function (m) { var r = rows.find(function (r) { return Math.abs(r.cy - m.cy) <= Hm * 1.1; }); if (r) { r.m.push(m); r.cy = r.m.reduce(function (s, o) { return s + o.cy; }, 0) / r.m.length; } else rows.push({ cy: m.cy, m: [m] }); });
+    if (rows.length > 1) { var mostM = Math.max.apply(null, rows.map(function (r) { return r.m.length; })); rows = rows.filter(function (r) { return r.m.length >= Math.max(2, mostM * .35); }); }   // stray specks elsewhere in the frame are not a row
     if (!rows.length) return null;
     // word breaks drawn as slashes: tall thin pieces sitting in the row
     var others = comps.filter(function (c) { return marks.indexOf(c) < 0 && c.h > Hm * 1.3 && c.h < Hm * 5 && c.w < c.h; });
@@ -5863,7 +5880,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       var ms = r.m.slice().sort(function (a, b) { return a.cx - b.cx; });
       var gaps = []; for (var k = 1; k < ms.length; k++) gaps.push(ms[k].x0 - ms[k - 1].x1);
       var sg = gaps.slice().sort(function (a, b) { return a - b; }), cut = Infinity, cut2 = Infinity;
-      for (k = 1; k < sg.length; k++) if (sg[k] > Math.max(sg[k - 1], Hm * .3) * 1.6) { cut = (sg[k] + sg[k - 1]) / 2; break; }
+      var bj = 0;   // between letters: the biggest jump in the gaps that is clearly wider than a dot (a dash next to a dash can sit very close)
+      for (k = 1; k < sg.length; k++) { var jr = sg[k] / Math.max(sg[k - 1], Hm * .5); if (sg[k] >= Hm * 2.2 && jr > 1.5) { cut = (sg[k] + sg[k - 1]) / 2; break; } }
       if (!isFinite(cut) && sg.length && sg[0] > Hm * 1.8) cut = 0;   // every gap is wide: one letter per mark
       var lg = sg.filter(function (x) { return x > cut; });
       for (k = 1; k < lg.length; k++) if (lg[k] > lg[k - 1] * 1.7) { cut2 = (lg[k] + lg[k - 1]) / 2; break; }
@@ -5874,12 +5892,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           var slash = others.some(function (o) { return o.cx > prev.x1 && o.cx < m.x0 && Math.abs(o.cy - r.cy) < Hm * 2; });
           parts.push(slash || gp > cut2 ? '/' : gp > cut ? ' ' : '');
         }
-        parts.push(m.w / m.h >= 1.8 ? '-' : '.');
+        parts.push(m.dash ? '-' : '.');
       });
       if (rtl) parts.reverse();
       return parts.join('').replace(/\//g, ' / ').replace(/ +/g, ' ').trim();
     }
-    var ltr = rows.map(function (r) { return rowCode(r, false); }).join(' / '), rtl = rows.map(function (r) { return rowCode(r, true); }).join(' / ');
+    var lc = rows.map(function (r) { return rowCode(r, false); }), rc = rows.map(function (r) { return rowCode(r, true); });
+    var J = lc.some(function (x) { return x.indexOf('/') >= 0; }) ? ' ' : ' / ';   // words marked with slashes: a line break is just the text wrapping, often mid-word
+    var ltr = lc.join(J), rtl = rc.join(J);
     var a1 = best(ltr, lastLang), a2 = best(rtl, lastLang);
     var hebLike = function (r) { return r.l !== 'latin' ? 1 : 0; };
     // right-to-left reading wins for Hebrew and Arabic when it reads at least as well
