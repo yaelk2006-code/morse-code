@@ -3875,8 +3875,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
     var Y = (m.scrollTop || 0) - m.getBoundingClientRect().top;   // page positions: the same whether the menu is scrolled or not
     var lift = parseFloat(wrap.dataset.lift || '0'), ly = parseFloat(h1.dataset.ly || '0');
-    var fb = gf.getBoundingClientRect().bottom + Y + lift * mz;   // where the field would end with no lift
-    var S = Math.max(0, Math.min(140 * mz, fb + 16 * mz - m.clientHeight)) / mz;
+    var cu = $('#custom') || gf, cr0 = cu.getBoundingClientRect();
+    var fm = (cr0.top + cr0.bottom) / 2 + Y + lift * mz;   // the middle of the typing line, with no lift
+    var S = Math.max(-220 * mz, Math.min(140 * mz, fm + 10 * mz - m.clientHeight)) / mz;   // the screen ends halfway through the typing line: plainly there is more below
     if (Math.abs(S - lift) > .5) { wrap.style.marginTop = (-S).toFixed(1) + 'px'; wrap.dataset.lift = S.toFixed(1); }
     var hr = h1.getBoundingClientRect(), dr = dot.getBoundingClientRect(), cTop = dl.getBoundingClientRect().top;
     var top0 = dr.top - ly * mz + Y, bot0 = hr.top - ly * mz + 202 * mz + Y, cards = cTop + Y;
