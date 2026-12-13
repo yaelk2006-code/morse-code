@@ -1728,8 +1728,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* computer: the full-screen button stays in its corner all the time, also after scrolling */
 @media (hover: hover) and (min-width: 761px) { .app.in-menu.scrolled #fsBtn { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; } }
 
-/* computer: the full-screen button sits just above the edit pencil, bottom left, where the pencil already shows */
-@media (hover: hover) and (min-width: 761px) { body #fsBtn { top: auto !important; bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 58px) !important; left: max(16px, env(safe-area-inset-left, 0px)) !important; right: auto !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -6103,19 +6101,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 })();
 </script>
 
-<script>
-/* computer: whatever else happens, the full-screen button stays in its corner (hidden only during a game or while already in full screen) */
-(function () {
-  var b = document.getElementById('fsBtn'), app = document.querySelector('.app'); if (!b || !app) return;
-  function desk() { return window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 760; }
-  function keep() {
-    var off = !desk() || app.classList.contains('in-play') || b.classList.contains('fs-on') || !!(document.fullscreenElement || document.webkitFullscreenElement) || !document.getElementById('menu') || document.getElementById('menu').hidden;
-    if (off) { if (b.style.getPropertyValue('display')) { b.style.removeProperty('display'); b.style.removeProperty('opacity'); b.style.removeProperty('visibility'); } return; }
-    if (b.style.getPropertyValue('display') !== 'flex') { b.style.setProperty('display', 'flex', 'important'); b.style.setProperty('opacity', '1', 'important'); b.style.setProperty('visibility', 'visible', 'important'); b.style.setProperty('pointer-events', 'auto', 'important'); }
-  }
-  keep(); setInterval(keep, 800); window.addEventListener('resize', keep); document.addEventListener('fullscreenchange', function () { setTimeout(keep, 50); });
-})();
-</script>
+
 
 <script>
 /* computer: the F key also switches full screen (not while typing) */
@@ -6130,6 +6116,36 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       else if (de.requestFullscreen || de.webkitRequestFullscreen) (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
     } catch (er) {}
   });
+})();
+</script>
+
+<button type="button" id="fsBig" aria-label="מסך מלא" data-tip="מסך מלא"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<style>
+#fsBig { position: fixed; z-index: 2147483000; display: none; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid #5E3F2E; background: #EAEA94; color: #5E3F2E; cursor: pointer; }
+#fsBig:hover { background: #5E3F2E; color: #EAEA94; }
+@media (hover: hover) and (min-width: 761px) { #fsBig { display: grid; } }
+html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in full screen: no pencil, no full-screen button */
+#fsBig.off { display: none !important; }
+</style>
+<script>
+/* a plain full-screen button that sits on the page itself (outside everything else), top left, on computers */
+(function () {
+  var b = document.getElementById('fsBig'), de = document.documentElement; if (!b) return;
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function upd() {
+    var app = document.querySelector('.app'), m = document.getElementById('menu');
+    b.classList.toggle('off', isFs() || (app && app.classList.contains('in-play')) || !m || m.hidden);
+    var old = document.getElementById('fsBtn'); if (old) old.style.setProperty('display', 'none', 'important');   // one button only
+    de.classList.toggle('is-fs', isFs());
+    var e = document.getElementById('editBtn');   // just above the pencil, the same size
+    if (e && e.offsetWidth) { var r = e.getBoundingClientRect(), v = [r.width, r.left, innerHeight - r.top + 12].map(function (n) { return Math.round(n) + 'px'; });
+      if (b.style.width !== v[0]) { b.style.width = b.style.height = v[0]; } if (b.style.left !== v[1]) b.style.left = v[1]; if (b.style.bottom !== v[2]) b.style.bottom = v[2]; b.style.top = 'auto'; }
+  }
+  b.addEventListener('click', function () {
+    try { var f = de.requestFullscreen || de.webkitRequestFullscreen; if (f) { var r = f.call(de); if (r && r.catch) r.catch(function () {}); } } catch (e) {}
+  });
+  document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd);
+  upd(); setInterval(upd, 500);
 })();
 </script>
 
