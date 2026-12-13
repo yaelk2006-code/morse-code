@@ -3549,6 +3549,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     fitIntro(); setTimeout(fitIntro, 350); setTimeout(fitIntro, 1100); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIntro);
     requestAnimationFrame(function () { requestAnimationFrame(function () { story.classList.add('show'); }); });
     runMatrix(150);
+    // a safety net: whatever happened just before (a peek that was closing, a busy screen), the text, the logo and the ^ end up visible
+    setTimeout(function () {
+      var ov = $('#intro'); if (ov.hidden || ov.classList.contains('out')) return;
+      story.classList.add('show');
+      var card = ov.querySelector('.intro-inner');
+      [].forEach.call(card.querySelectorAll(':scope > *'), function (k) { k.getAnimations && k.getAnimations().forEach(function (a) { if (a.effect && a.effect.getComputedTiming && a.playState !== 'running') a.cancel(); }); if (parseFloat(getComputedStyle(k).opacity) < .5) k.style.opacity = '1'; });
+      if (parseFloat(getComputedStyle(story).opacity) < .5) story.style.opacity = '1';
+    }, 1700);
   }
   function reducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   // distance from the middle of the card to the middle of the blinking dot
@@ -3569,6 +3577,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     card.getAnimations && card.getAnimations().forEach(function (a) { a.cancel(); });
     card.querySelectorAll(':scope > *').forEach(function (k) { k.getAnimations && k.getAnimations().forEach(function (a) { a.cancel(); }); });   // reopened mid-close: bring the text back too
     el.classList.remove('out'); el.scrollTop = 0; el.hidden = false;
+    card.querySelectorAll(':scope > *').forEach(function (k) { k.style.opacity = ''; }); var st0 = $('#story'); if (st0) st0.style.opacity = '';
     buildIntro();
     if (card.animate && !reducedMotion()) {   // the message fades in softly: no jump, just a slow dissolve into focus
       card.animate([{ opacity: 0, transform: 'translateY(22px) scale(.985)' }, { opacity: 1, offset: .16 }, { opacity: 1, transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.22,.9,.3,1)' });   // a soft arrival: it glides up into place
