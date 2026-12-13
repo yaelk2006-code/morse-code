@@ -1781,13 +1781,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="rs-body" data-m="eyes">
       <p class="rs-code" dir="ltr">– ––– ·–· – ··– ·–· ·</p>
       <p class="rs-k">מורס בדממה</p>
-      <h3>תחת אש</h3>
+      <h3>תפסיק לסנוור אותי!</h3>
       <p>ב־2 במאי 1966 צולם ג׳רמיה דנטון, טייס בצי האמריקאי שהיה שבוי בצפון וייטנאם, בראיון תעמולה. בזמן שענה על השאלות הוא העמיד פנים שהאורות מסנוורים אותו, ומצמץ שוב ושוב בקוד מורס מילה אחת: <bdi dir="ltr">TORTURE</bdi>, עינויים. המודיעין של הצי פענח את המצמוצים, וזו הייתה ההוכחה הברורה הראשונה לכך שהשבויים האמריקאים עוברים עינויים.</p>
       </div>
       <div class="rs-body" data-m="hands">
       <p class="rs-code" dir="ltr">··–· ·–·· ·– ––·</p>
       <p class="rs-k">מורס בדממה</p>
-      <h3>דגל אחד</h3>
+      <h3>הדגל בידי!</h3>
       <p>ב־1856 הציע אלברט מאייר, רופא בצבא האמריקאי, לאותת בדגל אחד בלבד: מנופפים בו ימינה או שמאלה, ומרצף התנועות נבנות אותיות. השיטה קיבלה את הכינוי ״וויגוואג״, ושני הצדדים השתמשו בה במלחמת האזרחים האמריקאית.</p>
       <p>ב־1912 אימץ הצבא האמריקאי לאיתות הזה את קוד מורס הבינלאומי: תנועה ימינה היא נקודה, ותנועה שמאלה היא קו. כך עברו מסרים בין גבעות ובין ספינות, בלי חוט ובלי צליל.</p>
       <p>התנועות עצמן לא קבועות: כל תנועה יכולה להיות נקודה או קו, כל עוד השולח והמקבל קבעו אותה מראש. כאן, למשל, אגרוף הוא נקודה ויד שטוחה לצד היא קו.</p>
@@ -1795,7 +1795,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="rs-body" data-m="light">
       <p class="rs-code" dir="ltr">··· ––– ···</p>
       <p class="rs-k">מורס בדממה</p>
-      <h3>אור בים</h3>
+      <h3>(מגדל)אור</h3>
       <p>הבהוב קצר הוא נקודה, והבהוב ארוך הוא קו.</p>
       <p>בים מאותתים כך: ספינות מעבירות זו לזו מורס בהבהובים של פנס איתות, בלי קשר רדיו. כך אפשר לדבר מספינה לספינה גם כשצריך לשמור על שקט ברדיו.</p>
       </div>
@@ -6315,7 +6315,7 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 }
 
 @media (min-width: 761px) {
-  #menu #physBox #physLede { margin: 0 0 -2px !important; line-height: 1.2 !important; }
+  #menu #physBox #physLede { margin: 0 0 3px !important; line-height: 1.2 !important; font: 500 12px/1.2 var(--mono) !important; letter-spacing: .1em !important; color: var(--mute) !important; }
   #menu #physBox #h-phys { margin: 0 0 14px !important; line-height: 1.1 !important; }
   #menu #physBox .phys-txt { margin: 0 auto 15px !important; }
 }
@@ -6361,7 +6361,7 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 <script>
 /* the line in "Morse without sound" reads at the size of its explanation line just above it */
 (function () {
-  function fit() { var l = document.getElementById('physLede'), t = document.getElementById('physTxt'); if (!l || !t || !l.offsetWidth) return; var f = getComputedStyle(l).fontSize; if (t.style.fontSize !== f) t.style.fontSize = f; }
+  function fit() { var l = document.getElementById('revLede') || document.getElementById('physLede'), t = document.getElementById('physTxt'); if (!l || !t || !l.offsetWidth) return; var f = getComputedStyle(l).fontSize; if (t.style.fontSize !== f) t.style.fontSize = f; }
   setInterval(fit, 700); window.addEventListener('resize', function () { setTimeout(fit, 150); }); setTimeout(fit, 300);
 })();
 </script>
