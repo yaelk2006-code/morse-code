@@ -4819,11 +4819,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   var rzT = 0;
   window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (!$('#menu').hidden) runDots($('#menuMatrix'), LOGO, 0); }, 250); });
   var canHover = !!(window.matchMedia && matchMedia('(hover: hover)').matches);
+  // the hover peek is calm: the mouse has to rest on the dot a moment to open it, and a quick wobble at the dot's edge neither closes nor reopens it
+  var peekIn = 0, peekOut = 0, peekQuietUntil = 0;
   $('#infoDot').addEventListener('mouseenter', function () {
     if (!canHover || (G && G.state === 'play') || document.querySelector('.app').classList.contains('editing')) return;
-    openIntro(true, true);
+    clearTimeout(peekOut);
+    if (preview || Date.now() < peekQuietUntil) return;
+    clearTimeout(peekIn); peekIn = setTimeout(function () { openIntro(true, true); }, 220);
   });
-  $('#infoDot').addEventListener('mouseleave', function () { if (preview) closeIntro(true); });
+  $('#infoDot').addEventListener('mouseleave', function () {
+    clearTimeout(peekIn);
+    if (!preview) return;
+    clearTimeout(peekOut); peekOut = setTimeout(function () { if (preview && !$('#infoDot').matches(':hover')) { closeIntro(true); peekQuietUntil = Date.now() + 1100; } }, 260);
+  });
   $('#infoDot').addEventListener('click', function () {
     if (preview) {   // a click makes the open window stay
       var el = $('#intro'), card = el.querySelector('.intro-inner');
