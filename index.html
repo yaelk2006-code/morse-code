@@ -2479,12 +2479,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       cur = i;
       clearTimeout(fitHT); if (window.matchMedia && matchMedia('(hover: none)').matches) fitHT = setTimeout(function () { if (typeof fitPickH === 'function') fitPickH(); }, 320);
       thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-      if (!animate || reducedMotion()) { render(i); return; }
+      if (!animate || reducedMotion()) { render(i); [20, 160, 450].forEach(function (t) { setTimeout(function () { if (window.__buttonsEven) window.__buttonsEven(); }, t); }); return; }
       tickSound(i);
       clearTimeout(swapT);
       view.classList.add('leaving');
       swapT = setTimeout(function () {
-        render(cur);
+        render(cur); [20, 160, 450].forEach(function (t) { setTimeout(function () { if (window.__buttonsEven) window.__buttonsEven(); }, t); });   // the Practice button keeps the one shared size for every telegram
         view.classList.remove('leaving'); view.classList.remove('swap'); void view.offsetWidth; view.classList.add('swap');
       }, 90);
     }
@@ -3785,6 +3785,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // computer: the saved layout scales each section differently, so the same 26px title came out at three sizes.
   // Here every section title is set to one on-screen size, every lede line to another, and each lede sits just under its title.
   // the main buttons end up the same size on screen, whatever box each one sits in
+  window.__buttonsEven = function () { buttonsEven(); };
   function buttonsEven() {
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
     ['#daily > button', '#menu .view .v-actions .btn', '#genForm button[type="submit"]', '#tblMode', '#physBtn'].forEach(function (sel) {
@@ -5089,7 +5090,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }
     function keyEl(k) {              // the element a stored key points to (null when it belongs to another telegram)
       var i = k.indexOf('|');
-      if (i > 0) { if (decodeURIComponent(k.slice(0, i)) !== tid()) return null; k = k.slice(i + 1); }
+      if (i > 0) { if (decodeURIComponent(k.slice(0, i)) !== tid()) return null; k = k.slice(i + 1); var re = resolve(k); return re && !inView(re) ? null : re; }   // the Practice button is one shared element: a telegram's own setting never resizes it
       return resolve(k);
     }
     function zdef(b) { return b.t === 'text' ? 5 : -1; }
@@ -6227,7 +6228,7 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 })();
 </script>
 
-<button type="button" id="fsExit" aria-label="יציאה ממסך מלא">✕&nbsp;&nbsp;יציאה ממסך מלא</button>
+<button type="button" id="fsExit" aria-label="יציאה ממסך מלא">יציאה ממסך מלא</button>
 <style>
 #fsExit { position: fixed; z-index: 2147483001; top: 14px; left: 50%; transform: translate(-50%, -90px); height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: #5E3F2E; color: #EAEA94; font: 500 16px/1 NarkissRuti, "KB Sharp", system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.3); transition: transform .28s cubic-bezier(.2,.8,.2,1); display: none; }
 html.is-fs #fsExit { display: block; }
@@ -6238,9 +6239,9 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 @media (max-width: 760px), (hover: none) and (pointer: coarse) { #editBtn, .edit-btn { display: none !important; } }
 
 /* "build words": a light button on the dark table; while building it turns brown with a light outline, as it was */
-#tableBox #tblMode { background: #F4F1D6 !important; color: var(--strong) !important; border-color: #F4F1D6 !important; }
-#tableBox #tblMode[aria-pressed="true"] { background: transparent !important; color: var(--bg) !important; border-color: var(--bg) !important; }
-@media (hover: hover) and (pointer: fine) { #tableBox #tblMode:hover { background: #fff !important; filter: none; } #tableBox #tblMode[aria-pressed="true"]:hover { background: rgba(255,255,255,.12) !important; } }
+#tableBox #tblMode { background: #DCCFA6 !important; color: var(--strong) !important; border: 2px solid var(--bg) !important; transition: background-color .18s ease, color .18s ease; }   /* beige, with a yellow outline */
+#tableBox #tblMode[aria-pressed="true"] { background: transparent !important; color: var(--bg) !important; border-color: var(--bg) !important; }   /* while building: brown, the same yellow outline */
+@media (hover: hover) and (pointer: fine) { #tableBox #tblMode:hover { background: transparent !important; color: var(--bg) !important; filter: none !important; } #tableBox #tblMode[aria-pressed="true"]:hover { background: rgba(234,234,148,.12) !important; } }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
