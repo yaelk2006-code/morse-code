@@ -3912,7 +3912,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (window.matchMedia && matchMedia('(max-width: 760px)').matches) return;
     var pk = document.querySelector('#menu .wrap > section:has(.picker)'); if (!rv || !pk || !pk.offsetWidth) return;
     var k = rv.offsetWidth ? rv.getBoundingClientRect().width / rv.offsetWidth : 1, pr = pk.getBoundingClientRect();
-    var w = (pr.width / k).toFixed(1) + 'px'; if (rv.style.width !== w) { rv.style.width = w; rv.style.boxSizing = 'border-box'; rv.style.maxWidth = 'none'; }
+    var w = (pr.width / k).toFixed(1) + 'px'; if (Math.abs((parseFloat(rv.style.width) || 0) - parseFloat(w)) > 2) { rv.style.width = w; rv.style.boxSizing = 'border-box'; rv.style.maxWidth = 'none'; }   // only a real change: a pixel either way would set the boxes rocking
     if (rv.style.marginLeft !== 'auto') { rv.style.marginLeft = 'auto'; rv.style.marginRight = 'auto'; }   // centred like the boxes around it: no measuring, so no jumping
   }
   function revFieldFit() {   // the dots-and-dashes field: the same width and height as the free-telegram field above
@@ -6258,6 +6258,9 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 #tableBox #tblMode { background: #F1EDC4 !important; color: var(--strong) !important; border: 2px solid var(--bg) !important; transition: background-color .18s ease, color .18s ease; }
 #tableBox #tblMode[aria-pressed="true"] { background: transparent !important; color: var(--bg) !important; border-color: var(--bg) !important; }
 @media (hover: hover) and (pointer: fine) { #tableBox #tblMode:hover { background: transparent !important; color: var(--bg) !important; filter: none !important; } #tableBox #tblMode[aria-pressed="true"]:hover { background: rgba(234,234,148,.12) !important; } }
+
+/* the page keeps the room for its scrollbar always, so a bar that comes and goes (Windows) can never make the boxes swing sideways */
+#menu { scrollbar-gutter: stable; }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
