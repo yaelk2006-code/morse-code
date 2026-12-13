@@ -6126,6 +6126,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (hover: hover) and (min-width: 761px) { #fsBig { display: grid; } }
 html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in full screen: no pencil, no full-screen button */
 #fsBig.off { display: none !important; }
+
+/* computer: the camera's tabs, exit and action buttons share the site's button size (they grow and shrink with the screen like the rest) */
+@media (hover: hover) and (min-width: 761px) {
+  #revLiveOv .rev-modes, #revLiveOv .rev-live-x, #revLiveOv .rev-live-acts { zoom: var(--mz, 1); }
+  #revLiveOv .rev-modes { padding: 4px !important; }
+  #revLiveOv .rev-modes button { height: 40px !important; padding: 0 20px !important; font-size: 16px !important; }
+  #revLiveOv .rev-live-x { height: 48px !important; font-size: 16px !important; }
+  #revLiveOv .rev-live-acts .btn { height: 48px !important; min-width: 98px !important; padding: 0 18px !important; font-size: 16px !important; border-radius: 14px !important; }
+}
+
+@media (hover: hover) and (min-width: 761px) {
+  #revLiveOv .rev-hand-help { top: calc(34px + 60px * var(--mz, 1)) !important; }
+  #revLiveOv.phys .rev-live-out { bottom: calc(44px + 58px * var(--mz, 1)) !important; }
+  #revLiveOv.phys .rev-out-x { zoom: var(--mz, 1); }
+}
 </style>
 <script>
 /* a plain full-screen button that sits on the page itself (outside everything else), top left, on computers */
@@ -6134,7 +6149,8 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function upd() {
     var app = document.querySelector('.app'), m = document.getElementById('menu');
-    b.classList.toggle('off', isFs() || (app && app.classList.contains('in-play')) || !m || m.hidden);
+    var cam = document.getElementById('revLiveOv');
+    b.classList.toggle('off', isFs() || (app && app.classList.contains('in-play')) || !m || m.hidden || (cam && !cam.hidden));   // not over the camera either
     var old = document.getElementById('fsBtn'); if (old) old.style.setProperty('display', 'none', 'important');   // one button only
     de.classList.toggle('is-fs', isFs());
     var e = document.getElementById('editBtn');   // just above the pencil, the same size
