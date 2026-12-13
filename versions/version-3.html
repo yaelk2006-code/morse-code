@@ -6181,3 +6181,29 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 })();
 </script>
 
+<script>
+/* turning the phone between upright and sideways switches between the phone and the computer layouts; each leaves its own measurements on the page,
+   so once the menu is on screen again the page simply starts fresh in the new layout (never in the middle of a game or the camera) */
+(function () {
+  if (!window.matchMedia) return;
+  var mq = matchMedia('(max-width: 760px)'), was = mq.matches, pending = false;
+  function calm() {
+    var m = document.getElementById('menu'), cam = document.getElementById('revLiveOv'), app = document.querySelector('.app');
+    return m && !m.hidden && (!cam || cam.hidden) && !(app && app.classList.contains('in-play')) && !document.querySelector('.app.editing');
+  }
+  function check() {
+    if (mq.matches !== was) { pending = true; }
+    if (pending && calm()) { try { sessionStorage.setItem('morse-relayout-y', String((document.getElementById('menu') || {}).scrollTop || 0)); } catch (e) {} location.reload(); }
+  }
+  if (mq.addEventListener) mq.addEventListener('change', function () { setTimeout(check, 250); }); else if (mq.addListener) mq.addListener(function () { setTimeout(check, 250); });
+  setInterval(function () { if (pending) check(); }, 700);
+  // after such a fresh start: no opening message again, and back to the same place on the page
+  var y = null; try { y = sessionStorage.getItem('morse-relayout-y'); sessionStorage.removeItem('morse-relayout-y'); } catch (e) {}
+  if (y !== null) {
+    var close = function () { var i = document.getElementById('intro'); if (i && !i.hidden && !i.classList.contains('out')) { var x = document.getElementById('introX'); if (x) x.click(); } };
+    [50, 300, 700].forEach(function (t) { setTimeout(close, t); });
+    setTimeout(function () { var m = document.getElementById('menu'); if (m) m.scrollTop = +y || 0; }, 1300);
+  }
+})();
+</script>
+
