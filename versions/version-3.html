@@ -4969,7 +4969,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         requestAnimationFrame(frame);
       })(t0);
     }
-    window.__sealPlay = function () { token++; played = false; clear(); place(); arm(); run(); };   // called once About has fully opened
+    window.__sealPlay = function () { token++; played = false; clear(); if (window.__sealFit) window.__sealFit(); place(); arm(); run(); };   // called once About has fully opened
     function arm() { if (played || reducedMotion()) return; var g = geom(); if (g.far > 0) pose(0, g.up, DOT, 0, GUT, 0); }
     window.addEventListener('resize', place);
     setTimeout(place, 0); window.addEventListener('load', place);
@@ -6274,6 +6274,26 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   b.addEventListener('click', function () { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} hide(); });
   document.addEventListener('fullscreenchange', function () { document.documentElement.classList.toggle('is-fs', isFs()); if (!isFs()) hide(); });
   document.addEventListener('webkitfullscreenchange', function () { document.documentElement.classList.toggle('is-fs', isFs()); if (!isFs()) hide(); });
+})();
+</script>
+
+<script>
+/* About: the Bezalel seal sits exactly midway between the box's edge and the text */
+(function () {
+  function fit() {
+    var box = document.getElementById('about'), seal = document.getElementById('aboutSeal'), logo = document.getElementById('aboutLogo'); if (!box || !seal || !logo || !box.offsetWidth) return;
+    var a = box.getBoundingClientRect(), rtl = document.querySelector('.app').getAttribute('dir') === 'rtl';
+    var tr = rtl ? -1e9 : 1e9;
+    ['aboutP1', 'aboutP2'].forEach(function (id) { var p = document.getElementById(id); if (!p) return; var rg = document.createRange(); rg.selectNodeContents(p); [].forEach.call(rg.getClientRects(), function (q) { tr = rtl ? Math.max(tr, q.right) : Math.min(tr, q.left); }); });
+    if (!isFinite(tr) || Math.abs(tr) > 1e8) return;
+    var cur = parseFloat(seal.dataset.mx || '0'), k = box.offsetWidth ? a.width / box.offsetWidth : 1;
+    var s = seal.getBoundingClientRect(); if (!s.width) return;   // the seal's own resting place (the rolling logo moves inside it)
+    var mid = rtl ? (a.right + tr) / 2 : (a.left + tr) / 2, c = (s.left + s.right) / 2, nx = cur + (mid - c) / k;
+    if (Math.abs(nx - cur) > .5) { seal.style.translate = nx.toFixed(1) + 'px 0'; seal.dataset.mx = nx.toFixed(1); }
+  }
+  window.__sealFit = fit;
+  setInterval(function () { var ab = document.getElementById('aboutBox'); if (ab && ab.open && !document.hidden) fit(); }, 400);
+  window.addEventListener('resize', function () { setTimeout(fit, 120); });
 })();
 </script>
 
