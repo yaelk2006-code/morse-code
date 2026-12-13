@@ -1727,6 +1727,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* computer: the full-screen button stays in its corner all the time, also after scrolling */
 @media (hover: hover) and (min-width: 761px) { .app.in-menu.scrolled #fsBtn { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; } }
+
+/* computer: the full-screen button sits just above the edit pencil, bottom left, where the pencil already shows */
+@media (hover: hover) and (min-width: 761px) { body #fsBtn { top: auto !important; bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 58px) !important; left: max(16px, env(safe-area-inset-left, 0px)) !important; right: auto !important; } }
 </style>
 
 <div class="app" lang="he" dir="rtl">
@@ -6111,6 +6114,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (b.style.getPropertyValue('display') !== 'flex') { b.style.setProperty('display', 'flex', 'important'); b.style.setProperty('opacity', '1', 'important'); b.style.setProperty('visibility', 'visible', 'important'); b.style.setProperty('pointer-events', 'auto', 'important'); }
   }
   keep(); setInterval(keep, 800); window.addEventListener('resize', keep); document.addEventListener('fullscreenchange', function () { setTimeout(keep, 50); });
+})();
+</script>
+
+<script>
+/* computer: the F key also switches full screen (not while typing) */
+(function () {
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'f' && e.key !== 'F' && e.key !== 'כ')) return;
+    var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var app = document.querySelector('.app'); if (app && app.classList.contains('in-play')) return;
+    var de = document.documentElement;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (de.requestFullscreen || de.webkitRequestFullscreen) (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+    } catch (er) {}
+  });
 })();
 </script>
 
