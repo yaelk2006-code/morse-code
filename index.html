@@ -6144,6 +6144,12 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 
 /* phone (also opened from the home screen, where the clock and the island sit over the page): the camera's top buttons stay below them, and the camera fills the screen to the very bottom */
 #revLiveOv { bottom: auto !important; height: 100vh; height: 100lvh; }
+/* opened from the home screen, iPhone makes the page one status-bar shorter than the screen: stretch it back so nothing yellow is left at the bottom */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html { height: calc(100vh + env(safe-area-inset-top, 0px)); }
+  html body, html .app { height: 100%; }
+  #revLiveOv { height: calc(100vh + env(safe-area-inset-top, 0px)) !important; }
+}
 @media (max-width: 760px) {
   #revLiveOv .rev-live-x { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; right: calc(env(safe-area-inset-right, 0px) + 16px) !important; }
   #revLiveOv .rev-modes { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; }
