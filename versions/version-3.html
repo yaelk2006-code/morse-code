@@ -1782,14 +1782,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="rs-code" dir="ltr">– ––– ·–· – ··– ·–· ·</p>
       <p class="rs-k">מורס בדממה</p>
       <h3>תחת אש</h3>
-      <p>מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא במצמוץ של עין, בתנועה של יד או בהבהוב של פנס.</p>
       <p>ב־2 במאי 1966 צולם ג׳רמיה דנטון, טייס בצי האמריקאי שהיה שבוי בצפון וייטנאם, בראיון תעמולה. בזמן שענה על השאלות הוא העמיד פנים שהאורות מסנוורים אותו, ומצמץ שוב ושוב בקוד מורס מילה אחת: <bdi dir="ltr">TORTURE</bdi>, עינויים. המודיעין של הצי פענח את המצמוצים, וזו הייתה ההוכחה הברורה הראשונה לכך שהשבויים האמריקאים עוברים עינויים.</p>
       </div>
       <div class="rs-body" data-m="hands">
       <p class="rs-code" dir="ltr">··–· ·–·· ·– ––·</p>
       <p class="rs-k">מורס בדממה</p>
       <h3>דגל אחד</h3>
-      <p>מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא גם בתנועה של יד.</p>
       <p>ב־1856 הציע אלברט מאייר, רופא בצבא האמריקאי, לאותת בדגל אחד בלבד: מנופפים בו ימינה או שמאלה, ומרצף התנועות נבנות אותיות. השיטה קיבלה את הכינוי ״וויגוואג״, ושני הצדדים השתמשו בה במלחמת האזרחים האמריקאית.</p>
       <p>ב־1912 אימץ הצבא האמריקאי לאיתות הזה את קוד מורס הבינלאומי: תנועה ימינה היא נקודה, ותנועה שמאלה היא קו. כך עברו מסרים בין גבעות ובין ספינות, בלי חוט ובלי צליל.</p>
       </div>
@@ -1797,7 +1795,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <p class="rs-code" dir="ltr">··· ––– ···</p>
       <p class="rs-k">מורס בדממה</p>
       <h3>אור בים</h3>
-      <p>מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא גם בהבהוב של פנס: הבהוב קצר הוא נקודה, והבהוב ארוך הוא קו.</p>
+      <p>הבהוב קצר הוא נקודה, והבהוב ארוך הוא קו.</p>
       <p>בים מאותתים כך: ספינות מעבירות זו לזו מורס בהבהובים של פנס איתות, בלי קשר רדיו. כך אפשר לדבר מספינה לספינה גם כשצריך לשמור על שקט ברדיו.</p>
       </div>
     </div>
@@ -1931,6 +1929,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <section class="section phys" id="physBox" aria-labelledby="h-phys">
           <h2 id="h-phys">מורס ללא קול</h2>
           <p class="sec-lede" id="physLede">תרגלו פיזית את קוד מורס</p>
+          <p class="phys-txt" id="physTxt">מורס לא חייב להיות בצורת הקשה. הוא יכול להתבטא במצמוץ של עין, בתנועה של יד או בהבהוב של פנס.</p>
           <div class="phys-row"><button type="button" class="btn" id="physBtn">התחלה</button></div>
         </section>
         <section class="section rev" id="revBox" aria-labelledby="h-rev">
@@ -6287,6 +6286,11 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 
 #revStory .rs-body { display: none; }
 #revStory[data-m="eyes"] .rs-body[data-m="eyes"], #revStory[data-m="hands"] .rs-body[data-m="hands"], #revStory[data-m="light"] .rs-body[data-m="light"] { display: block; }
+
+/* "Morse without sound": the line about blinking, hands and light sits in the card, under its explanation */
+#menu #physBox .phys-txt { margin: 0 0 16px; font: 400 15px/1.7 "KB Soft", "KB Sharp", monospace; color: var(--strong); opacity: .85; text-align: right; max-width: 44ch; }
+@media (min-width: 761px) { #menu #physBox .phys-txt { text-align: center; margin-inline: auto; max-width: 62ch; } }
+#menu #physLede { margin-bottom: 8px !important; }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
@@ -6323,6 +6327,14 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   window.__sealFit = fit;
   setInterval(function () { var ab = document.getElementById('aboutBox'); if (ab && ab.open && !document.hidden) fit(); }, 400);
   window.addEventListener('resize', function () { setTimeout(fit, 120); });
+})();
+</script>
+
+<script>
+/* the line in "Morse without sound" reads at the size of its explanation line just above it */
+(function () {
+  function fit() { var l = document.getElementById('physLede'), t = document.getElementById('physTxt'); if (!l || !t || !l.offsetWidth) return; var f = getComputedStyle(l).fontSize; if (t.style.fontSize !== f) t.style.fontSize = f; }
+  setInterval(fit, 700); window.addEventListener('resize', function () { setTimeout(fit, 150); }); setTimeout(fit, 300);
 })();
 </script>
 
