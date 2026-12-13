@@ -6236,6 +6236,11 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 
 /* phone: no edit pencil at all */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) { #editBtn, .edit-btn { display: none !important; } }
+
+/* "build words": a light button on the dark table; while building it turns brown with a light outline, as it was */
+#tableBox #tblMode { background: #F4F1D6 !important; color: var(--strong) !important; border-color: #F4F1D6 !important; }
+#tableBox #tblMode[aria-pressed="true"] { background: transparent !important; color: var(--bg) !important; border-color: var(--bg) !important; }
+@media (hover: hover) and (pointer: fine) { #tableBox #tblMode:hover { background: #fff !important; filter: none; } #tableBox #tblMode[aria-pressed="true"]:hover { background: rgba(255,255,255,.12) !important; } }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
