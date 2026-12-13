@@ -6141,6 +6141,16 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   #revLiveOv.phys .rev-live-out { bottom: calc(44px + 58px * var(--mz, 1)) !important; }
   #revLiveOv.phys .rev-out-x { zoom: var(--mz, 1); }
 }
+
+/* phone (also opened from the home screen, where the clock and the island sit over the page): the camera's top buttons stay below them, and the camera fills the screen to the very bottom */
+#revLiveOv { bottom: auto !important; height: 100vh; height: 100lvh; }
+@media (max-width: 760px) {
+  #revLiveOv .rev-live-x { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; right: calc(env(safe-area-inset-right, 0px) + 16px) !important; }
+  #revLiveOv .rev-modes { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; }
+  #revLiveOv .rev-hand-help, #revLiveOv .rev-help-dot { top: calc(env(safe-area-inset-top, 0px) + 76px) !important; }
+  #revLiveOv .rev-live-acts { bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) !important; }
+  #revLiveOv .rev-live-out { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) !important; }
+}
 </style>
 <script>
 /* a plain full-screen button that sits on the page itself (outside everything else), top left, on computers */
