@@ -6217,3 +6217,28 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 })();
 </script>
 
+<button type="button" id="fsExit" aria-label="יציאה ממסך מלא">✕&nbsp;&nbsp;יציאה ממסך מלא</button>
+<style>
+#fsExit { position: fixed; z-index: 2147483001; top: 14px; left: 50%; transform: translate(-50%, -90px); height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: #5E3F2E; color: #EAEA94; font: 500 16px/1 NarkissRuti, "KB Sharp", system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.3); transition: transform .28s cubic-bezier(.2,.8,.2,1); display: none; }
+html.is-fs #fsExit { display: block; }
+html.is-fs #fsExit.show { transform: translate(-50%, 0); }
+#fsExit:hover { filter: brightness(1.15); }
+</style>
+<script>
+/* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
+(function () {
+  var b = document.getElementById('fsExit'), t = 0; if (!b) return;
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function hide() { b.classList.remove('show'); }
+  document.addEventListener('mousemove', function (e) {
+    if (!isFs()) return;
+    if (e.clientY < 48) { b.classList.add('show'); clearTimeout(t); t = setTimeout(function () { if (!b.matches(':hover')) hide(); }, 2600); }
+    else if (e.clientY > 140 && !b.matches(':hover')) { clearTimeout(t); t = setTimeout(hide, 400); }
+  });
+  b.addEventListener('mouseleave', function () { clearTimeout(t); t = setTimeout(hide, 900); });
+  b.addEventListener('click', function () { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} hide(); });
+  document.addEventListener('fullscreenchange', function () { document.documentElement.classList.toggle('is-fs', isFs()); if (!isFs()) hide(); });
+  document.addEventListener('webkitfullscreenchange', function () { document.documentElement.classList.toggle('is-fs', isFs()); if (!isFs()) hide(); });
+})();
+</script>
+
