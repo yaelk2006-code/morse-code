@@ -6071,3 +6071,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 })();
 </script>
 
+<script>
+/* the ^ of the opening message sits exactly halfway between the top edge and the first line of text */
+(function () {
+  var x = document.getElementById('introX'), box = x && x.closest('.intro-inner'); if (!box) return;
+  function fit() {
+    var sv = x.querySelector('svg'); if (!sv || !x.offsetParent) return;
+    var p = [].filter.call(box.querySelectorAll('p'), function (e) { return e.getBoundingClientRect().height && e.textContent.trim(); })[0]; if (!p) return;
+    var rg = document.createRange(); rg.selectNodeContents(p); var line = rg.getClientRects()[0]; if (!line) return;
+    var br = box.getBoundingClientRect(), k = box.offsetHeight ? br.height / box.offsetHeight : 1;
+    var xr = x.getBoundingClientRect(), sr = sv.getBoundingClientRect(), inner = (sr.top + sr.height / 2) - xr.top;   // where the sign sits inside its button
+    var mid = (br.top + line.top) / 2, top = (mid - br.top) / k - inner / k;
+    var v = Math.max(4, top).toFixed(1) + 'px'; if (x.style.getPropertyValue('top') !== v) x.style.setProperty('top', v, 'important');
+  }
+  [0, 200, 600, 1200].forEach(function (t) { setTimeout(fit, t); }); window.addEventListener('resize', function () { setTimeout(fit, 60); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+
