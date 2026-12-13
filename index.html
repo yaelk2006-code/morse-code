@@ -3519,6 +3519,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     story.style.fontSize = ''; mx.style.height = ''; inner.style.padding = ''; inner.style.gap = ''; story.style.lineHeight = '';
     var fs = parseFloat(getComputedStyle(story).fontSize), mh = mx.getBoundingClientRect().height, pad = parseFloat(getComputedStyle(inner).paddingTop);
     var ocs = getComputedStyle(ov), room = window.innerHeight - parseFloat(ocs.paddingTop) - parseFloat(ocs.paddingBottom) - 8;
+    // opened from the home screen the phone has no browser bars, so there is more room: keep the same compact message as in the browser
+    if (window.matchMedia && matchMedia('(max-width: 760px)').matches && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) room -= 150;
     function over() { return inner.offsetHeight > room; }
     var n = 0;
     while (over() && n++ < 60) {
