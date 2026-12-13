@@ -6233,6 +6233,9 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 html.is-fs #fsExit { display: block; }
 html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 #fsExit:hover { filter: brightness(1.15); }
+
+/* phone: no edit pencil at all */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) { #editBtn, .edit-btn { display: none !important; } }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
