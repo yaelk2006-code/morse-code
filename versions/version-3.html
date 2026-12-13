@@ -6265,6 +6265,9 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 /* the story's small line hugs its title */
 #revStory .rs-k { margin: 0 0 -4px !important; line-height: 1.2 !important; }
 #revStory h3 { margin-top: 0 !important; }
+
+/* computer: the story card grows with the screen, a little larger than before */
+@media (hover: hover) and (min-width: 761px) { #revLiveOv .rev-story { --sz: clamp(1.2, calc(var(--mz, 1) * 1.25), 1.36); zoom: var(--sz); max-height: calc((100vh - 110px) / var(--sz)) !important; } }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
