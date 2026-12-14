@@ -6327,6 +6327,9 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   #ready .row { margin: 10px 0 0 !important; flex: none !important; width: auto !important; }
   #ready #startBtn { padding: 12px 30px !important; font-size: 17px !important; min-height: 0 !important; }
 }
+
+/* the game below the clock and the island when the page fills the whole screen (home-screen app / full screen) */
+#play { padding-top: max(calc(12px + (var(--k, 1) - 1) * 36px), calc(env(safe-area-inset-top, 0px) + 8px)) !important; padding-bottom: max(calc(12px + (var(--k, 1) - 1) * 36px), calc(env(safe-area-inset-bottom, 0px) + 4px)) !important; }
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
