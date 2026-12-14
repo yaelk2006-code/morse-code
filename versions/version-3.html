@@ -6209,9 +6209,9 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 #revLiveOv { bottom: auto !important; height: 100vh; height: 100lvh; }
 /* opened from the home screen, iPhone makes the page one status-bar shorter than the screen: stretch it back so nothing yellow is left at the bottom */
 @media (display-mode: standalone), (display-mode: fullscreen) {
-  html { height: calc(100vh + env(safe-area-inset-top, 0px)); }
+  html { height: var(--scrH, 100vh); }
   html body, html .app { height: 100%; }
-  #revLiveOv { height: calc(100vh + env(safe-area-inset-top, 0px)) !important; }
+  #revLiveOv { height: var(--scrH, 100vh) !important; }
 }
 @media (max-width: 760px) {
   #revLiveOv .rev-live-x { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; right: calc(env(safe-area-inset-right, 0px) + 16px) !important; }
@@ -6374,6 +6374,26 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 (function () {
   function fit() { var l = document.getElementById('revLede') || document.getElementById('physLede'), t = document.getElementById('physTxt'); if (!l || !t || !l.offsetWidth) return; var f = getComputedStyle(l).fontSize; if (t.style.fontSize !== f) t.style.fontSize = f; }
   setInterval(fit, 700); window.addEventListener('resize', function () { setTimeout(fit, 150); }); setTimeout(fit, 300);
+})();
+</script>
+<script>
+/* home-screen app: the page and the camera are exactly as tall as the screen (iPhone sometimes reports one status bar less, sometimes the full screen) */
+(function () {
+  var mq = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)');
+  if (!mq || !mq.matches) return;
+  function set() {
+    var a = screen.width, b = screen.height, land = innerWidth > innerHeight;
+    var h = land ? Math.min(a, b) : Math.max(a, b);
+    if (!h || h < innerHeight) h = innerHeight;
+    document.documentElement.style.setProperty('--scrH', h + 'px');
+  }
+  set(); addEventListener('resize', set); addEventListener('orientationchange', function () { setTimeout(set, 250); });
+})();
+/* the free-telegram box goes red only for the moment it shakes, then back to normal */
+(function () {
+  var c = document.getElementById('custom'); if (!c) return;
+  function off() { c.classList.remove('shake'); }
+  c.addEventListener('animationend', off); c.addEventListener('input', off);
 })();
 </script>
 
