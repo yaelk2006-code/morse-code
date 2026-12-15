@@ -2420,7 +2420,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         runDots($('#menuMatrix'), LOGO, 0);
         if (window.__posLogoDot) window.__posLogoDot();
         // wait until it has really settled (two frames + the late layout passes), set the place once more, and only then show it
-        requestAnimationFrame(function () { toBack(); requestAnimationFrame(function () { toBack(); setTimeout(function () { if (window.__keepGaps) window.__keepGaps(); toBack(); requestAnimationFrame(function () { m.classList.remove('menu-back'); }); }, 140); }); });
+        requestAnimationFrame(function () { toBack(); requestAnimationFrame(function () { toBack(); setTimeout(function () { if (window.__keepGaps) window.__keepGaps(); toBack(); requestAnimationFrame(function () { m.classList.remove('enter'); [].forEach.call(m.querySelectorAll('.go'), function (g) { g.classList.remove('go'); }); m.style.transition = 'opacity .3s ease'; m.classList.remove('menu-back'); setTimeout(function () { m.style.transition = ''; }, 380); }); }, 260); }); });
       } else {
         if (back) [0, 60, 350].forEach(function (t) { setTimeout(toBack, t); });
         $('#infoDot').classList.add('lg-wait');
@@ -5226,6 +5226,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       Object.keys(edits).forEach(function (k) { var n = keyEl(k); if (n && seen.indexOf(n) < 0) paint(n); });
       allBoxEls().forEach(paintBox);
       if (window.__posLogoDot) window.__posLogoDot();
+      // the fixes that come after the saved layout are put back in the same moment, so nothing is drawn half-done and jumps
+      if (window.__buttonsEven) window.__buttonsEven();
+      if (window.__keepGaps) window.__keepGaps();
     }
     (MQ.addEventListener ? MQ.addEventListener('change', function () { applyEdits(); }) : MQ.addListener(function () { applyEdits(); }));
     var obsT = 0;
@@ -6483,4 +6486,13 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 })();
 </script>
 <!-- visitor counter (no cookies): the numbers are at https://morse-code.goatcounter.com -->
-<script data-goatcounter="https://morse-code.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://morse-code.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><script>
+/* a box that rebuilds its buttons (today's telegram, the telegram picker) gets the shared button size before it is drawn, so nothing jumps by a few pixels */
+(function () {
+  var menu = document.getElementById('menu'); if (!menu || !window.MutationObserver) return;
+  new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) if (list[i].type === 'childList' && list[i].addedNodes.length) { if (window.__buttonsEven) window.__buttonsEven(); return; }
+  }).observe(menu, { childList: true, subtree: true });
+})();
+</script>
+
