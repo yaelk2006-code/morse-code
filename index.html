@@ -1,4 +1,22 @@
-<title>mors – גרסה שלוש</title>
+<html lang="he">
+<meta charset="utf-8">
+<title>משחק מורס – לומדים קוד מורס בעברית, עם טבלת מורס</title>
+<!-- what search engines and shared links show -->
+<meta name="description" content="משחק מורס חינמי בדפדפן, במחשב ובטלפון: משדרים נקודות וקווים בלחיצה, כותבים מילה ושומעים אותה במורס, ומפענחים שדרים. כולל טבלת מורס בעברית, ערבית ואנגלית.">
+<link rel="canonical" href="https://yaelk2006-code.github.io/morse-code/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="מורס">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://yaelk2006-code.github.io/morse-code/">
+<meta property="og:title" content="משחק מורס – לומדים קוד מורס בעברית, עם טבלת מורס">
+<meta property="og:description" content="משחק מורס חינמי בדפדפן, במחשב ובטלפון: משדרים נקודות וקווים בלחיצה, כותבים מילה ושומעים אותה במורס, ומפענחים שדרים. כולל טבלת מורס בעברית, ערבית ואנגלית.">
+<meta property="og:image" content="https://yaelk2006-code.github.io/morse-code/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebApplication","VideoGame"],"name":"מורס","alternateName":["משחק מורס","קוד מורס","mors","Morse code in Hebrew"],"url":"https://yaelk2006-code.github.io/morse-code/","description":"משחק מורס חינמי בדפדפן, במחשב ובטלפון: משדרים נקודות וקווים בלחיצה, כותבים מילה ושומעים אותה במורס, ומפענחים שדרים. כולל טבלת מורס בעברית, ערבית ואנגלית.","applicationCategory":"GameApplication","genre":"Educational","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["he","en"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"יעל קאהן"}}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- added to the home screen it opens full screen, with no browser bars -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1125,6 +1143,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #end.fit .tallies dd { font-size: calc(clamp(26px, 4.4vh, 48px) * max(.7, var(--ef))); }
 }
 
+/* support button: in "about" and on the end screen (added by the script at the bottom, only once it has a link) */
+#menu .about-credits .support-line { margin-top: 12px !important; opacity: 1; }
+#supportAbout { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--bg); color: var(--strong); font: 500 16px/1 'NarkissRuti', var(--display); text-decoration: none; }
+#supportEnd { display: inline-flex; align-items: center; text-decoration: none; }
+
 /* about credits: one under the other on every screen */
 #menu .about-credits { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
 #menu .about-credits .about-credit { margin: 0 !important; translate: none !important; }
@@ -1865,7 +1888,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="wrap">
       <button id="langBtn2" class="lang-btn lang-inline" type="button" aria-label="English">EN</button>
       <header class="masthead">
-        <h1 class="mtitle"><canvas class="matrix mm" id="menuMatrix" aria-hidden="true"></canvas><span class="sr" id="menuSr">מורס</span></h1>
+        <h1 class="mtitle"><canvas class="matrix mm" id="menuMatrix" aria-hidden="true"></canvas><span class="sr" id="menuSr">מורס – משחק קוד מורס</span></h1>
         <p class="lede">קיבלתם שדר בקוד מורס. הקישו על כל נקודה, החזיקו כל קו, ובסוף כל מילה תוכלו לקרוא מה פוענח.</p>
       </header>
 
@@ -3661,7 +3684,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['#infoDot', 'aria-label', 'הסבר על קוד מורס', 'About Morse code'],
     ['#infoDot', 'title', 'הסבר על קוד מורס', 'About Morse code'],
     ['#introTitle', 'text', 'מורס', 'morse'],
-    ['#menuSr', 'text', 'מורס', 'morse'],
+    ['#menuSr', 'text', 'מורס – משחק קוד מורס', 'morse – a Morse code game'],
     ['.masthead .lede', 'text', 'קיבלתם שדר בקוד מורס. הקישו על כל נקודה, החזיקו כל קו, ובסוף כל מילה תוכלו לקרוא מה פוענח.', 'You received a telegram in Morse code. Tap every dot, hold every dash, and at the end of each word you can read what was decoded.'],
     ['.settings', 'aria-label', 'הגדרות', 'Settings'],
     ['#tempoLbl', 'text', 'קצב', 'Speed'],
@@ -3713,7 +3736,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['.tallies div:nth-child(3) dt', 'text', 'רצף שיא', 'Best streak'],
     ['#againBtn', 'text', 'שוב', 'Again'],
     ['#menuBtn', 'aria-label', 'לתפריט', 'To menu'],
-    ['#menuBtn', 'title', 'לתפריט', 'To menu']
+    ['#menuBtn', 'title', 'לתפריט', 'To menu'],
+    ['#supportAbout', 'text', 'לתמיכה באתר', 'Support this site'],
+    ['#supportEnd', 'text', 'תמיכה', 'Support']
   ];
   function applyLang() {
     var en = LANG === 'en';
@@ -4190,7 +4215,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var e = $('#end'), w = e.querySelector('.endwrap'), t = $('#endText'); if (e.hidden) return;
     e.classList.remove('fit'); e.style.removeProperty('--ef');
     if (!(window.matchMedia && matchMedia('(max-width: 760px), (max-height: 500px)').matches)) return;
-    function over() { var c = getComputedStyle(e); return w.offsetHeight > e.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + 1; }
+    function over() { var c = getComputedStyle(e); return w.offsetHeight > e.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); }
     var k = 1, fs = parseFloat(getComputedStyle(t).fontSize) || 44, n = 0;
     while (over() && n++ < 60) {
       if (k > 0.45) { k -= 0.05; e.classList.add('fit'); e.style.setProperty('--ef', k.toFixed(2)); }
@@ -6427,4 +6452,14 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   c.addEventListener('animationend', off); c.addEventListener('input', off);
 })();
 </script>
-
+<script>
+/* support button. Paste the payment page's address between the quotes; while it is empty no button is shown */
+(function () {
+  var SUPPORT_URL = '';
+  if (!/^https:\/\//.test(SUPPORT_URL)) return;
+  function link(id, cls, text) { var a = document.createElement('a'); a.id = id; a.className = cls; a.href = SUPPORT_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; return a; }
+  var cr = document.querySelector('#menu .about-credits'), row = document.querySelector('#end .row');
+  if (cr) { var p = document.createElement('p'); p.className = 'about-credit support-line'; p.appendChild(link('supportAbout', '', 'לתמיכה באתר')); cr.appendChild(p); }
+  if (row) row.appendChild(link('supportEnd', 'btn ghost', 'תמיכה'));
+})();
+</script>
