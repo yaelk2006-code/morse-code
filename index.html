@@ -485,7 +485,8 @@ h1, .endtitle { font-family: var(--type); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .view.swap > * { animation: none; } .thumb { transition: none; } }
 /* final screen: everything on one screen, no scrolling */
 #end.screen { overflow-x: hidden; overflow-y: auto; padding-block: max(44px, env(safe-area-inset-top, 0px)) max(calc(44px + (var(--k, 1) - 1) * 150px), env(safe-area-inset-bottom, 0px)); }   /* the cards never scroll inside; if the screen is too short, the whole page scrolls */
-#end .endwrap { min-height: 100%; width: 100%; gap: clamp(6px, 1.6vh, 16px); padding-top: 0; }
+#end.screen { display: flex; flex-direction: column; }   /* the content fills what is left between the paddings (iPhone counts a 100% height without them, and the page then scrolled for nothing) */
+#end .endwrap { flex: 1 0 auto; min-height: 0; width: 100%; gap: clamp(6px, 1.6vh, 16px); padding-top: 0; }
 #end .matrix.em { height: clamp(56px, 11vh, 120px); }
 #end .endhead { font-size: clamp(18px, 3.2vh, 30px); }
 #end .decoded-card { flex: 0 0 auto; min-height: 0; overflow: visible; padding: clamp(8px, 1.6vh, 14px) 16px; }
@@ -1108,6 +1109,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #end .score small { position: absolute; left: 100%; bottom: .18em; margin-left: .12em; }
 
 
+/* phone: the end screen always fits without scrolling; --ef (set by fitEndScreen) shrinks everything together only when the content is too tall */
+@media (max-width: 760px), (max-height: 500px) {
+  #end.fit .endwrap { gap: calc(clamp(6px, 1.6vh, 16px) * var(--ef)); }
+  #end.fit.screen { padding-bottom: max(calc(44px * var(--ef)), env(safe-area-inset-bottom, 0px)); }
+  #end.fit #endEyebrow { font-size: calc(clamp(40px, min(12vw, 15vh), 120px) * var(--ef)) !important; }
+  #end.fit .endhead { font-size: calc(clamp(18px, 3.2vh, 30px) * max(.8, var(--ef))); }
+  #end.fit .decoded-card { gap: calc(8px * var(--ef)); padding-block: calc(clamp(8px, 1.6vh, 14px) * var(--ef)); }
+  #end.fit #endLine { line-height: 1.35; font-size: calc(17px * max(.8, var(--ef))); }
+  #end.fit .reveal { gap: calc(8px * var(--ef)); }
+  #end.fit .reveal-text { font-size: calc(clamp(18px, 3.4vh, 30px) * max(.7, var(--ef))); }
+  #end.fit .reveal .note { line-height: 1.35; }
+  #end.fit .score { font-size: calc(clamp(44px, 14vh, 165px) * var(--ef)) !important; }
+  #end.fit .tallies { padding-bottom: 0; }
+  #end.fit .tallies dd { font-size: calc(clamp(26px, 4.4vh, 48px) * max(.7, var(--ef))); }
+}
+
 /* about credits: one under the other on every screen */
 #menu .about-credits { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
 #menu .about-credits .about-credit { margin: 0 !important; translate: none !important; }
@@ -1194,7 +1211,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* the recents sit close under the field they belong to */
 @media (min-width: 761px) { #menu #recentWrap { translate: 1px -22px !important; margin-bottom: -28px; } }
-@media (max-width: 760px) { #menu #recentWrap { margin-top: -20px !important; } }
+@media (max-width: 760px) { #menu #recentWrap { margin-top: 6px !important; } #menu #recent { margin-top: 0; } }   /* phone: clear of the send button, and the heading close to its own list */
 
 .rev-field { position: relative; flex: 1 1 auto; display: flex; }
 .rev-field #revInput { width: 100%; padding-right: 52px; }
@@ -4168,9 +4185,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var fs = parseFloat(getComputedStyle(t).fontSize) || 44, n = 0;
     while (t.scrollWidth > t.clientWidth + 1 && fs > 14 && n++ < 40) { fs -= 2; t.style.fontSize = fs + 'px'; }
   }
-  window.addEventListener('resize', function () { setTimeout(fitEndText, 100); });
+  function fitEndScreen() {   // phone: if the end screen is taller than the display, shrink it until nothing needs scrolling
+    fitEndText();
+    var e = $('#end'), w = e.querySelector('.endwrap'), t = $('#endText'); if (e.hidden) return;
+    e.classList.remove('fit'); e.style.removeProperty('--ef');
+    if (!(window.matchMedia && matchMedia('(max-width: 760px), (max-height: 500px)').matches)) return;
+    function over() { var c = getComputedStyle(e); return w.offsetHeight > e.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + 1; }
+    var k = 1, fs = parseFloat(getComputedStyle(t).fontSize) || 44, n = 0;
+    while (over() && n++ < 60) {
+      if (k > 0.45) { k -= 0.05; e.classList.add('fit'); e.style.setProperty('--ef', k.toFixed(2)); }
+      if (fs > 15 && (k < 0.8 || fs > 30)) { fs -= 1.5; t.style.fontSize = fs + 'px'; }
+      else if (k <= 0.45) break;   // a very long text: better to scroll than to become unreadable
+    }
+    if (!over()) e.scrollTop = 0;
+  }
+  window.addEventListener('resize', function () { setTimeout(fitEndScreen, 100); });
   function renderEnd(acc) {
-    setTimeout(fitEndText, 0); setTimeout(fitEndText, 500);
+    setTimeout(fitEndScreen, 0); setTimeout(fitEndScreen, 500);
     var perfect = acc === 100, end = $('#end');
     var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     end.classList.toggle('perfect', perfect);
