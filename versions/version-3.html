@@ -6396,6 +6396,12 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 
 /* the game below the clock and the island when the page fills the whole screen (home-screen app / full screen) */
 #play { padding-top: max(calc(12px + (var(--k, 1) - 1) * 36px), calc(env(safe-area-inset-top, 0px) + 8px)) !important; padding-bottom: max(calc(12px + (var(--k, 1) - 1) * 36px), calc(env(safe-area-inset-bottom, 0px) + 4px)) !important; }
+
+/* computer: the coffee button sits on the left, centred on the two credit lines */
+@media (min-width: 761px) {
+  #menu .about-credits { position: relative !important; }
+  #menu .about-credits .support-line { position: absolute !important; left: 0; top: var(--supY, 50%); margin: 0 !important; transform: translateY(-50%); }
+}
 </style>
 <script>
 /* in full screen, bringing the mouse up to the top edge slides down an "exit full screen" button, as on video sites */
@@ -6493,6 +6499,23 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
   new MutationObserver(function (list) {
     for (var i = 0; i < list.length; i++) if (list[i].type === 'childList' && list[i].addedNodes.length) { if (window.__buttonsEven) window.__buttonsEven(); return; }
   }).observe(menu, { childList: true, subtree: true });
+})();
+</script>
+<script>
+/* the coffee button's height: halfway between the top of the first credit line and the bottom of the second */
+(function () {
+  function place() {
+    var cr = document.querySelector('#menu .about-credits'); if (!cr) return;
+    var lines = [].filter.call(cr.querySelectorAll('.about-credit'), function (e) { return !e.classList.contains('support-line'); });
+    if (!lines.length || !cr.offsetHeight) return;
+    var top = cr.getBoundingClientRect().top, a = lines[0].getBoundingClientRect(), b = lines[lines.length - 1].getBoundingClientRect();
+    var z = parseFloat(getComputedStyle(cr).zoom) || 1;
+    cr.style.setProperty('--supY', (((a.top + b.bottom) / 2 - top) / z).toFixed(1) + 'px');
+  }
+  window.__supPlace = place;
+  addEventListener('resize', function () { requestAnimationFrame(place); });
+  var ab = document.getElementById('aboutBox'); if (ab) ab.addEventListener('toggle', function () { [0, 60, 400, 900].forEach(function (t) { setTimeout(place, t); }); });
+  [300, 1200].forEach(function (t) { setTimeout(place, t); });
 })();
 </script>
 
