@@ -4920,7 +4920,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < Math.max(r.bottom + pad, hb + 6 * mz);
   }
   function peekEnter() {
-    if (!canHover || (G && G.state === 'play') || document.querySelector('.app').classList.contains('editing') || $('#menu').hidden) return;
+    if (!canHover || (G && G.state === 'play') || !$('#ltOv').hidden || ($('#ltOv').classList && $('#ltOv').classList.contains('open')) || document.querySelector('.app').classList.contains('editing') || $('#menu').hidden) return;
     clearTimeout(peekOut);
     if (preview || Date.now() < peekQuietUntil) return;
     var ov = $('#intro'); if (!ov.hidden && !ov.classList.contains('out')) return;   // already fully open
@@ -4934,6 +4934,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   document.addEventListener('mousemove', function (e) {
     if (!canHover) return;
     var z = peekZone(e.clientX, e.clientY);
+    if (z && !preview) {   // only when the title itself is under the mouse: a letter card, a practice or any other window on top keeps the explanation shut
+      var top = document.elementFromPoint(e.clientX, e.clientY);
+      if (!top || !top.closest('#menu, #infoDot')) z = false;
+    }
     if (z !== inZone) { inZone = z; if (z) peekEnter(); else peekLeave(); }
   }, { passive: true });
   document.addEventListener('mouseleave', function () { if (inZone) { inZone = false; peekLeave(); } });
