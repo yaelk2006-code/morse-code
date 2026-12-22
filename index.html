@@ -6253,7 +6253,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 <button type="button" id="fsBig" aria-label="מסך מלא" data-tip="מסך מלא"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <style>
-#fsBig { position: fixed; top: calc(16px * max(1, var(--mz, 1))); left: calc(16px * max(1, var(--mz, 1))); width: calc(46px * max(1, var(--mz, 1))); height: calc(46px * max(1, var(--mz, 1))); z-index: 2147483000; display: none; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid #5E3F2E; background: #EAEA94; color: #5E3F2E; cursor: pointer; }
+#fsBig { position: fixed; top: calc(16px * max(1, var(--mz, 1))); right: calc(16px * max(1, var(--mz, 1))); width: calc(46px * max(1, var(--mz, 1))); height: calc(46px * max(1, var(--mz, 1))); z-index: 2147483000; display: none; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid #5E3F2E; background: #EAEA94; color: #5E3F2E; cursor: pointer; }
 #fsBig:hover { background: #5E3F2E; color: #EAEA94; }
 @media (hover: hover) and (min-width: 761px) { #fsBig { display: grid; } }
 html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in full screen: no pencil, no full-screen button */
@@ -6291,7 +6291,7 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 }
 </style>
 <script>
-/* a plain full-screen button that sits on the page itself (outside everything else), top left, on computers */
+/* a plain full-screen button that sits on the page itself (outside everything else), top right, on computers */
 (function () {
   var b = document.getElementById('fsBig'), de = document.documentElement; if (!b) return;
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
