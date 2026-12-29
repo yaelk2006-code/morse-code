@@ -2095,6 +2095,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <canvas id="confetti" hidden aria-hidden="true"></canvas>
 
 <script>
+/* phone browser: the menu scrolls with the page, so its scroll position is the page's. Everything that asks the menu where it is scrolled keeps working */
+(function () {
+  var m = document.getElementById('menu'); if (!m || !window.matchMedia) return;
+  var mq = matchMedia('(hover: none) and (max-width: 760px) and (display-mode: browser)');
+  var own = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop'), se = document.scrollingElement || document.documentElement;
+  function page() { return mq.matches && !m.hidden; }
+  window.__pageScroll = page;
+  Object.defineProperty(m, 'scrollTop', { configurable: true, get: function () { return page() ? se.scrollTop : own.get.call(m); }, set: function (v) { if (page()) se.scrollTop = v; else own.set.call(m, v); } });
+  m.scrollTo = function () { if (page()) window.scrollTo.apply(window, arguments); else Element.prototype.scrollTo.apply(m, arguments); };
+  window.addEventListener('scroll', function () { if (page()) m.dispatchEvent(new Event('scroll')); }, { passive: true });
+  // an open window holds the page still behind it; a window taller than the screen still scrolls inside itself
+  document.addEventListener('touchmove', function (e) {
+    if (!mq.matches || !e.cancelable || e.touches.length > 1 || !e.target.closest) return;
+    var ov = e.target.closest('.intro-ov, .lt-ov'); if (!ov) return;
+    for (var n = e.target; n && n !== ov.parentNode; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+    e.preventDefault();
+  }, { passive: false });
+})();
+</script>
+<script>
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
@@ -3961,7 +3981,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var m = $('#menu'), wrap = document.querySelector('#menu .wrap'), h1 = document.querySelector('#menu .mtitle'), dot = $('#infoDot'), dl = $('#daily'), gf = $('#genForm');
     if (!wrap || !h1 || !dot || !dl || !gf || m.hidden || document.querySelector('.app.editing')) return;
     var mz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mz')) || 1;
-    var Y = (m.scrollTop || 0) - m.getBoundingClientRect().top;   // page positions: the same whether the menu is scrolled or not
+    var Y = (window.__pageScroll && window.__pageScroll() ? 0 : m.scrollTop || 0) - m.getBoundingClientRect().top;   // page positions: the same whether the menu is scrolled or not
     var lift = parseFloat(wrap.dataset.lift || '0'), ly = parseFloat(h1.dataset.ly || '0');
     var cu = $('#custom') || gf, cr0 = cu.getBoundingClientRect();
     var fm = (cr0.top + cr0.bottom) / 2 + Y + lift * mz;   // the middle of the typing line, with no lift
@@ -6286,6 +6306,7 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   .intro-ov.peeking { box-shadow: 0 200px 0 0 rgba(94, 63, 46, .22); }
   .intro-ov.out { animation-name: ovShadeOutTall; }
   .lt-ov { box-shadow: 0 200px 0 0 rgba(94, 63, 46, .55); }
+  .intro-ov, .lt-ov { overscroll-behavior: contain; }
 }
 @keyframes ovShadeOutTall { to { background-color: rgba(94, 63, 46, 0); box-shadow: 0 200px 0 0 rgba(94, 63, 46, 0); } }
 /* opened from the home screen, iPhone makes the page one status-bar shorter than the screen: stretch it back so nothing yellow is left at the bottom */
@@ -6294,13 +6315,15 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   html body, html .app { height: 100%; }
   #revLiveOv { height: var(--scrH, 100vh) !important; }
 }
-/* phone browser, with or without Safari's bars: the page keeps its original margins, never slides as a whole, and the menu runs to the very bottom of the screen (the room added after it lets the last box scroll clear of the bar) */
+/* phone browser: in the menu the page itself scrolls (not a box inside it). Only then does Safari draw the content behind its floating bar, down to the edge of the screen, instead of cutting it above a yellow strip. In a practice and on the end screen the page stays still, as before */
 @media (hover: none) and (max-width: 760px) and (display-mode: browser) {
-  :root { --fullH: max(100lvh, var(--scrH, 0px)); }
-  body { position: fixed; top: 0; left: 0; right: 0; margin: 8px 8px 0; height: calc(var(--fullH) - 8px); }
-  html .app { height: 100%; }
-  html .app:not(.in-menu) { height: calc(100svh - 8px); }
-  #menu::after { content: ''; display: block; flex: none; height: calc(var(--fullH) - 100svh); }
+  body { margin-bottom: 0; }
+  body:not(:has(.app.in-menu)) { height: calc(100% - 8px); }
+  html:has(.app.in-menu) { height: auto; min-height: 100%; overflow: visible; }
+  body:has(.app.in-menu) { height: auto; min-height: 100%; overflow: visible; }
+  html .app.in-menu { height: auto; display: block; }
+  .app.in-menu #menu { overflow: visible; height: auto; min-height: 0; }
+  .app.in-menu #menu::after { content: ''; display: block; height: calc(100lvh - 100svh); }
 }
 /* the letter card is always as wide as the cards around it, also when Safari shows the page smaller than 100% */
 @media (max-width: 760px) { #menu #spotSec .spot { width: 100%; } }
