@@ -6282,6 +6282,14 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
 
 /* phone (also opened from the home screen, where the clock and the island sit over the page): the camera's top buttons stay below them, and the camera fills the screen to the very bottom */
 #revLiveOv { bottom: auto !important; height: 100vh; height: 100lvh; }
+/* iPhone sometimes makes the page a little shorter than the screen: the shade behind a window carries on below its edge, so no bright yellow strip is left at the bottom */
+@media (max-width: 760px) {
+  .intro-ov { box-shadow: 0 200px 0 0 rgba(94, 63, 46, .42); }
+  .intro-ov.peeking { box-shadow: 0 200px 0 0 rgba(94, 63, 46, .22); }
+  .intro-ov.out { animation-name: ovShadeOutTall; }
+  .lt-ov { box-shadow: 0 200px 0 0 rgba(94, 63, 46, .55); }
+}
+@keyframes ovShadeOutTall { to { background-color: rgba(94, 63, 46, 0); box-shadow: 0 200px 0 0 rgba(94, 63, 46, 0); } }
 /* opened from the home screen, iPhone makes the page one status-bar shorter than the screen: stretch it back so nothing yellow is left at the bottom */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html { height: var(--scrH, 100vh); }
