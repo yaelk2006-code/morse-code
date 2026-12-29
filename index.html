@@ -6325,6 +6325,7 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   .app.in-menu #menu { overflow: visible; height: auto; min-height: 0; }
   .app.in-menu #menu::after { content: ''; display: block; height: calc(100lvh - 100svh); }
 }
+html.ios-type #custom, html.ios-type #revInput { font-size: var(--typeF, 16px) !important; }
 /* the letter card is always as wide as the cards around it, also when Safari shows the page smaller than 100% */
 @media (max-width: 760px) { #menu #spotSec .spot { width: 100%; } }
 @media (max-width: 760px) {
@@ -6503,6 +6504,18 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
     if (h && phone.matches && !land) h = Math.ceil(h * Math.max(1, document.documentElement.clientWidth / Math.min(a, b)));   // Safari's own page zoom (85% and so on)
     if (!h || h < innerHeight) h = innerHeight;
     document.documentElement.style.setProperty('--scrH', h + 'px');
+  }
+  set(); addEventListener('resize', set); addEventListener('orientationchange', function () { setTimeout(set, 250); });
+})();
+/* iPhone enlarges the whole page by itself when a typing line smaller than 16 points is tapped (which happens when Safari shows the page at 85%), and the page then stays enlarged and cut, also in the game and when the phone is turned.
+   So: no automatic enlarging on iPhone, and the typing lines are always at least 16 real points. Pinching with two fingers still works in Safari */
+(function () {
+  var ios = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if (!ios) return;
+  var v = document.querySelector('meta[name="viewport"]'); if (v && !/maximum-scale/.test(v.content)) v.content += ', maximum-scale=1';
+  var de = document.documentElement;
+  function set() {
+    var a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), w = de.clientWidth, real = matchMedia('(orientation: landscape)').matches ? b : a;
+    de.style.setProperty('--typeF', (16 * Math.min(2, Math.max(1, w / real))).toFixed(2) + 'px'); de.classList.add('ios-type');
   }
   set(); addEventListener('resize', set); addEventListener('orientationchange', function () { setTimeout(set, 250); });
 })();
