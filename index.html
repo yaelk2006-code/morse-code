@@ -55,8 +55,6 @@
 }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
-/* phone browser (not the home-screen app): no stray 8px around the page, and the page reaches the very bottom, under Safari's floating bar, so no empty yellow band shows below the content when scrolling */
-@media (hover: none) and (display-mode: browser) { body { margin: 0; } html, body { height: 100lvh; } }
 body {
   background: var(--bg);
   color: var(--text);
@@ -6296,6 +6294,16 @@ html.is-fs #editBtn, html.is-fs #fsBig { display: none !important; }   /* in ful
   html body, html .app { height: 100%; }
   #revLiveOv { height: var(--scrH, 100vh) !important; }
 }
+/* phone browser, with or without Safari's bars: the page keeps its original margins, never slides as a whole, and the menu runs to the very bottom of the screen (the room added after it lets the last box scroll clear of the bar) */
+@media (hover: none) and (max-width: 760px) and (display-mode: browser) {
+  :root { --fullH: max(100lvh, var(--scrH, 0px)); }
+  body { position: fixed; top: 0; left: 0; right: 0; margin: 8px 8px 0; height: calc(var(--fullH) - 8px); }
+  html .app { height: 100%; }
+  html .app:not(.in-menu) { height: calc(100svh - 8px); }
+  #menu::after { content: ''; display: block; flex: none; height: calc(var(--fullH) - 100svh); }
+}
+/* the letter card is always as wide as the cards around it, also when Safari shows the page smaller than 100% */
+@media (max-width: 760px) { #menu #spotSec .spot { width: 100%; } }
 @media (max-width: 760px) {
   #revLiveOv .rev-live-x { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; right: calc(env(safe-area-inset-right, 0px) + 16px) !important; }
   #revLiveOv .rev-modes { top: calc(env(safe-area-inset-top, 0px) + 16px) !important; }
@@ -6464,10 +6472,12 @@ html.is-fs #fsExit.show { transform: translate(-50%, 0); }
 /* home-screen app: the page and the camera are exactly as tall as the screen (iPhone sometimes reports one status bar less, sometimes the full screen) */
 (function () {
   var mq = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)');
-  if (!mq || !mq.matches) return;
+  var phone = window.matchMedia && matchMedia('(hover: none) and (max-width: 760px)');
+  if (!mq || !(mq.matches || phone.matches)) return;
   function set() {
     var a = screen.width, b = screen.height, land = innerWidth > innerHeight;
     var h = land ? Math.min(a, b) : Math.max(a, b);
+    if (h && phone.matches && !land) h = Math.ceil(h * Math.max(1, document.documentElement.clientWidth / Math.min(a, b)));   // Safari's own page zoom (85% and so on)
     if (!h || h < innerHeight) h = innerHeight;
     document.documentElement.style.setProperty('--scrH', h + 'px');
   }
