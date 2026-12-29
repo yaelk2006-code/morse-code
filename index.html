@@ -55,6 +55,8 @@
 }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+/* phone browser (not the home-screen app): no stray 8px around the page, and the page reaches the very bottom, under Safari's floating bar, so no empty yellow band shows below the content when scrolling */
+@media (hover: none) and (display-mode: browser) { body { margin: 0; } html, body { height: 100lvh; } }
 body {
   background: var(--bg);
   color: var(--text);
